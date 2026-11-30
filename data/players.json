@@ -396,7 +396,7 @@
   "full_name": "Matteo Ruggeri",
   "club": "AVL",
   "pos": "DEF",
-  "price": 4.4
+  "price": 4.3
  },
  "597": {
   "web_name": "Suzuki",
@@ -620,7 +620,7 @@
   "full_name": "Francisco Evanilson de Lima Barbosa",
   "club": "BOU",
   "pos": "FWD",
-  "price": 6.6
+  "price": 6.7
  },
  "80": {
   "web_name": "Enes Ünal",
@@ -1733,7 +1733,7 @@
   "full_name": "Will Hughes",
   "club": "CRY",
   "pos": "MID",
-  "price": 4.3
+  "price": 4.2
  },
  "213": {
   "web_name": "Lerma",
@@ -2055,7 +2055,7 @@
   "full_name": "Ainsley Maitland-Niles",
   "club": "EVE",
   "pos": "DEF",
-  "price": 4.5
+  "price": 4.4
  },
  "654": {
   "web_name": "Graham",
@@ -2223,7 +2223,7 @@
   "full_name": "Shea Charles",
   "club": "FUL",
   "pos": "MID",
-  "price": 5.0
+  "price": 4.9
  },
  "610": {
   "web_name": "De Fougerolles",
@@ -2573,7 +2573,7 @@
   "full_name": "Issa Diop",
   "club": "IPS",
   "pos": "DEF",
-  "price": 3.9
+  "price": 3.8
  },
  "267": {
   "web_name": "Lukić",
@@ -3231,7 +3231,7 @@
   "full_name": "Victor Munoz",
   "club": "LIV",
   "pos": "MID",
-  "price": 6.5
+  "price": 6.4
  },
  "378": {
   "web_name": "McConnell",
@@ -3406,7 +3406,7 @@
   "full_name": "Rayan Cherki",
   "club": "MCI",
   "pos": "MID",
-  "price": 7.8
+  "price": 7.7
  },
  "400": {
   "web_name": "Doku",
@@ -3658,7 +3658,7 @@
   "full_name": "Bryan Mbeumo",
   "club": "MUN",
   "pos": "MID",
-  "price": 7.8
+  "price": 7.7
  },
  "428": {
   "web_name": "Cunha",
@@ -3742,7 +3742,7 @@
   "full_name": "Benjamin Sesko",
   "club": "MUN",
   "pos": "FWD",
-  "price": 6.9
+  "price": 6.8
  },
  "440": {
   "web_name": "Zirkzee",
@@ -4211,7 +4211,7 @@
   "full_name": "Jan Paul van Hecke",
   "club": "TOT",
   "pos": "DEF",
-  "price": 5.2
+  "price": 5.3
  },
  "147": {
   "web_name": "Tosin",
@@ -4659,7 +4659,7 @@
   "full_name": "Nilson Angulo",
   "club": "SUN",
   "pos": "MID",
-  "price": 5.0
+  "price": 4.9
  },
  "552": {
   "web_name": "Brobbey",
@@ -4713,6 +4713,13 @@
  "673": {
   "web_name": "Browne",
   "full_name": "Alan Browne",
+  "club": "SUN",
+  "pos": "MID",
+  "price": 4.5
+ },
+ "675": {
+  "web_name": "Proctor",
+  "full_name": "Tom Proctor",
   "club": "SUN",
   "pos": "MID",
   "price": 4.5
