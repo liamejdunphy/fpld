@@ -53,7 +53,7 @@
   "full_name": "Riccardo Calafiori",
   "club": "ARS",
   "pos": "DEF",
-  "price": 5.9
+  "price": 5.8
  },
  "9": {
   "web_name": "Hincapie",
@@ -543,7 +543,7 @@
   "full_name": "Marcus Tavernier",
   "club": "BOU",
   "pos": "MID",
-  "price": 6.8
+  "price": 6.9
  },
  "69": {
   "web_name": "Scott",
@@ -725,7 +725,7 @@
   "full_name": "Aaron Hickey",
   "club": "BRE",
   "pos": "DEF",
-  "price": 4.5
+  "price": 4.4
  },
  "92": {
   "web_name": "Ji-soo",
@@ -1047,7 +1047,7 @@
   "full_name": "Charalampos Kostoulas",
   "club": "BHA",
   "pos": "FWD",
-  "price": 5.7
+  "price": 5.6
  },
  "139": {
   "web_name": "Ferguson",
@@ -1089,7 +1089,7 @@
   "full_name": "Malick Yalcouyé",
   "club": "BHA",
   "pos": "MID",
-  "price": 4.4
+  "price": 4.3
  },
  "614": {
   "web_name": "Hadjam",
@@ -1138,7 +1138,7 @@
   "full_name": "Morgan Rogers",
   "club": "CHE",
   "pos": "MID",
-  "price": 8.3
+  "price": 8.2
  },
  "101": {
   "web_name": "Henderson",
@@ -1236,7 +1236,7 @@
   "full_name": "Marco Palestra",
   "club": "CHE",
   "pos": "DEF",
-  "price": 5.3
+  "price": 5.2
  },
  "154": {
   "web_name": "Palmer",
@@ -1684,7 +1684,7 @@
   "full_name": "Tyrick Mitchell",
   "club": "CRY",
   "pos": "DEF",
-  "price": 4.4
+  "price": 4.3
  },
  "205": {
   "web_name": "Sosa",
@@ -2146,7 +2146,7 @@
   "full_name": "Kevin Santos Lopes de Macedo",
   "club": "FUL",
   "pos": "MID",
-  "price": 5.2
+  "price": 5.1
  },
  "264": {
   "web_name": "Bobb",
@@ -2433,7 +2433,7 @@
   "full_name": "Oli McBurnie",
   "club": "HUL",
   "pos": "FWD",
-  "price": 5.5
+  "price": 5.6
  },
  "296": {
   "web_name": "Akintola",
@@ -2601,14 +2601,14 @@
   "full_name": "David Button",
   "club": "IPS",
   "pos": "GK",
-  "price": 4.0
+  "price": 3.9
  },
  "303": {
   "web_name": "Kipré",
   "full_name": "Cédric Kipré",
   "club": "IPS",
   "pos": "DEF",
-  "price": 3.9
+  "price": 3.8
  },
  "304": {
   "web_name": "O'Shea",
@@ -2734,7 +2734,7 @@
   "full_name": "Sindre Walle Egeli",
   "club": "IPS",
   "pos": "FWD",
-  "price": 4.4
+  "price": 4.3
  },
  "322": {
   "web_name": "Al-Hamadi",
@@ -3126,7 +3126,7 @@
   "full_name": "Jeremy Jacquet",
   "club": "LIV",
   "pos": "DEF",
-  "price": 5.1
+  "price": 5.2
  },
  "363": {
   "web_name": "Leoni",
@@ -3154,7 +3154,7 @@
   "full_name": "Florian Wirtz",
   "club": "LIV",
   "pos": "MID",
-  "price": 7.6
+  "price": 7.7
  },
  "367": {
   "web_name": "Gakpo",
@@ -3245,7 +3245,7 @@
   "full_name": "Alexander Isak",
   "club": "LIV",
   "pos": "FWD",
-  "price": 9.4
+  "price": 9.5
  },
  "380": {
   "web_name": "Ekitiké",
@@ -3665,7 +3665,7 @@
   "full_name": "Matheus Santos Carneiro da Cunha",
   "club": "MUN",
   "pos": "MID",
-  "price": 7.8
+  "price": 7.7
  },
  "429": {
   "web_name": "Rashford",
@@ -3840,7 +3840,7 @@
   "full_name": "Harvey Barnes",
   "club": "NEW",
   "pos": "MID",
-  "price": 6.0
+  "price": 6.1
  },
  "454": {
   "web_name": "Elanga",
@@ -3945,7 +3945,7 @@
   "full_name": "Amar Dedic",
   "club": "NEW",
   "pos": "DEF",
-  "price": 4.4
+  "price": 4.3
  },
  "609": {
   "web_name": "Shahar",
@@ -4106,7 +4106,7 @@
   "full_name": "Morgan Gibbs-White",
   "club": "NFO",
   "pos": "MID",
-  "price": 7.8
+  "price": 7.9
  },
  "482": {
   "web_name": "Hudson-Odoi",
@@ -4183,7 +4183,7 @@
   "full_name": "Arnaud Kalimuendo",
   "club": "NFO",
   "pos": "FWD",
-  "price": 5.4
+  "price": 5.3
  },
  "558": {
   "web_name": "Schlager",
@@ -4477,7 +4477,7 @@
   "full_name": "Mykhailo Mudryk",
   "club": "TOT",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "601": {
   "web_name": "Williams-Barnett",
