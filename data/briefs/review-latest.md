@@ -1,14 +1,10 @@
-## GW12 Review
+## GW13 Review
 
-**48 pts** (bench 10, hits 0)
+**51 pts** (bench 2, hits 0)
 
-**Captain:** Haaland — 9pts (x2 = 18pts)
+**Captain:** Haaland — 8pts (x2 = 16pts)
 **Vice:** Isak — 2pts
-**Best captain would have been:** Tavernier (10pts, +2pts swing)
+**Best captain would have been:** Verbruggen (10pts, +4pts swing)
 
-**Bench leak:** 10pts left on the bench
-- Gvardiol: 4pts (bench 2)
-- Schade: 6pts (bench 3)
-
-**Transfers:** 1 made (free)
-- Raya (2pts) → Verbruggen (2pts) ➡️ +0pts
+**Bench leak:** 2pts left on the bench
+- Schade: 2pts (bench 3)

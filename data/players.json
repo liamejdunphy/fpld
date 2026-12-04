@@ -53,7 +53,7 @@
   "full_name": "Riccardo Calafiori",
   "club": "ARS",
   "pos": "DEF",
-  "price": 5.8
+  "price": 5.7
  },
  "9": {
   "web_name": "Hincapie",
@@ -102,7 +102,7 @@
   "full_name": "Martin Ødegaard",
   "club": "ARS",
   "pos": "MID",
-  "price": 6.7
+  "price": 6.6
  },
  "16": {
   "web_name": "Madueke",
@@ -186,7 +186,7 @@
   "full_name": "Ezri Konsa Ngoyo",
   "club": "ARS",
   "pos": "DEF",
-  "price": 4.9
+  "price": 4.8
  },
  "452": {
   "web_name": "Bruno G.",
@@ -277,7 +277,7 @@
   "full_name": "Emiliano Buendía Stati",
   "club": "AVL",
   "pos": "MID",
-  "price": 5.8
+  "price": 5.7
  },
  "44": {
   "web_name": "Bailey",
@@ -641,7 +641,7 @@
   "full_name": "António João Pereira de Albuquerque Tavares da Silva",
   "club": "BOU",
   "pos": "DEF",
-  "price": 5.1
+  "price": 5.2
  },
  "573": {
   "web_name": "Sanchez",
@@ -1880,7 +1880,7 @@
   "full_name": "Quinten Timber",
   "club": "CRY",
   "pos": "MID",
-  "price": 5.0
+  "price": 4.9
  },
  "647": {
   "web_name": "Osorio",
@@ -1922,7 +1922,7 @@
   "full_name": "Tom King",
   "club": "EVE",
   "pos": "GK",
-  "price": 4.5
+  "price": 4.4
  },
  "229": {
   "web_name": "Tarkowski",
@@ -1957,7 +1957,7 @@
   "full_name": "Vitalii Mykolenko",
   "club": "EVE",
   "pos": "DEF",
-  "price": 4.6
+  "price": 4.5
  },
  "234": {
   "web_name": "Patterson",
@@ -2398,7 +2398,7 @@
   "full_name": "Matt Crooks",
   "club": "HUL",
   "pos": "MID",
-  "price": 4.4
+  "price": 4.3
  },
  "290": {
   "web_name": "Slater",
@@ -2888,7 +2888,7 @@
   "full_name": "Tarik Muharemović",
   "club": "LEE",
   "pos": "DEF",
-  "price": 5.2
+  "price": 5.3
  },
  "335": {
   "web_name": "Stach",
@@ -4127,7 +4127,7 @@
   "full_name": "Dan Ndoye",
   "club": "NFO",
   "pos": "MID",
-  "price": 5.5
+  "price": 5.4
  },
  "484": {
   "web_name": "Hutchinson",
@@ -4449,7 +4449,7 @@
   "full_name": "Callum Olusesi",
   "club": "TOT",
   "pos": "MID",
-  "price": 4.4
+  "price": 4.3
  },
  "525": {
   "web_name": "Fernandes",
@@ -4603,7 +4603,7 @@
   "full_name": "Enzo Le Fée",
   "club": "SUN",
   "pos": "MID",
-  "price": 5.7
+  "price": 5.6
  },
  "543": {
   "web_name": "Diarra",
