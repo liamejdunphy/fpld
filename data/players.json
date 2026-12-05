@@ -25,7 +25,7 @@
   "full_name": "Gabriel dos Santos Magalhães",
   "club": "ARS",
   "pos": "DEF",
-  "price": 8.1
+  "price": 8.2
  },
  "5": {
   "web_name": "J.Timber",
@@ -340,7 +340,7 @@
   "full_name": "Alysson Edward Franco da Rocha dos Santos",
   "club": "AVL",
   "pos": "MID",
-  "price": 4.9
+  "price": 5.0
  },
  "53": {
   "web_name": "Manzambi",
@@ -473,7 +473,7 @@
   "full_name": "Fraser Forster",
   "club": "BOU",
   "pos": "GK",
-  "price": 4.0
+  "price": 3.9
  },
  "59": {
   "web_name": "Dennis",
@@ -543,7 +543,7 @@
   "full_name": "Marcus Tavernier",
   "club": "BOU",
   "pos": "MID",
-  "price": 6.9
+  "price": 7.0
  },
  "69": {
   "web_name": "Scott",
@@ -599,7 +599,7 @@
   "full_name": "Alex Tóth",
   "club": "BOU",
   "pos": "MID",
-  "price": 4.9
+  "price": 4.8
  },
  "77": {
   "web_name": "Adli",
@@ -620,7 +620,7 @@
   "full_name": "Francisco Evanilson de Lima Barbosa",
   "club": "BOU",
   "pos": "FWD",
-  "price": 6.7
+  "price": 6.8
  },
  "80": {
   "web_name": "Enes Ünal",
@@ -655,7 +655,7 @@
   "full_name": "Daniel Jebbison",
   "club": "BOU",
   "pos": "FWD",
-  "price": 5.0
+  "price": 4.9
  },
  "615": {
   "web_name": "Di Gregorio",
@@ -746,7 +746,7 @@
   "full_name": "Kevin Schade",
   "club": "BRE",
   "pos": "MID",
-  "price": 6.0
+  "price": 5.9
  },
  "95": {
   "web_name": "O.Dango",
@@ -1047,7 +1047,7 @@
   "full_name": "Charalampos Kostoulas",
   "club": "BHA",
   "pos": "FWD",
-  "price": 5.6
+  "price": 5.5
  },
  "139": {
   "web_name": "Ferguson",
@@ -1516,7 +1516,7 @@
   "full_name": "Josh Eccles",
   "club": "COV",
   "pos": "MID",
-  "price": 4.8
+  "price": 4.7
  },
  "188": {
   "web_name": "Torp",
@@ -1901,7 +1901,7 @@
   "full_name": "Brennan Johnson",
   "club": "EVE",
   "pos": "MID",
-  "price": 5.8
+  "price": 5.7
  },
  "226": {
   "web_name": "Pickford",
@@ -2209,7 +2209,7 @@
   "full_name": "Jonah Kusi-Asare",
   "club": "FUL",
   "pos": "FWD",
-  "price": 4.3
+  "price": 4.2
  },
  "569": {
   "web_name": "Gonzalo",
@@ -2314,7 +2314,7 @@
   "full_name": "John Egan",
   "club": "HUL",
   "pos": "DEF",
-  "price": 4.0
+  "price": 3.9
  },
  "278": {
   "web_name": "Hughes",
@@ -2965,7 +2965,7 @@
   "full_name": "Dominic Calvert-Lewin",
   "club": "LEE",
   "pos": "FWD",
-  "price": 6.1
+  "price": 6.2
  },
  "347": {
   "web_name": "Nmecha",
@@ -2993,7 +2993,7 @@
   "full_name": "James Trafford",
   "club": "LEE",
   "pos": "GK",
-  "price": 5.1
+  "price": 5.2
  },
  "598": {
   "web_name": "Elvedi",
@@ -3014,7 +3014,7 @@
   "full_name": "Alfie Cresswell",
   "club": "LEE",
   "pos": "MID",
-  "price": 4.5
+  "price": 4.4
  },
  "625": {
   "web_name": "Cairns",
@@ -3161,14 +3161,14 @@
   "full_name": "Florian Wirtz",
   "club": "LIV",
   "pos": "MID",
-  "price": 7.8
+  "price": 7.9
  },
  "367": {
   "web_name": "Gakpo",
   "full_name": "Cody Gakpo",
   "club": "LIV",
   "pos": "MID",
-  "price": 7.1
+  "price": 7.0
  },
  "368": {
   "web_name": "Szoboszlai",
@@ -3266,7 +3266,7 @@
   "full_name": "Lewis Koumas",
   "club": "LIV",
   "pos": "MID",
-  "price": 5.0
+  "price": 4.9
  },
  "382": {
   "web_name": "Danns",
@@ -3847,7 +3847,7 @@
   "full_name": "Harvey Barnes",
   "club": "NEW",
   "pos": "MID",
-  "price": 6.2
+  "price": 6.3
  },
  "454": {
   "web_name": "Elanga",
@@ -4022,7 +4022,7 @@
   "full_name": "Matz Sels",
   "club": "NFO",
   "pos": "GK",
-  "price": 5.0
+  "price": 4.9
  },
  "468": {
   "web_name": "John",
@@ -4274,7 +4274,7 @@
   "full_name": "Martin Dubravka",
   "club": "TOT",
   "pos": "GK",
-  "price": 3.9
+  "price": 3.8
  },
  "498": {
   "web_name": "Senesi",
@@ -4351,7 +4351,7 @@
   "full_name": "James Rowswell",
   "club": "TOT",
   "pos": "DEF",
-  "price": 4.0
+  "price": 3.9
  },
  "511": {
   "web_name": "Souza",
@@ -4365,7 +4365,7 @@
   "full_name": "Mohammed Kudus",
   "club": "TOT",
   "pos": "MID",
-  "price": 6.6
+  "price": 6.5
  },
  "513": {
   "web_name": "Xavi",
@@ -4414,7 +4414,7 @@
   "full_name": "Conor Gallagher",
   "club": "TOT",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "520": {
   "web_name": "Bergvall",
@@ -4617,7 +4617,7 @@
   "full_name": "Granit Xhaka",
   "club": "SUN",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "545": {
   "web_name": "Sadiki",
