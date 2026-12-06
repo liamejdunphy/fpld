@@ -46,7 +46,7 @@
   "full_name": "Myles Lewis-Skelly",
   "club": "ARS",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "8": {
   "web_name": "Calafiori",
@@ -165,7 +165,7 @@
   "full_name": "Viktor Gyökeres",
   "club": "ARS",
   "pos": "FWD",
-  "price": 7.0
+  "price": 6.9
  },
  "26": {
   "web_name": "Havertz",
@@ -200,7 +200,7 @@
   "full_name": "Christos Tzolis",
   "club": "ARS",
   "pos": "MID",
-  "price": 6.1
+  "price": 6.0
  },
  "29": {
   "web_name": "M.Bizot",
@@ -900,7 +900,7 @@
   "full_name": "Maxim De Cuyper",
   "club": "BHA",
   "pos": "DEF",
-  "price": 5.6
+  "price": 5.7
  },
  "116": {
   "web_name": "Dunk",
@@ -1138,7 +1138,7 @@
   "full_name": "Morgan Rogers",
   "club": "CHE",
   "pos": "MID",
-  "price": 8.1
+  "price": 8.0
  },
  "101": {
   "web_name": "Henderson",
@@ -1243,7 +1243,7 @@
   "full_name": "Cole Palmer",
   "club": "CHE",
   "pos": "MID",
-  "price": 9.6
+  "price": 9.5
  },
  "156": {
   "web_name": "Neto",
@@ -1369,7 +1369,7 @@
   "full_name": "Teddy Sharman-Lowe",
   "club": "CHE",
   "pos": "GK",
-  "price": 4.0
+  "price": 3.9
  },
  "670": {
   "web_name": "Subuloye",
@@ -1488,7 +1488,7 @@
   "full_name": "Jack Rudoni",
   "club": "COV",
   "pos": "MID",
-  "price": 5.0
+  "price": 5.1
  },
  "184": {
   "web_name": "Grimes",
@@ -1572,7 +1572,7 @@
   "full_name": "Ellis Simms",
   "club": "COV",
   "pos": "FWD",
-  "price": 4.8
+  "price": 4.7
  },
  "196": {
   "web_name": "Markelo",
@@ -2181,7 +2181,7 @@
   "full_name": "Josh King",
   "club": "FUL",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "269": {
   "web_name": "Sessegnon",
@@ -2265,7 +2265,7 @@
   "full_name": "David Affengruber",
   "club": "FUL",
   "pos": "DEF",
-  "price": 4.5
+  "price": 4.4
  },
  "674": {
   "web_name": "Kaiser",
@@ -2377,7 +2377,7 @@
   "full_name": "Mohamed Belloumi",
   "club": "HUL",
   "pos": "MID",
-  "price": 5.2
+  "price": 5.1
  },
  "287": {
   "web_name": "Millar",
@@ -2706,7 +2706,7 @@
   "full_name": "Emersonn Correia da Silva",
   "club": "IPS",
   "pos": "FWD",
-  "price": 5.4
+  "price": 5.3
  },
  "317": {
   "web_name": "Hirst",
@@ -2895,7 +2895,7 @@
   "full_name": "Anton Stach",
   "club": "LEE",
   "pos": "MID",
-  "price": 6.0
+  "price": 5.9
  },
  "336": {
   "web_name": "Okafor",
@@ -3175,7 +3175,7 @@
   "full_name": "Dominik Szoboszlai",
   "club": "LIV",
   "pos": "MID",
-  "price": 6.8
+  "price": 6.9
  },
  "369": {
   "web_name": "Ngumoha",
@@ -3295,6 +3295,13 @@
   "club": "LIV",
   "pos": "MID",
   "price": 8.1
+ },
+ "678": {
+  "web_name": "Chambers",
+  "full_name": "Luke Chambers",
+  "club": "LIV",
+  "pos": "DEF",
+  "price": 4.0
  },
  "155": {
   "web_name": "Enzo",
@@ -3735,7 +3742,7 @@
   "full_name": "Bendito Mantato",
   "club": "MUN",
   "pos": "MID",
-  "price": 4.4
+  "price": 4.3
  },
  "438": {
   "web_name": "Fletcher",
@@ -3805,7 +3812,7 @@
   "full_name": "Fabian Schär",
   "club": "NEW",
   "pos": "DEF",
-  "price": 4.9
+  "price": 4.8
  },
  "447": {
   "web_name": "Botman",
@@ -3826,7 +3833,7 @@
   "full_name": "Lewis Hall",
   "club": "NEW",
   "pos": "DEF",
-  "price": 5.1
+  "price": 5.2
  },
  "450": {
   "web_name": "Livramento",
@@ -3847,7 +3854,7 @@
   "full_name": "Harvey Barnes",
   "club": "NEW",
   "pos": "MID",
-  "price": 6.3
+  "price": 6.4
  },
  "454": {
   "web_name": "Elanga",
@@ -4213,6 +4220,13 @@
   "pos": "GK",
   "price": 4.5
  },
+ "679": {
+  "web_name": "McDonnell",
+  "full_name": "Grady McDonnell",
+  "club": "NFO",
+  "pos": "MID",
+  "price": 4.5
+ },
  "112": {
   "web_name": "Van Hecke",
   "full_name": "Jan Paul van Hecke",
@@ -4281,7 +4295,7 @@
   "full_name": "Marcos Senesi Barón",
   "club": "TOT",
   "pos": "DEF",
-  "price": 5.7
+  "price": 5.6
  },
  "499": {
   "web_name": "Pedro Porro",
@@ -4645,7 +4659,7 @@
   "full_name": "Chris Rigg",
   "club": "SUN",
   "pos": "MID",
-  "price": 4.8
+  "price": 4.7
  },
  "549": {
   "web_name": "Talbi",
@@ -4715,7 +4729,7 @@
   "full_name": "Tymur Tutierov",
   "club": "SUN",
   "pos": "MID",
-  "price": 4.7
+  "price": 4.6
  },
  "673": {
   "web_name": "Browne",
