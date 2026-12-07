@@ -1,10 +1,17 @@
-## GW13 Review
+## GW14 Review
 
-**51 pts** (bench 2, hits 0)
+**42 pts** (bench 6, hits 0)
 
-**Captain:** Haaland — 8pts (x2 = 16pts)
-**Vice:** Isak — 2pts
-**Best captain would have been:** Verbruggen (10pts, +4pts swing)
+**Captain:** Haaland — 6pts (x2 = 12pts)
+**Vice:** Wirtz — 2pts
+**Best captain would have been:** Verbruggen (9pts, +6pts swing)
 
-**Bench leak:** 2pts left on the bench
-- Schade: 2pts (bench 3)
+**Bench leak:** 6pts left on the bench
+- Groß: 3pts (bench 2)
+- Van Hecke: 2pts (bench 3)
+- Dasilva: 1pts (bench 4)
+
+**Transfers:** 3 made (free)
+- Ødegaard (2pts) → Barnes (2pts) ➡️ +0pts
+- Schade (1pts) → Gibbs-White (3pts) 📈 +2pts
+- Rogers (3pts) → Wirtz (2pts) 📉 -1pts

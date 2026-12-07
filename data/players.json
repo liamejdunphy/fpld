@@ -291,7 +291,7 @@
   "full_name": "John McGinn",
   "club": "AVL",
   "pos": "MID",
-  "price": 5.5
+  "price": 5.4
  },
  "46": {
   "web_name": "Barkley",
@@ -382,7 +382,7 @@
   "full_name": "Nicolas Jackson",
   "club": "AVL",
   "pos": "FWD",
-  "price": 7.2
+  "price": 7.1
  },
  "582": {
   "web_name": "Madjo",
@@ -564,7 +564,7 @@
   "full_name": "Lewis Cook",
   "club": "BOU",
   "pos": "MID",
-  "price": 4.9
+  "price": 4.8
  },
  "72": {
   "web_name": "Gannon-Doak",
@@ -648,7 +648,7 @@
   "full_name": "Juanlu Sánchez",
   "club": "BOU",
   "pos": "DEF",
-  "price": 4.4
+  "price": 4.3
  },
  "608": {
   "web_name": "Jebbison",
@@ -739,7 +739,7 @@
   "full_name": "Jannik Schuster",
   "club": "BRE",
   "pos": "DEF",
-  "price": 4.4
+  "price": 4.3
  },
  "94": {
   "web_name": "Schade",
@@ -837,7 +837,7 @@
   "full_name": "Mamadou Sangaré",
   "club": "BRE",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "620": {
   "web_name": "Diouf",
@@ -2909,7 +2909,7 @@
   "full_name": "Brenden Aaronson",
   "club": "LEE",
   "pos": "MID",
-  "price": 5.2
+  "price": 5.1
  },
  "338": {
   "web_name": "Ampadu",
@@ -2965,7 +2965,7 @@
   "full_name": "Dominic Calvert-Lewin",
   "club": "LEE",
   "pos": "FWD",
-  "price": 6.2
+  "price": 6.3
  },
  "347": {
   "web_name": "Nmecha",
@@ -3161,7 +3161,7 @@
   "full_name": "Florian Wirtz",
   "club": "LIV",
   "pos": "MID",
-  "price": 7.9
+  "price": 8.0
  },
  "367": {
   "web_name": "Gakpo",
@@ -3252,7 +3252,7 @@
   "full_name": "Alexander Isak",
   "club": "LIV",
   "pos": "FWD",
-  "price": 9.5
+  "price": 9.4
  },
  "380": {
   "web_name": "Ekitiké",
@@ -3420,7 +3420,7 @@
   "full_name": "Rayan Cherki",
   "club": "MCI",
   "pos": "MID",
-  "price": 7.6
+  "price": 7.5
  },
  "400": {
   "web_name": "Doku",
@@ -3483,7 +3483,7 @@
   "full_name": "Erling Haaland",
   "club": "MCI",
   "pos": "FWD",
-  "price": 15.7
+  "price": 15.8
  },
  "481": {
   "web_name": "Anderson",
@@ -4162,7 +4162,7 @@
   "full_name": "Nicolás Domínguez",
   "club": "NFO",
   "pos": "MID",
-  "price": 4.8
+  "price": 4.7
  },
  "488": {
   "web_name": "I.Sangaré",
@@ -4260,7 +4260,7 @@
   "full_name": "Sandro Tonali",
   "club": "TOT",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "494": {
   "web_name": "Vicario",
