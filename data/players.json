@@ -67,7 +67,7 @@
   "full_name": "Benjamin White",
   "club": "ARS",
   "pos": "DEF",
-  "price": 5.3
+  "price": 5.2
  },
  "11": {
   "web_name": "Mosquera",
@@ -298,7 +298,7 @@
   "full_name": "Ross Barkley",
   "club": "AVL",
   "pos": "MID",
-  "price": 4.9
+  "price": 4.8
  },
  "47": {
   "web_name": "Kamara",
@@ -956,7 +956,7 @@
   "full_name": "Jack Hinshelwood",
   "club": "BHA",
   "pos": "MID",
-  "price": 5.9
+  "price": 5.8
  },
  "124": {
   "web_name": "Groß",
@@ -1481,7 +1481,7 @@
   "full_name": "Aurèle Amenda",
   "club": "COV",
   "pos": "DEF",
-  "price": 3.9
+  "price": 3.8
  },
  "183": {
   "web_name": "Rudoni",
@@ -1523,7 +1523,7 @@
   "full_name": "Victor Torp",
   "club": "COV",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "189": {
   "web_name": "Shepherd",
@@ -2104,7 +2104,7 @@
   "full_name": "Antonee Robinson",
   "club": "FUL",
   "pos": "DEF",
-  "price": 4.4
+  "price": 4.3
  },
  "255": {
   "web_name": "J.Cuenca",
@@ -2216,7 +2216,7 @@
   "full_name": "Gonzalo García",
   "club": "FUL",
   "pos": "FWD",
-  "price": 5.7
+  "price": 5.6
  },
  "570": {
   "web_name": "Palacios",
@@ -4120,7 +4120,7 @@
   "full_name": "Morgan Gibbs-White",
   "club": "NFO",
   "pos": "MID",
-  "price": 7.9
+  "price": 8.0
  },
  "482": {
   "web_name": "Hudson-Odoi",
