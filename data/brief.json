@@ -1,5 +1,5 @@
 {
- "date": "2026-12-10",
+ "date": "2026-12-11",
  "gw": 15,
  "deadline": "2026-12-12T13:30:00Z",
  "dial": {
@@ -19,7 +19,7 @@
    "form": 5.8,
    "ppg": 5.7,
    "xgi90": 0.02,
-   "owned": 26.9,
+   "owned": 27.1,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -68,7 +68,7 @@
    "form": 0.8,
    "ppg": 4.6,
    "xgi90": 0.22,
-   "owned": 41.4,
+   "owned": 40.9,
    "status": "a",
    "fdr": 2.6,
    "fixtures": [
@@ -105,8 +105,8 @@
    ],
    "score": 43.9,
    "captain_score": 14.1,
-   "xpts": 5.11,
-   "xpts_horizon": 24.7
+   "xpts": 5.12,
+   "xpts_horizon": 24.72
   },
   {
    "id": 391,
@@ -117,7 +117,7 @@
    "form": 3.5,
    "ppg": 4.1,
    "xgi90": 0.21,
-   "owned": 17.7,
+   "owned": 17.5,
    "status": "a",
    "fdr": 3,
    "fixtures": [
@@ -166,7 +166,7 @@
    "form": 3.5,
    "ppg": 6.4,
    "xgi90": 0.48,
-   "owned": 52.5,
+   "owned": 52.8,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -215,7 +215,7 @@
    "form": 6.5,
    "ppg": 5.0,
    "xgi90": 0.61,
-   "owned": 14.6,
+   "owned": 15.6,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -253,7 +253,7 @@
    "score": 70.4,
    "captain_score": 53.7,
    "xpts": 5.47,
-   "xpts_horizon": 27.54
+   "xpts_horizon": 27.53
   },
   {
    "id": 366,
@@ -264,7 +264,7 @@
    "form": 8.2,
    "ppg": 5.6,
    "xgi90": 0.44,
-   "owned": 34.0,
+   "owned": 34.9,
    "status": "a",
    "fdr": 2.6,
    "fixtures": [
@@ -302,7 +302,7 @@
    "score": 75.8,
    "captain_score": 56.5,
    "xpts": 5.48,
-   "xpts_horizon": 27.13
+   "xpts_horizon": 27.11
   },
   {
    "id": 453,
@@ -313,7 +313,7 @@
    "form": 8.2,
    "ppg": 5.5,
    "xgi90": 0.45,
-   "owned": 22.3,
+   "owned": 23.5,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [
@@ -350,8 +350,8 @@
    ],
    "score": 74.3,
    "captain_score": 57.5,
-   "xpts": 5.81,
-   "xpts_horizon": 29.45
+   "xpts": 5.8,
+   "xpts_horizon": 29.43
   },
   {
    "id": 68,
@@ -362,7 +362,7 @@
    "form": 5.2,
    "ppg": 5.6,
    "xgi90": 0.62,
-   "owned": 37.5,
+   "owned": 36.7,
    "status": "a",
    "fdr": 3,
    "fixtures": [
@@ -400,7 +400,7 @@
    "score": 68.3,
    "captain_score": 36.8,
    "xpts": 6.07,
-   "xpts_horizon": 30.28
+   "xpts_horizon": 30.29
   },
   {
    "id": 411,
@@ -411,7 +411,7 @@
    "form": 6.2,
    "ppg": 6.8,
    "xgi90": 0.78,
-   "owned": 77.1,
+   "owned": 77.3,
    "status": "a",
    "fdr": 3,
    "fixtures": [
@@ -460,7 +460,7 @@
    "form": 1.8,
    "ppg": 4.7,
    "xgi90": 0.49,
-   "owned": 32.8,
+   "owned": 32.2,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [
@@ -498,7 +498,7 @@
    "score": 45.6,
    "captain_score": 48.6,
    "xpts": 4.68,
-   "xpts_horizon": 24.86
+   "xpts_horizon": 24.87
   },
   {
    "id": 379,
@@ -509,7 +509,7 @@
    "form": 2.8,
    "ppg": 5.5,
    "xgi90": 0.68,
-   "owned": 28.9,
+   "owned": 28.7,
    "status": "a",
    "fdr": 2.6,
    "fixtures": [
@@ -547,7 +547,7 @@
    "score": 57.6,
    "captain_score": 58.5,
    "xpts": 6.04,
-   "xpts_horizon": 29.19
+   "xpts_horizon": 29.2
   },
   {
    "id": 58,
@@ -607,7 +607,7 @@
    "form": 3.0,
    "ppg": 5.9,
    "xgi90": 0.53,
-   "owned": 47.9,
+   "owned": 47.6,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -645,7 +645,7 @@
    "score": 61.3,
    "captain_score": 48.9,
    "xpts": 6.19,
-   "xpts_horizon": 30.69
+   "xpts_horizon": 30.7
   },
   {
    "id": 112,
@@ -656,7 +656,7 @@
    "form": 3.8,
    "ppg": 5.1,
    "xgi90": 0.2,
-   "owned": 24.3,
+   "owned": 24.5,
    "status": "a",
    "fdr": 3.6,
    "fixtures": [
@@ -693,7 +693,7 @@
    ],
    "score": 54.7,
    "captain_score": 23.1,
-   "xpts": 4.9,
+   "xpts": 4.89,
    "xpts_horizon": 26.25
   },
   {
@@ -756,7 +756,7 @@
    "form": 6.2,
    "ppg": 6.8,
    "xgi90": 0.78,
-   "owned": 77.1,
+   "owned": 77.3,
    "status": "a",
    "fdr": 3,
    "fixtures": [
@@ -805,7 +805,7 @@
    "form": 2.8,
    "ppg": 5.5,
    "xgi90": 0.68,
-   "owned": 28.9,
+   "owned": 28.7,
    "status": "a",
    "fdr": 2.6,
    "fixtures": [
@@ -843,7 +843,7 @@
    "score": 57.6,
    "captain_score": 58.5,
    "xpts": 6.04,
-   "xpts_horizon": 29.19
+   "xpts_horizon": 29.2
   },
   {
    "id": 453,
@@ -854,7 +854,7 @@
    "form": 8.2,
    "ppg": 5.5,
    "xgi90": 0.45,
-   "owned": 22.3,
+   "owned": 23.5,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [
@@ -891,8 +891,8 @@
    ],
    "score": 74.3,
    "captain_score": 57.5,
-   "xpts": 5.81,
-   "xpts_horizon": 29.45
+   "xpts": 5.8,
+   "xpts_horizon": 29.43
   },
   {
    "id": 366,
@@ -903,7 +903,7 @@
    "form": 8.2,
    "ppg": 5.6,
    "xgi90": 0.44,
-   "owned": 34.0,
+   "owned": 34.9,
    "status": "a",
    "fdr": 2.6,
    "fixtures": [
@@ -941,7 +941,7 @@
    "score": 75.8,
    "captain_score": 56.5,
    "xpts": 5.48,
-   "xpts_horizon": 27.13
+   "xpts_horizon": 27.11
   }
  ],
  "plans": {
@@ -978,7 +978,7 @@
       "pos": "DEF",
       "club": "ARS",
       "price": 5.6,
-      "xpts": 24.7,
+      "xpts": 24.72,
       "status": "a"
      },
      "in": {
@@ -988,7 +988,7 @@
       "club": "BHA",
       "price": 5.4,
       "xpts": 29.67,
-      "owned": 12.4
+      "owned": 12.9
      },
      "reason": "upgrade on Calafiori",
      "is_hit": false
@@ -1076,7 +1076,7 @@
       "pos": "DEF",
       "club": "ARS",
       "price": 5.6,
-      "xpts": 24.7,
+      "xpts": 24.72,
       "status": "a"
      },
      "in": {
@@ -1086,7 +1086,7 @@
       "club": "BHA",
       "price": 5.4,
       "xpts": 29.67,
-      "owned": 12.4
+      "owned": 12.9
      },
      "reason": "upgrade on Calafiori",
      "is_hit": false
@@ -1174,7 +1174,7 @@
       "pos": "MID",
       "club": "NFO",
       "price": 8.0,
-      "xpts": 27.54,
+      "xpts": 27.53,
       "status": "a"
      },
      "in": {
@@ -1183,7 +1183,7 @@
       "pos": "MID",
       "club": "HUL",
       "price": 5.1,
-      "xpts": 30.32,
+      "xpts": 30.33,
       "owned": 7.9
      },
      "reason": "upgrade on Gibbs-White",
@@ -1220,7 +1220,7 @@
       "pos": "DEF",
       "club": "ARS",
       "price": 5.6,
-      "xpts": 24.7,
+      "xpts": 24.72,
       "status": "a"
      },
      "in": {
@@ -1230,7 +1230,7 @@
       "club": "BHA",
       "price": 5.4,
       "xpts": 29.67,
-      "owned": 12.4
+      "owned": 12.9
      },
      "reason": "upgrade on Calafiori",
      "is_hit": false
@@ -1585,6 +1585,13 @@
    "price": 5.3,
    "score": 54.7
   },
+  "596": {
+   "name": "Ruggeri",
+   "pos": "DEF",
+   "club": "AVL",
+   "price": 4.3,
+   "score": 21.3
+  },
   "597": {
    "name": "Suzuki",
    "pos": "GK",
@@ -1780,13 +1787,6 @@
    "club": "BRE",
    "price": 4.5,
    "score": 62.6
-  },
-  "93": {
-   "name": "Schuster",
-   "pos": "DEF",
-   "club": "BRE",
-   "price": 4.3,
-   "score": 43.4
   },
   "94": {
    "name": "Schade",
@@ -2009,8 +2009,8 @@
    "name": "Gusto",
    "pos": "DEF",
    "club": "CHE",
-   "price": 4.8,
-   "score": 25.3
+   "price": 4.7,
+   "score": 25.4
   },
   "145": {
    "name": "Fofana",
@@ -2088,6 +2088,13 @@
    "club": "CHE",
    "price": 4.9,
    "score": 80.0
+  },
+  "200": {
+   "name": "Lacroix",
+   "pos": "DEF",
+   "club": "CHE",
+   "price": 5.8,
+   "score": 31.9
   },
   "560": {
    "name": "Penders",
@@ -2268,8 +2275,8 @@
    "name": "Richards",
    "pos": "DEF",
    "club": "CRY",
-   "price": 4.9,
-   "score": 45.1
+   "price": 4.8,
+   "score": 45.3
   },
   "203": {
    "name": "Canvot",
@@ -2501,6 +2508,13 @@
    "club": "FUL",
    "price": 4.5,
    "score": 37.7
+  },
+  "253": {
+   "name": "Andersen",
+   "pos": "DEF",
+   "club": "FUL",
+   "price": 5.0,
+   "score": 18.9
   },
   "254": {
    "name": "Robinson",
@@ -2880,20 +2894,6 @@
    "price": 5.3,
    "score": 63.7
   },
-  "335": {
-   "name": "Stach",
-   "pos": "MID",
-   "club": "LEE",
-   "price": 5.9,
-   "score": 36.9
-  },
-  "337": {
-   "name": "Aaronson",
-   "pos": "MID",
-   "club": "LEE",
-   "price": 5.1,
-   "score": 35.4
-  },
   "338": {
    "name": "Ampadu",
    "pos": "MID",
@@ -2921,13 +2921,6 @@
    "club": "LEE",
    "price": 6.3,
    "score": 78.8
-  },
-  "347": {
-   "name": "Nmecha",
-   "pos": "FWD",
-   "club": "LEE",
-   "price": 5.2,
-   "score": 38.4
   },
   "385": {
    "name": "Trafford",
@@ -3510,13 +3503,6 @@
    "price": 5.6,
    "score": 40.9
   },
-  "491": {
-   "name": "Igor Jesus",
-   "pos": "FWD",
-   "club": "NFO",
-   "price": 5.6,
-   "score": 45.4
-  },
   "493": {
    "name": "Kalimuendo",
    "pos": "FWD",
@@ -3712,13 +3698,6 @@
    "club": "SUN",
    "price": 4.1,
    "score": 67.8
-  },
-  "536": {
-   "name": "Reinildo",
-   "pos": "DEF",
-   "club": "SUN",
-   "price": 4.4,
-   "score": 59.5
   },
   "539": {
    "name": "O'Nien",
