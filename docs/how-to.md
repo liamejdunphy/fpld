@@ -153,9 +153,10 @@ First-time setup (takes ~5 minutes to fetch all player histories):
 python3 fpld_xpts.py --pull --train
 ```
 
-This fetches per-gameweek data for every player across all available
-seasons from the FPL API, then trains a per-position linear regression.
-The model is saved to `~/.fpld/xpts_model.json`.
+This fetches per-gameweek data for every player from the FPL API, then
+fits the model: the chance a player appears, times the points he is
+expected to score if he does. It is saved to `~/.fpld/xpts_model.json`
+along with its validation results.
 
 After the initial pull, subsequent runs only fetch players not yet pulled
 today:
@@ -164,8 +165,10 @@ today:
 python3 fpld_xpts.py --pull --train --predict
 ```
 
-Once a model exists, the daily brief automatically uses xPts for transfer
-proposals and captaincy rankings instead of the hand-tuned heuristic.
+The daily brief uses xPts for transfer proposals and captaincy only when
+the model has beaten a naive baseline out of sample (see below).
+Otherwise it ranks with the hand-tuned heuristic and shows xPts for
+reference.
 
 ### Predict with league context
 
@@ -180,17 +183,22 @@ to have been run first.
 
 ### Retrain during the season
 
-Retrain weekly (or whenever you pull fresh data) to let the model learn
-from the current season:
+`--predict` refits by itself whenever the data is newer than the saved
+model, so the only thing to keep fresh is the data:
 
 ```bash
-python3 fpld_xpts.py --pull --train
+python3 fpld_xpts.py --pull-if-stale --predict --league
 ```
 
-The model prints its learned weights each time. Watch for:
-- **R²** — how much variance the model explains (0.15+ is decent for FPL)
-- **MAE** — average error in predicted points (2.0 or below is solid)
-- **Feature weights** — which factors matter most this season
+`--pull-if-stale` fetches only when a gameweek has finished since the
+last pull. Training prints a walk-forward check: for each past gameweek
+it fits on the weeks before and predicts that week, then compares with
+"average of his last four gameweeks". Watch for:
+- **RMSE vs baseline** — the model must be lower, or the brief won't use it
+- **Top-20 picks** — what the model's 20 highest-rated players actually scored
+- **Feature effects** — which factors matter most this season
+
+It needs five scored gameweeks to fit and eight to be validated.
 
 ### View the fixture grid
 
@@ -253,6 +261,24 @@ Before each deadline, paste three things into a new Claude chat:
 
 This gives Claude your full state: strategy, current squad, league
 position, fixtures, proposals, and your planned transfers for review.
+
+---
+
+## Tell the brief about transfers you've made
+
+The FPL API shows a gameweek's squad only after its deadline, so the
+brief can't see moves made during the week. Record them:
+
+```bash
+python3 fpld_brief.py --squad-swap "Rogers>Gibbs-White" --squad-swap "Schade>Barnes" --ft 0 --bank 0.2
+python3 fpld_brief.py --squad-show
+```
+
+`--squad-set "a, b, ..."` replaces all 15 instead. Ambiguous names need
+the club: `"Barnes (NEW)"`. The recorded squad is used until that
+gameweek's deadline, then ignored. On GitHub, tell any agent what you
+did (or attach a screenshot) and it records the squad for you; add
+`--home data` to run the commands against the repo copy.
 
 ---
 

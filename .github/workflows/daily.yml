@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       force_retrain:
-        description: 'Force xPts retrain regardless of day'
+        description: 'Force a full xPts data pull and retrain'
         type: boolean
         default: false
 
@@ -53,6 +53,22 @@ jobs:
           # Squad recorded by you or an agent since the last deadline (see --squad-swap)
           cp -f data/squad_override.json ~/.fpld/squad_override.json 2>/dev/null || true
 
+      # League sync and xPts come first so the brief is written from
+      # today's predictions, not yesterday's.
+      - name: Sync league data
+        run: python3 fpld_league.py --sync --report --quiet || true
+        # || true: league sync fails pre-GW1 (no scored data yet)
+
+      - name: Update xPts predictions
+        run: |
+          # Pulls per-gameweek data only when a gameweek has finished since
+          # the last pull (~5 min), then refits, validates and predicts.
+          if [ "${{ inputs.force_retrain }}" = "true" ]; then
+            python3 fpld_xpts.py --pull --train --predict --league
+          else
+            python3 fpld_xpts.py --pull-if-stale --predict --league
+          fi
+
       - name: Run daily brief
         run: python3 fpld_brief.py --print --json
 
@@ -60,10 +76,11 @@ jobs:
         id: deadline_check
         run: |
           python3 -c "
-          import json, sys
+          import json, os, sys
           from datetime import datetime, timezone
           try:
-              brief = json.load(open('data/brief.json') if __import__('os').path.exists('data/brief.json') else open(__import__('os').path.expanduser('~/.fpld/brief.json')))
+              # today's file, not the copy committed by yesterday's run
+              brief = json.load(open(os.path.expanduser('~/.fpld/brief.json')))
               dl = brief.get('deadline', '')
               if not dl:
                   sys.exit(0)
@@ -72,7 +89,7 @@ jobs:
               print(f'Next deadline: {deadline}, {hours:.1f}h away')
               if 0 < hours <= 24:
                   print('DEADLINE DETECTED — within 24h')
-                  with open(__import__('os').environ['GITHUB_OUTPUT'], 'a') as f:
+                  with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
                       f.write('is_deadline=true\n')
                       f.write(f'hours_left={hours:.0f}\n')
               else:
@@ -83,22 +100,6 @@ jobs:
 
       - name: Post-GW review
         run: python3 fpld_brief.py --review || true
-
-      - name: Sync league data
-        run: python3 fpld_league.py --sync --report --quiet || true
-        # || true: league sync fails pre-GW1 (no scored data yet)
-
-
-      - name: Update xPts predictions
-        run: |
-          DOW=$(date +%u)
-          if [ "$DOW" = "2" ] || [ "${{ inputs.force_retrain }}" = "true" ]; then
-            python3 fpld_xpts.py --pull --train --predict --league
-          elif [ -f data/xpts_model.json ]; then
-            python3 fpld_xpts.py --predict --league
-          else
-            echo "No model yet — skipping predict (will train on Monday)"
-          fi
 
       - name: Persist databases and commit output
         run: |

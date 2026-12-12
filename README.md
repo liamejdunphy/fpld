@@ -56,7 +56,7 @@ Rival intelligence specialist. Tracks league effective ownership, transfer patte
 
 > "I don't do feelings. I do features, coefficients, and residuals. The model trains on real per-gameweek FPL data — form, fixture difficulty, home advantage, xGI, minutes, price — and spits out expected points for every player in the game. When the model says a 5.0m midfielder is projected higher than a 12.0m premium, that's not a bug. That's an edge."
 
-Manages the xPts machine learning pipeline. Pulls data, trains per-position ridge regression models, monitors maturity (won't let an overfitted pre-season model make decisions), and produces league-differential xPts — predictions adjusted for *your* mini-league's ownership, not the global template.
+Manages the xPts pipeline. Pulls per-gameweek data, fits the model (chance of playing × expected points if he plays), scores it walk-forward against a naive baseline so an unproven model can't make decisions, and produces league-differential xPts — predictions adjusted for *your* mini-league's ownership, not the global template.
 
 `fpl-quant` · Opus · 15 turns
 
@@ -70,7 +70,7 @@ The daily pipeline fires automatically via GitHub Actions:
 
 1. **Brief** — prices, injuries, fixture flags, transfer proposals, captain shortlist
 2. **League sync** — rival squads, transfers, chips, EO
-3. **xPts predict** — fresh ML predictions (model retrains on Tuesdays after Monday Night Football)
+3. **xPts predict** — fresh predictions (data is pulled once each gameweek finishes; the model refits and re-validates on every run)
 4. **Plan generation** — three 5-GW transfer sequences at different aggression levels
 
 A GitHub Issue appears on your phone with the full brief. Claude reads it and scouts any flagged players autonomously.
@@ -187,7 +187,8 @@ The last four are the point. Global ownership tells you what the world does. Lea
 
 - **The FPL API is undocumented.** Field names change between seasons. If a stat reads zero across the board, something got renamed.
 - **Selling price isn't exposed.** Budget maths uses current price and drifts once players rise.
-- **xPts is a model, not a crystal ball.** It's trained on historical data and governed by a maturity gate — it won't make decisions until it has enough real per-GW samples.
+- **xPts is a model, not a crystal ball.** It only ranks proposals and captains once it has beaten "average of his last four gameweeks" out of sample, and the brief prints that comparison. Weekly FPL points are mostly noise; treat small gaps as ties.
+- **Transfers made since the last deadline are invisible to the API.** Record them with `--squad-swap` (or tell any agent on the issue) so the brief advises on the squad you actually have.
 - **Requests are paced at 0.4s.** Don't remove that.
 - Squad names in `squad_fallback` are matched accent-insensitively (`Odegaard` finds `Odegaard`). Use `--find` to check FPL's exact spelling.
 - stdlib only. No numpy, no sklearn, no Flask. Pure Python, pure football.

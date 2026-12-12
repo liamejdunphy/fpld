@@ -70,7 +70,7 @@ Read the output. Note the maturity status, risk dial mode, deadline countdown, a
 
 ### Step 2: Quant check
 
-Read `~/.fpld/xpts_model.json` and assess model health. Report: "Model: {mature/immature}, {n} real samples, R²={range}, MAE={range}"
+Read `~/.fpld/xpts_model.json` and assess model health. Report: "Model: {validated/not validated}, walk-forward RMSE {model} vs {baseline} over GW{a}–{b}, better in {n} of {m} weeks"
 
 ### Step 3: Scout flagged players
 

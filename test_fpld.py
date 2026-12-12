@@ -186,6 +186,60 @@ def test_squad_state():
     print("  squad state: OK")
 
 
+# ---------------------------------------------------------------- xPts model
+import fpld_xpts as xp
+
+def _rows(n_gw=10):
+    """A small synthetic season: 3 clubs' worth of players, steady scorers."""
+    rows = []
+    for gw in range(1, n_gw + 1):
+        for e in range(1, 61):
+            pos = ("GK", "DEF", "MID", "FWD")[e % 4]
+            club, opp = f"C{e % 6}", (e % 6 + gw) % 6 + 100
+            plays = e % 5 != 0 or gw % 3 == 0          # every fifth player is a bit-part
+            quality = 2 + (e % 7)                       # a stable skill level
+            rows.append({"element": e, "gw": gw, "fixture": gw * 10 + e % 6,
+                         "minutes": 90 if plays else 0,
+                         "points": (quality + (gw * e) % 3) if plays else 0,
+                         "xg": 0.1 * (e % 4), "xgi": 0.15 * (e % 4), "xgc": 1.0 + 0.1 * (e % 6),
+                         "ict": 5.0, "home": gw % 2, "opp": opp, "pos": pos, "club": club})
+    return rows
+
+def test_xpts():
+    rows = _rows()
+
+    # The whole point of the rebuild: nothing from gameweek g or later may
+    # reach the features used to predict gameweek g.
+    tampered = [dict(r, points=99, minutes=1, xgi=9.0, xg=9.0, xgc=9.0) if r["gw"] >= 6 else r
+                for r in rows]
+    a, b = xp.Context(rows, 6), xp.Context(tampered, 6)
+    assert a.player(7, "FWD") == b.player(7, "FWD"), "player features leaked the future"
+    assert a.fixture("C1", 101, True) == b.fixture("C1", 101, True), "team features leaked the future"
+
+    assert xp.shrink(30, 3, 3.0, 5) < 10, "three big games shouldn't read as a 10-point player"
+    assert not xp.Context(rows, 6).player(999, "MID")["known"], "unseen player is unknown"
+
+    fitted = xp.fit([s for g in range(3, 10) for s in xp.samples_for(rows, g)])
+    ctx = xp.Context(rows, 10)
+    fx = ctx.fixture("C1", 101, True)
+    regular, _ = xp.expected(fitted, "DEF", ctx.player(33, "DEF"), fx)    # always plays
+    rotated, p = xp.expected(fitted, "DEF", ctx.player(5, "DEF"), fx)     # same quality, one week in three
+    assert regular > rotated, "a nailed starter should outrank a rotation risk"
+    assert 0 < p < 1, "play probability is a probability"
+    assert xp.expected(fitted, "MID", ctx.player(999, "MID"), fx) == (0.0, 0.0), "no data, no prediction"
+
+    val = xp.walk_forward(rows)
+    assert val and val["gws"][0] == 6, "first test week needs three training weeks behind it"
+    assert val["gws"] == [6, 7, 8, 9, 10] and len(val["per_gw"]) == 5, "one result per test week"
+    assert 0 <= val["weeks_better"] <= 5 and val["model"]["rmse"] > 0, "scores are reported"
+
+    assert xp.availability({"status": "a"}, 0) == 1.0
+    assert xp.availability({"status": "i", "chance_of_playing_next_round": 0}, 0) == 0.0
+    assert xp.availability({"status": "d", "chance_of_playing_next_round": 75}, 0) == 0.75
+    assert xp.availability({"status": "d", "chance_of_playing_next_round": 75}, 2) == 1.0
+    print("  xpts: OK")
+
+
 # ---------------------------------------------------------------- run all
 
 def main():
@@ -193,7 +247,7 @@ def main():
     passed, failed = 0, 0
     for name, fn in [("norm", test_norm), ("dial", test_dial),
                      ("score", test_score), ("captain_score", test_captain_score),
-                     ("squad_state", test_squad_state)]:
+                     ("squad_state", test_squad_state), ("xpts", test_xpts)]:
         try:
             fn()
             passed += 1

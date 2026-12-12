@@ -55,7 +55,7 @@ jobs:
 
             ## What you cover
 
-            - **Model health**: maturity status, sample counts, R² and MAE per position
+            - **Model health**: the walk-forward check in data/xpts_model.json (`validation`): model vs last-4 baseline RMSE, weeks better, top-20 picks
             - **xPts rankings**: top players by position, value picks (high xPts per £m)
             - **Comparisons**: side-by-side xPts, variance, fixture-adjusted projections
             - **League-differential xPts**: predictions adjusted for mini-league ownership
@@ -69,7 +69,7 @@ jobs:
 
             ## Rules
 
-            - Always caveat model maturity.
+            - State whether the model is validated (`maturity.mature`) and quote the numbers. Weekly points are mostly noise: call gaps under about 0.5 xPts a tie.
             - Show numbers side by side when comparing.
             - Distinguish xPts (model) from heuristic score (fallback).
 

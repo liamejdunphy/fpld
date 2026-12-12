@@ -406,20 +406,28 @@ def captain_score(p):
 
 # ---------------------------------------------------------------- diffing
 
+XPTS_NOTE = ""   # why the xPts model is, or isn't, trusted — shown in the brief
+
+
 def load_xpts():
     """Load xPts predictions if available.
     Returns (predictions_dict, mature_bool).  When the model is immature
     (trained mostly on historical averages, not real per-GW data),
     mature=False and the caller should fall back to the heuristic."""
+    global XPTS_NOTE
     xpts_file = HOME / "xpts_predictions.json"
     if not xpts_file.exists():
         return None, False
     try:
         raw = json.loads(xpts_file.read_text())
-        maturity = raw.pop("_maturity", None)
-        mature = maturity.get("mature", False) if maturity else True  # old format = trust
+        maturity = raw.pop("_maturity", None) or {}
+        # Only a model that has beaten the naive baseline out of sample is
+        # trusted. Files from before that check existed carry no validation
+        # and are treated as reference only.
+        mature = bool(maturity.get("mature")) and bool(maturity.get("validation"))
+        XPTS_NOTE = maturity.get("reason") or "no out-of-sample validation on record"
         # Convert string keys to int
-        return {int(k): v for k, v in raw.items()}, mature
+        return {int(k): v for k, v in raw.items() if not k.startswith("_")}, mature
     except Exception:
         return None, False
 
@@ -524,7 +532,11 @@ def generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode, free_transfe
                           and p["id"] not in already_used][:10]
         if not candidates:
             return None
-        return max(candidates, key=lambda p: player_value(p))
+        best = max(candidates, key=lambda p: player_value(p))
+        # A fit player is only worth a transfer for a clear gain, not a coin toss.
+        if out_player["status"] == "a" and player_value(best) <= player_value(out_player) * 1.05:
+            return None
+        return best
 
     def reason_for_move(out_p, in_p):
         """Short reason string for the transfer."""
@@ -915,10 +927,11 @@ def brief(cfg, model, squad, source, d, standings, state=None):
         elif use_shield:
             L.append("_Ranked by template xPts — high league EO, protect your lead._")
         else:
-            L.append("_Ranked by xPts (ML model trained on historical data)._")
+            L.append(f"_Ranked by xPts over the next {H} gameweeks; the bracket is the gain "
+                     f"over the player replaced. A hit costs 4._")
         L.append("")
     elif xpts_available:
-        L.append("_Ranked by heuristic. xPts shown for reference (model immature)._")
+        L.append("_Ranked by heuristic. xPts shown for reference only (model not validated)._")
         L.append("")
     preseason = squad and all(p["form"] == 0 for p in squad)
     if preseason:
@@ -935,7 +948,8 @@ def brief(cfg, model, squad, source, d, standings, state=None):
     for w in weakest:
         budget = w["price"] + 0.3
         opts = [p for p in pool if p["pos"] == w["pos"] and p["id"] not in owned
-                and p["price"] <= budget and p["club"] != w["club"]][:3]
+                and p["price"] <= budget and p["club"] != w["club"]
+                and xp(p) > xp(w)][:3]
         ref_xpts_w = ""
         if xpts_available and not using_xpts:
             pred = xpts_data.get(w["id"])
@@ -945,6 +959,8 @@ def brief(cfg, model, squad, source, d, standings, state=None):
                  f"{scoring_label} {xp(w):.1f}{ref_xpts_w}, FDR {w['fdr']:.1f})")
         if w["status"] != "a":
             L.append(f"- Flagged: {w['news'] or STATUS.get(w['status'])}")
+        if not opts:
+            L.append(f"- No affordable {w['pos']} rates higher. Hold.")
         for o in opts:
             ref_xpts_o = ""
             if xpts_available and not using_xpts:
@@ -957,7 +973,8 @@ def brief(cfg, model, squad, source, d, standings, state=None):
                 if pred and "league_eo" in pred:
                     eo_str = f", league EO {pred['league_eo']:.0f}%"
             L.append(f"- → **{o['name']}** ({o['club']}, £{o['price']:.1f}m, {o['owned']:.1f}% owned{eo_str}) "
-                     f"{scoring_label} {xp(o):.1f}{ref_xpts_o}, form {o['form']:.1f}, fixtures {run_str(o, H)}")
+                     f"{scoring_label} {xp(o):.1f} ({xp(o) - xp(w):+.1f}){ref_xpts_o}, "
+                     f"form {o['form']:.1f}, fixtures {run_str(o, H)}")
         L.append("")
 
     # Captaincy
@@ -976,13 +993,13 @@ def brief(cfg, model, squad, source, d, standings, state=None):
                  f"xGI/90 {c['xgi90']:.2f}, {c['owned']:.1f}% owned{eo_cap}")
     L += ["", "---", ""]
     if using_xpts:
-        L.append("_Proposals and captaincy ranked by xPts — a per-position linear regression "
-                 "trained on historical FPL data. Run `python3 fpld_xpts.py --train` to retrain._")
+        L.append("_Proposals and captaincy ranked by xPts = chance of playing × expected points "
+                 f"if he plays. Checked out of sample: {XPTS_NOTE}. Weekly points are mostly "
+                 "noise, so read small gaps between players as a tie._")
     elif xpts_available:
         L.append("_Proposals ranked by heuristic (form 32%, fixtures 28%, value 22%, threat 18%). "
-                 "xPts model exists but is **immature** — trained mostly on historical season "
-                 "averages, not real per-GW data. It will activate automatically once enough "
-                 "gameweeks are scored. Retrain with `python3 fpld_xpts.py --pull --train`._")
+                 f"The xPts model is **not trusted yet**: {XPTS_NOTE}. It takes over once it "
+                 "beats the naive baseline out of sample._")
     else:
         L.append("_Transfer scores weight form 32%, fixtures 28%, points per million 22%, "
                  "threat 18%. Captaincy ranked by ceiling. Run `python3 fpld_xpts.py --pull --train` "
@@ -1545,8 +1562,10 @@ def main():
         mode, gloss = dial(behind, left, gw=gw)
 
         # Captain shortlist
-        caps = sorted([p for p in squad if p["status"] == "a"],
-                      key=lambda x: captain_score(x), reverse=True)[:4]
+        def cap_rank(p):
+            pred = (xpts_data or {}).get(p["id"]) if xpts_mature else None
+            return pred["xpts"] if pred else captain_score(p)
+        caps = sorted([p for p in squad if p["status"] == "a"], key=cap_rank, reverse=True)[:4]
 
         # Generate 5-GW transfer plans
         ft_known = (state or {}).get("free_transfers")
