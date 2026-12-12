@@ -38,14 +38,16 @@ python3 fpld_brief.py --fixtures
 
 Override the data directory with `FPLD_HOME` env var or `--home` flag. Default is `~/.fpld/`.
 
-There are no tests. There is no linter configured.
+Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no linter configured.
 
 ## Architecture
 
 **`fpld_brief.py`** — daily brief pipeline:
 - `get()` fetches from the FPL API (stdlib `urllib`, 0.4s pacing, SSL context)
 - `build()` transforms bootstrap + fixtures into a player model with fixture-difficulty runs over a configurable horizon
-- `squad_of()` resolves your 15 from the API picks endpoint, falling back to `squad_fallback` names in config (matched accent-insensitively via `norm()`)
+- `squad_of()` resolves your 15: `squad_override.json` if one is recorded for the upcoming gameweek, else the API picks endpoint (last scored gameweek), else `squad_fallback` names in config (matched accent-insensitively via `norm()`)
+- `--squad-swap "Out>In"` / `--squad-set` / `--squad-show` / `--squad-clear` maintain `squad_override.json` offline from `players.json` and `brief.json`. The API cannot see transfers made since the last deadline; the override is how the brief and the agents learn about them. It is tied to one gameweek and ignored afterwards.
+- `squad_state()` derives free transfers (replayed from `entry/{id}/history/`), bank and chips left; the override's `--ft`/`--bank` win when given. Shown in the brief's "Squad state" section and fed to the 5-GW plans.
 - `score()` is the fallback transfer heuristic: form 32%, fixtures 28%, points-per-million 22%, threat/defence 18%, scaled for blanks. Replaced by xPts when a model is available.
 - `captain_score()` is a separate ceiling-based ranking (no price term), also replaced by xPts when available
 - `load_xpts()` loads ML predictions from `xpts_predictions.json` if present — the brief auto-switches to xPts for proposals and captaincy
@@ -61,11 +63,15 @@ There are no tests. There is no linter configured.
 - API requests are rate-limited with `PAUSE = 0.4` — do not remove this
 
 **`fpld_xpts.py`** — expected points model:
-- `pull()` fetches `element-summary/{id}/` for every player — per-GW current season data + per-season historical summaries. Full pull on first run (~5 min), incremental (only new-today) on subsequent runs.
-- `train()` fits per-position (GK/DEF/MID/FWD) ridge regression via the normal equation. Features: form, FDR, home/away, xGI/90, minutes, PPG, price, ownership. Pure Python linear algebra — no numpy/sklearn. Saves a maturity gate: the model tracks real per-GW samples vs synthetic historical samples and marks itself immature when trained mostly on season averages.
-- `predict_all()` produces xPts per player for next GW and 5-GW horizon. Saved to `xpts_predictions.json` (with `_maturity` metadata) for consumption by the brief. The brief only switches to xPts as primary ranking when the model is mature (≥100 real samples, ≥30% real). When immature, heuristic scores rank proposals and xPts appear as a secondary reference column.
+- `pull()` fetches `element-summary/{id}/` for every player and replaces that player's rows for the season (one row per fixture, so double gameweeks are kept). `--pull-if-stale` pulls only when a gameweek has finished since the last one.
+- The model is `xPts = P(plays) × E[points | plays]`. P(plays) is a logistic regression on recent starts and appearances. E[points | plays] is one ridge regression pooled across positions (position intercepts, plus clean-sheet and xGI terms that differ by position). Pure Python — no numpy/sklearn.
+- `Context(rows, gw)` builds every feature from rows before `gw` only. Do not add a feature that reads `player_meta` season totals or bootstrap form/PPG for a past gameweek: that is the leak the previous model had.
+- `walk_forward()` fits on gameweeks before g and predicts g, for each g, and compares with a last-four-gameweeks average. `train()` saves the result; the model is "mature" only if its walk-forward RMSE beats that baseline over at least three test gameweeks.
+- `predict_all()` produces xPts per player for next GW and 5-GW horizon, scaled by `availability()` for flagged players. Saved to `xpts_predictions.json` (with `_maturity` metadata, including the validation numbers). The brief ranks by xPts only when the file says the model is validated; otherwise heuristic scores rank proposals and xPts appear as a reference column.
 - `differential_xpts()` adjusts predictions using league EO: high-EO players are worth less (everyone benefits), low-EO players are where you gain ground.
-- Data stored in `~/.fpld/xpts.db` (SQLite): `player_history` (past seasons), `player_gw_detail` (per-GW stats), `player_meta`.
+- Data stored in `~/.fpld/xpts.db` (SQLite): `player_gw_detail` (one row per player per fixture), `player_meta`, `player_history` (past seasons; no longer used for training).
+
+**`.github/`** — `daily.yml` runs league sync, xPts, then the brief (in that order, so the brief reads today's predictions), opens the issue, and runs the scout and coach. `claude-*.yml` answer slash commands on the issue; each first runs `.github/scripts/thread_context.py`, which writes the whole comment thread and its images to `context/thread.md`, and ends with `post_reply.py`, which posts the answer or a failure notice. Agents may write only `data/squad_override.json`; a workflow step commits it.
 
 **`planner/`** — standalone Vite + React app. Five-gameweek transfer planner with squad editing, FT roll tracking, hit counting, budget validation, and the same risk-dial logic. State persists via localStorage. Exports a text summary for pasting into chat.
 

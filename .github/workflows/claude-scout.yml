@@ -7,6 +7,7 @@ on:
 jobs:
   respond:
     if: |
+      github.event.comment.user.login == github.repository_owner &&
       startsWith(github.event.comment.body, '/scout') && (
         contains(github.event.issue.labels.*.name, 'daily-brief') ||
         contains(github.event.issue.labels.*.name, 'deadline-pack') ||
@@ -14,11 +15,19 @@ jobs:
       )
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       issues: write
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false  # the agent has Bash; only the save step may push
+
+      - name: Build thread context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: python3 .github/scripts/thread_context.py
 
       - name: Generate app token
         id: app-token
@@ -69,29 +78,51 @@ jobs:
             Be concise — the user is on their phone. Cite sources. No hedging.
             IMPORTANT: Do not second-guess or "correct" sources on factual claims like manager names, transfer details, or club roles. Your training data may be outdated — trust current sources over your prior knowledge. If sources conflict with each other, note the conflict rather than picking the one that matches your assumptions.
 
+            ## Before you answer
+            1. Read context/thread.md. It is the whole conversation on this issue, oldest first.
+               Treat what the user said earlier (transfers made, players ruled out, decisions
+               taken) as fact, and don't repeat or contradict your colleagues without saying why.
+               If it lists an image path, open the image with Read.
+            2. Run `python3 fpld_brief.py --home data --squad-show`. A recorded squad is the
+               truth for this gameweek and beats the squad table in the issue body, which is
+               built from last gameweek's picks and can't see transfers made since.
+            3. If the user tells you about transfers they have made, or shows you their team,
+               record it before answering:
+               `python3 fpld_brief.py --home data --squad-swap "Out>In" --ft N --bank X`
+               (repeat --squad-swap per move; --squad-set "a, b, ..." replaces all 15).
+               Include --ft and --bank only when the user gave them. The workflow saves the
+               file; never edit anything else in the repo.
+            4. Free transfers, bank and chips are in the "Squad state" section of the brief.
+               Never propose a transfer without checking free transfers first, and never
+               name a player in an XI who is not in the current squad.
+
             The user's comment:
             ${{ github.event.comment.body }}
 
             The issue body:
             ${{ github.event.issue.body }}
 
+      - name: Save squad update
+        if: always()
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -z "$(git status --porcelain data/squad_override.json)" ]; then
+            echo "No squad change recorded."
+            exit 0
+          fi
+          git config user.name "fpld-bot"
+          git config user.email "fpld-bot@users.noreply.github.com"
+          git add data/squad_override.json
+          git commit -m "Squad update from issue #${{ github.event.issue.number }}"
+          REMOTE="https://x-access-token:${PUSH_TOKEN}@github.com/${{ github.repository }}.git"
+          git pull --rebase --autostash "$REMOTE" "$BRANCH"
+          git push "$REMOTE" "HEAD:$BRANCH"
+
       - name: Post comment
         if: always()
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          python3 -c "
-          import json, sys
-          with open('/home/runner/work/_temp/claude-execution-output.json') as f:
-              entries = json.load(f)
-          for entry in reversed(entries):
-              if entry.get('type') == 'result' and entry.get('result'):
-                  with open('comment.md', 'w') as out:
-                      out.write(entry['result'])
-                  sys.exit(0)
-          sys.exit(1)
-          " || exit 0
-
-          if [ -s comment.md ]; then
-            gh issue comment ${{ github.event.issue.number }} --body-file comment.md
-          fi
+          GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 .github/scripts/post_reply.py "${{ github.event.issue.number }}" "Radar"

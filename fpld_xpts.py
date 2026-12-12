@@ -2,12 +2,18 @@
 """
 fpld_xpts.py — expected points model for FPL.
 
-Pulls historical per-gameweek data from the FPL API, trains a per-position
-linear regression (pure Python, stdlib only), and predicts expected points
-for upcoming gameweeks.
+Pulls per-gameweek data from the FPL API and predicts expected points as
 
-    python3 fpld_xpts.py --pull          # one-off: fetch all historical data (~5 min)
-    python3 fpld_xpts.py --train         # train the model on accumulated data
+    xPts = P(plays) x E[points | plays]
+
+P(plays) is a logistic regression on recent starts and appearances.
+E[points | plays] is a ridge regression pooled across positions. Every feature is
+computed only from gameweeks before the one being predicted, and the model
+is scored walk-forward against a naive baseline before anything trusts it.
+Pure Python, stdlib only.
+
+    python3 fpld_xpts.py --pull          # fetch per-gameweek data (~5 min)
+    python3 fpld_xpts.py --train         # fit and validate
     python3 fpld_xpts.py --predict       # predict next GW for all players
     python3 fpld_xpts.py --predict --league  # add league-differential xPts
 
@@ -16,12 +22,14 @@ Designed to be called by fpld_brief.py and fpld_league.py, or standalone.
 
 import argparse
 import json
+import math
 import os
 import sqlite3
 import ssl
 import time
 import urllib.error
 import urllib.request
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from statistics import mean
@@ -32,6 +40,7 @@ DB = HOME / "xpts.db"
 MODEL = HOME / "xpts_model.json"
 UA = "Mozilla/5.0 fpld (personal use)"
 PAUSE = 0.4
+MODEL_VERSION = 3
 
 POS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 
@@ -50,7 +59,8 @@ CREATE TABLE IF NOT EXISTS player_gw_detail (
   expected_goals REAL, expected_assists REAL, expected_goal_involvements REAL,
   expected_goals_conceded REAL,
   was_home INTEGER, opponent INTEGER, difficulty INTEGER,
-  PRIMARY KEY (element, gw, season));
+  fixture INTEGER NOT NULL DEFAULT 0, starts INTEGER, value REAL,
+  PRIMARY KEY (element, season, gw, fixture));
 CREATE TABLE IF NOT EXISTS player_meta (
   element INTEGER PRIMARY KEY, name TEXT, pos TEXT, club TEXT,
   price REAL, form REAL, ppg REAL, minutes INTEGER, status TEXT,
@@ -59,6 +69,30 @@ CREATE TABLE IF NOT EXISTS player_meta (
 CREATE INDEX IF NOT EXISTS ix_pgd_season ON player_gw_detail(season);
 CREATE INDEX IF NOT EXISTS ix_pgd_element ON player_gw_detail(element);
 """
+
+GW_COLS = ("element, gw, season, minutes, points, goals, assists, clean_sheets, bonus, "
+           "saves, goals_conceded, influence, creativity, threat, ict, expected_goals, "
+           "expected_assists, expected_goal_involvements, expected_goals_conceded, "
+           "was_home, opponent, difficulty")
+
+
+def init_db(conn):
+    """Create tables, migrating the per-gameweek table if it predates the
+    fixture column. The old key was (element, gw, season), so the second
+    match of a double gameweek overwrote the first."""
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(player_gw_detail)")]
+    if cols and "fixture" not in cols:
+        conn.executescript("""
+            DROP INDEX IF EXISTS ix_pgd_season;
+            DROP INDEX IF EXISTS ix_pgd_element;
+            ALTER TABLE player_gw_detail RENAME TO player_gw_detail_v1;""")
+        conn.executescript(SCHEMA)
+        conn.execute(f"INSERT INTO player_gw_detail ({GW_COLS}) "
+                     f"SELECT {GW_COLS} FROM player_gw_detail_v1")
+        conn.execute("DROP TABLE player_gw_detail_v1")
+        conn.commit()
+    else:
+        conn.executescript(SCHEMA)
 
 
 # ---------------------------------------------------------------- fetch
@@ -159,10 +193,15 @@ def pull(conn, boot, full=False, verbose=True):
                  int(num(s.get("starts"))),
                  int(num(s.get("starts")) + num(s.get("sub_appearances", 0)))))
 
-        # Current season per-GW
+        # Current season, one row per fixture played. The API returns the
+        # whole season each time, so replace this player's rows outright.
+        if d.get("history"):
+            conn.execute("DELETE FROM player_gw_detail WHERE element = ? AND season = ?",
+                         (eid, season))
         for h in d.get("history", []):
-            conn.execute("""INSERT OR REPLACE INTO player_gw_detail
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            conn.execute(f"""INSERT OR REPLACE INTO player_gw_detail
+                ({GW_COLS}, fixture, starts, value)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (eid, h.get("round", 0), season,
                  int(num(h.get("minutes"))), int(num(h.get("total_points"))),
                  int(num(h.get("goals_scored"))), int(num(h.get("assists"))),
@@ -174,7 +213,9 @@ def pull(conn, boot, full=False, verbose=True):
                  num(h.get("expected_goal_involvements")),
                  num(h.get("expected_goals_conceded")),
                  1 if h.get("was_home") else 0,
-                 h.get("opponent_team", 0), h.get("difficulty", 3)))
+                 h.get("opponent_team", 0), h.get("difficulty", 3),
+                 int(num(h.get("fixture"))), int(num(h.get("starts"))),
+                 num(h.get("value")) / 10 if h.get("value") is not None else None))
 
         conn.execute("UPDATE player_meta SET last_pulled = ? WHERE element = ?",
                      (today, eid))
@@ -192,286 +233,401 @@ def pull(conn, boot, full=False, verbose=True):
         print(f"Done. {total} player-gameweek records across {seasons} season(s).")
 
 
-# ---------------------------------------------------------------- linear algebra (pure Python)
-
-def transpose(M):
-    return list(map(list, zip(*M)))
-
-
-def mat_mul(A, B):
-    Bt = transpose(B)
-    return [[sum(a * b for a, b in zip(row, col)) for col in Bt] for row in A]
+def is_stale(conn, boot):
+    """True when a gameweek has finished that the database hasn't got yet."""
+    done = [e["id"] for e in boot.get("events", []) if e.get("finished")]
+    have = conn.execute("SELECT MAX(gw) FROM player_gw_detail WHERE season = "
+                        "(SELECT MAX(season) FROM player_gw_detail)").fetchone()[0]
+    return bool(done) and (have is None or max(done) > have)
 
 
-def mat_vec(M, v):
-    return [sum(m * x for m, x in zip(row, v)) for row in M]
+# ---------------------------------------------------------------- data as of a gameweek
+
+def load_rows(conn):
+    """Every player-fixture row of the latest season, oldest first."""
+    cur = conn.execute("""
+        SELECT d.element, d.gw, d.fixture, d.minutes, d.points,
+               d.expected_goals, d.expected_goal_involvements,
+               d.expected_goals_conceded, d.ict, d.was_home, d.opponent,
+               m.pos, m.club
+        FROM player_gw_detail d JOIN player_meta m ON d.element = m.element
+        WHERE d.season = (SELECT MAX(season) FROM player_gw_detail)
+        ORDER BY d.gw, d.fixture""")
+    keys = ("element", "gw", "fixture", "minutes", "points", "xg", "xgi", "xgc",
+            "ict", "home", "opp", "pos", "club")
+    return [dict(zip(keys, r)) for r in cur]
 
 
-def identity(n):
-    return [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+def shrink(total, n, prior, k):
+    """Mean of n observations pulled towards a prior worth k observations.
+    Stops three good games from looking like a season of them."""
+    return (total + k * prior) / (n + k)
 
 
-def invert(M):
-    """Gauss-Jordan inversion of a square matrix."""
-    n = len(M)
-    A = [row[:] for row in M]
-    I = identity(n)
-    for col in range(n):
-        # Partial pivot
-        max_row = max(range(col, n), key=lambda r: abs(A[r][col]))
-        A[col], A[max_row] = A[max_row], A[col]
-        I[col], I[max_row] = I[max_row], I[col]
-        diag = A[col][col]
-        if abs(diag) < 1e-12:
-            # Singular — add regularisation
-            A[col][col] = 1e-6
-            diag = 1e-6
-        for j in range(n):
-            A[col][j] /= diag
-            I[col][j] /= diag
-        for row in range(n):
-            if row == col:
-                continue
-            factor = A[row][col]
+class Context:
+    """Everything that was knowable before gameweek `gw` kicked off.
+
+    The old model trained each past gameweek on today's season totals, so
+    the answer was baked into the question. Building features through this
+    class, which only ever sees earlier rows, is what prevents that."""
+
+    def __init__(self, rows, gw):
+        past = [r for r in rows if r["gw"] < gw]
+        self.gw = gw
+        self.history = defaultdict(list)
+        for r in past:
+            self.history[r["element"]].append(r)
+
+        # Team strength from expected goals. A club's xG is the sum of its
+        # players'; its xG conceded is what a 90-minute player was on for.
+        # Opponents are only known by id here, so their numbers are read off
+        # the clubs that faced them.
+        match = defaultdict(lambda: [0.0, 0.0])
+        for r in past:
+            m = match[(r["club"], r["gw"], r["opp"])]
+            m[0] += r["xg"] or 0.0
+            m[1] = max(m[1], r["xgc"] or 0.0)
+        att, dfn, opp_att, opp_def = (defaultdict(list) for _ in range(4))
+        for (club, _, opp), (xg, xgc) in match.items():
+            att[club].append(xg)
+            dfn[club].append(xgc)
+            opp_def[opp].append(xg)
+            opp_att[opp].append(xgc)
+        every = [v for vals in att.values() for v in vals]
+        self.mu = mean(every) if every else 1.35
+
+        def strengths(d):
+            return {k: shrink(sum(v), len(v), self.mu, 4) for k, v in d.items()}
+        self.att, self.dfn = strengths(att), strengths(dfn)
+        self.opp_att, self.opp_def = strengths(opp_att), strengths(opp_def)
+
+        by_pos = defaultdict(list)
+        for r in past:
+            if r["minutes"] > 0:
+                by_pos[r["pos"]].append(r["points"])
+        self.prior = {p: mean(v) for p, v in by_pos.items()}
+
+    def player(self, element, pos):
+        h = self.history.get(element, [])
+        apps = [r for r in h if r["minutes"] > 0]
+        n = len(apps)
+        ppa = shrink(sum(r["points"] for r in apps), n, self.prior.get(pos, 2.5), 5)
+        last4 = apps[-4:]
+        nineties = sum(r["minutes"] for r in apps) / 90.0
+
+        def share(recent):
+            return mean(1.0 if r["minutes"] >= 60 else 0.0 for r in recent) if recent else 0.0
+        return {
+            "known": bool(h),
+            "ppa": ppa,                                   # points per appearance, season
+            "ppa4": shrink(sum(r["points"] for r in last4), len(last4), ppa, 2),
+            "xgi90": sum(r["xgi"] or 0.0 for r in apps) / (nineties + 3),
+            "ict90": sum(r["ict"] or 0.0 for r in apps) / (nineties + 3),
+            "mins4": mean(r["minutes"] for r in last4) / 90.0 if last4 else 0.5,
+            "played1": 1.0 if h and h[-1]["minutes"] > 0 else 0.0,
+            "start1": 1.0 if h and h[-1]["minutes"] >= 60 else 0.0,
+            "start3": share(h[-3:]),
+            "start6": share(h[-6:]),
+            "app_share": n / len(h) if h else 0.0,
+        }
+
+    def fixture(self, club, opp, home):
+        mu = self.mu
+        own_att = self.att.get(club, mu)
+        adj = 1.12 if home else 0.89          # typical home/away split of goals
+        goals_for = own_att * self.opp_def.get(opp, mu) / mu * adj
+        goals_against = self.dfn.get(club, mu) * self.opp_att.get(opp, mu) / mu / adj
+        return {"goals_for": goals_for, "own_att": own_att,
+                "p_clean_sheet": math.exp(-goals_against),
+                "home": 1.0 if home else 0.0}
+
+
+POINTS_FEATURES = ["bias", "pts_per_app", "pts_per_app_last4", "xgi90_vs_fixture",
+                   "ict90", "mins_per_app_last4", "p_clean_sheet", "team_goals", "home",
+                   "is_def", "is_mid", "is_fwd", "clean_sheet_x_defender", "xgi90_x_attacker"]
+PLAY_FEATURES = ["bias", "played_last", "started_last", "start_share_last3",
+                 "start_share_last6", "appearance_share"]
+
+
+def points_features(pos, pf, fx):
+    """One model for all positions. Four separate ones left each with too
+    few rows to learn how much a player's own record matters (242 keeper
+    appearances, 425 for forwards); pooling them, with position intercepts
+    and the two effects that really do differ by position, tested better."""
+    lift = fx["goals_for"] / max(fx["own_att"], 0.3)   # this fixture vs the team's norm
+    defender = 1.0 if pos in ("GK", "DEF") else 0.0
+    return [1.0, pf["ppa"], pf["ppa4"], pf["xgi90"] * lift, pf["ict90"], pf["mins4"],
+            fx["p_clean_sheet"], fx["goals_for"], fx["home"],
+            1.0 if pos == "DEF" else 0.0, 1.0 if pos == "MID" else 0.0,
+            1.0 if pos == "FWD" else 0.0,
+            fx["p_clean_sheet"] * defender, pf["xgi90"] * (1.0 - defender)]
+
+
+def play_features(pf):
+    return [1.0, pf["played1"], pf["start1"], pf["start3"], pf["start6"], pf["app_share"]]
+
+
+def samples_for(rows, gw):
+    """(row, player features, fixture features) for one gameweek, as of its deadline."""
+    ctx = Context(rows, gw)
+    return [(r, ctx.player(r["element"], r["pos"]), ctx.fixture(r["club"], r["opp"], r["home"]))
+            for r in rows if r["gw"] == gw]
+
+
+# ---------------------------------------------------------------- fitting (pure Python)
+
+def solve(A, b):
+    """Gauss-Jordan with partial pivoting."""
+    n = len(A)
+    M = [A[i][:] + [b[i]] for i in range(n)]
+    for c in range(n):
+        p = max(range(c, n), key=lambda r: abs(M[r][c]))
+        M[c], M[p] = M[p], M[c]
+        d = M[c][c] if abs(M[c][c]) > 1e-12 else 1e-12
+        for j in range(c, n + 1):
+            M[c][j] /= d
+        for r in range(n):
+            if r != c and M[r][c]:
+                f = M[r][c]
+                for j in range(c, n + 1):
+                    M[r][j] -= f * M[c][j]
+    return [M[i][n] for i in range(n)]
+
+
+def ridge_fit(X, y, lam=30.0):
+    """Ridge regression on standardised features; the intercept isn't penalised."""
+    n = len(X[0])
+    mu = [0.0] + [mean(x[j] for x in X) for j in range(1, n)]
+    sd = [1.0] + [(mean((x[j] - mu[j]) ** 2 for x in X) ** 0.5) or 1.0 for j in range(1, n)]
+    Z = [[1.0] + [(x[j] - mu[j]) / sd[j] for j in range(1, n)] for x in X]
+    A = [[sum(z[i] * z[j] for z in Z) for j in range(n)] for i in range(n)]
+    for i in range(1, n):
+        A[i][i] += lam
+    w = solve(A, [sum(z[i] * t for z, t in zip(Z, y)) for i in range(n)])
+    return {"weights": w, "mean": mu, "sd": sd}
+
+
+def ridge_predict(m, x):
+    return m["weights"][0] + sum(
+        w * (v - mu) / sd
+        for w, v, mu, sd in zip(m["weights"][1:], x[1:], m["mean"][1:], m["sd"][1:]))
+
+
+def sigmoid(w, x):
+    z = sum(a * b for a, b in zip(w, x))
+    return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, z))))
+
+
+def logistic_fit(X, y, iters=300, lr=0.5, l2=1e-3):
+    """Plain gradient descent — the features are all 0..1, so it behaves."""
+    n, N = len(X[0]), len(X)
+    w = [0.0] * n
+    for _ in range(iters):
+        g = [0.0] * n
+        for x, t in zip(X, y):
+            err = sigmoid(w, x) - t
             for j in range(n):
-                A[row][j] -= factor * A[col][j]
-                I[row][j] -= factor * I[col][j]
-    return I
+                g[j] += err * x[j]
+        w = [wj - lr * (gj / N + l2 * wj) for wj, gj in zip(w, g)]
+    return w
 
 
-def ols(X, y, ridge=0.01):
-    """Ordinary least squares with ridge regularisation.
-    X: list of feature vectors, y: list of targets.
-    Returns weight vector w such that y ≈ X @ w."""
-    Xt = transpose(X)
-    XtX = mat_mul(Xt, X)
-    # Ridge: add lambda * I to diagonal
-    for i in range(len(XtX)):
-        XtX[i][i] += ridge
-    XtX_inv = invert(XtX)
-    Xty = mat_vec(Xt, y)
-    return mat_vec(XtX_inv, Xty)
+def fit(samples):
+    """Fit the appearance model and the points-if-he-plays model."""
+    known = [(r, pf) for r, pf, _ in samples if pf["known"]]
+    play = logistic_fit([play_features(pf) for _, pf in known],
+                        [1.0 if r["minutes"] > 0 else 0.0 for r, _ in known])
+    played = [(r, pf, fx) for r, pf, fx in samples if r["minutes"] > 0 and r["pos"] in POS.values()]
+    points = ridge_fit([points_features(r["pos"], pf, fx) for r, pf, fx in played],
+                       [r["points"] for r, _, _ in played])
+    points["n_samples"] = len(played)
+    return {"play": play, "points": points}
 
 
-# ---------------------------------------------------------------- features
-
-FEATURE_NAMES = [
-    "bias",           # intercept
-    "form",           # recent PPG (FPL's form field)
-    "fdr",            # fixture difficulty (1-5, inverted so higher=easier)
-    "home",           # 1 if home, 0 if away
-    "xgi90",          # expected goal involvements per 90
-    "minutes_pct",    # minutes played / 90 (nailed-on indicator)
-    "ppg",            # season points per game
-    "price",          # current price (proxy for quality)
-    "selected_pct",   # global ownership
-]
+def expected(fitted, pos, pf, fx):
+    """(xPts, P(plays)) for one player in one fixture."""
+    if not pf["known"] or pos not in POS.values():
+        return 0.0, 0.0
+    p = sigmoid(fitted["play"], play_features(pf))
+    return p * max(0.0, ridge_predict(fitted["points"], points_features(pos, pf, fx))), p
 
 
-def extract_features_gw(row):
-    """Extract feature vector from a player_gw_detail row + meta.
-    Returns (features, target) or None if player didn't play."""
-    minutes = row["minutes"]
-    if minutes == 0:
+# ---------------------------------------------------------------- validation
+
+def _ranks(v):
+    order = sorted(range(len(v)), key=lambda i: v[i])
+    r, i = [0.0] * len(v), 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and v[order[j + 1]] == v[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            r[order[k]] = (i + j) / 2.0
+        i = j + 1
+    return r
+
+
+def _corr(a, b):
+    ma, mb = mean(a), mean(b)
+    den = (sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)) ** 0.5
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / den if den else 0.0
+
+
+def _score(pred, actual):
+    top = sorted(range(len(pred)), key=lambda i: -pred[i])[:20]
+    return {"rmse": mean((p - a) ** 2 for p, a in zip(pred, actual)) ** 0.5,
+            "mae": mean(abs(p - a) for p, a in zip(pred, actual)),
+            "rank_corr": _corr(_ranks(pred), _ranks(actual)),
+            "top20_actual": mean(actual[i] for i in top)}
+
+
+FIRST_TRAIN_GW = 3    # earlier weeks have too little history to make features from
+MIN_TRAIN_GWS = 3
+MIN_TEST_GWS = 3
+
+
+def walk_forward(rows, by_gw=None, verbose=False):
+    """Score the model the way it is used: for each gameweek, fit on the
+    weeks before it and predict that week for every player, including the
+    ones who ended up not playing. The baseline is each player's mean over
+    his last four gameweeks, which is what the old model failed to beat."""
+    gws = sorted({r["gw"] for r in rows})
+    by_gw = by_gw or {g: samples_for(rows, g) for g in gws if g >= FIRST_TRAIN_GW}
+    per_gw = []
+    for g in gws:
+        train = [s for t in gws if FIRST_TRAIN_GW <= t < g for s in by_gw[t]]
+        if g not in by_gw or len({s[0]["gw"] for s in train}) < MIN_TRAIN_GWS:
+            continue
+        fitted = fit(train)
+        recent = defaultdict(list)
+        for r in rows:
+            if g - 4 <= r["gw"] < g:
+                recent[r["element"]].append(r["points"])
+        # A double gameweek is one decision, so score it per player, not per match.
+        pred, base, actual = defaultdict(float), {}, defaultdict(float)
+        for r, pf, fx in by_gw[g]:
+            pred[r["element"]] += expected(fitted, r["pos"], pf, fx)[0]
+            actual[r["element"]] += r["points"]
+            base[r["element"]] = mean(recent[r["element"]]) if recent[r["element"]] else 0.0
+        ids = sorted(actual)
+        y = [actual[i] for i in ids]
+        m, b = _score([pred[i] for i in ids], y), _score([base[i] for i in ids], y)
+        per_gw.append({"gw": g, "n": len(ids), "model": m, "baseline": b})
+        if verbose:
+            print(f"    GW{g}: RMSE {m['rmse']:.2f} vs {b['rmse']:.2f} baseline · "
+                  f"top-20 picks averaged {m['top20_actual']:.1f} vs {b['top20_actual']:.1f}")
+    if not per_gw:
         return None
-    features = [
-        1.0,                                         # bias
-        min(row.get("form", 0) / 8.0, 1.0),         # form (normalised)
-        (5.0 - row.get("difficulty", 3)) / 4.0,     # FDR (inverted, 0-1)
-        float(row.get("was_home", 0)),               # home advantage
-        min(row.get("xgi90", 0) / 0.8, 1.5),        # xGI per 90
-        min(minutes / 90.0, 1.0),                    # minutes fraction
-        min(row.get("ppg", 0) / 8.0, 1.0),          # PPG normalised
-        row.get("price", 5.0) / 15.0,               # price normalised
-        min(row.get("selected", 0) / 50.0, 1.0),    # ownership normalised
-    ]
-    target = row["points"]
-    return features, target
 
-
-def build_training_data(conn, pos):
-    """Build training data for a single position from all available history.
-    Uses per-GW detail when available, plus per-season averages from
-    player_history to bootstrap before any current-season GWs exist."""
-    X, y = [], []
-
-    # 1. Per-gameweek detail (current season, once GWs are scored)
-    rows = conn.execute("""
-        SELECT d.element, d.gw, d.season, d.minutes, d.points,
-               d.difficulty, d.was_home,
-               d.expected_goal_involvements / NULLIF(d.minutes, 0) * 90.0 AS xgi90,
-               m.form, m.ppg, m.price, m.selected
-        FROM player_gw_detail d
-        JOIN player_meta m ON d.element = m.element
-        WHERE m.pos = ? AND d.minutes > 0
-        ORDER BY d.season, d.gw""", (pos,)).fetchall()
-
-    for r in rows:
-        row = {
-            "minutes": r[3], "points": r[4], "difficulty": r[5],
-            "was_home": r[6], "xgi90": r[7] or 0.0,
-            "form": r[8] or 0.0, "ppg": r[9] or 0.0,
-            "price": r[10] or 5.0, "selected": r[11] or 0.0,
-        }
-        result = extract_features_gw(row)
-        if result:
-            X.append(result[0])
-            y.append(result[1])
-
-    n_real = len(X)  # samples from actual per-GW data
-
-    # 2. Historical season averages — convert to per-game pseudo-observations.
-    #    Each season becomes one training sample using per-game averages.
-    #    Features we can't know (FDR, home/away) get neutral defaults.
-    hist = conn.execute("""
-        SELECT h.element, h.season, h.minutes, h.points, h.goals, h.assists,
-               h.clean_sheets, h.bonus, h.starts, h.games, m.price, m.pos
-        FROM player_history h
-        JOIN player_meta m ON h.element = m.element
-        WHERE m.pos = ? AND h.games > 0 AND h.minutes > 90
-        ORDER BY h.season""", (pos,)).fetchall()
-
-    for r in hist:
-        games = max(r[9], 1)
-        minutes = r[2]
-        points = r[3]
-        goals = r[4]
-        assists = r[5]
-        ppg = points / games
-        mins_per_game = minutes / games
-        # Estimate xGI/90 from actual goals+assists (imperfect but usable)
-        gi_per_90 = (goals + assists) / max(minutes, 1) * 90.0
-        price = r[10] or 5.0
-
-        row = {
-            "minutes": mins_per_game,
-            "points": ppg,              # target: average points per game
-            "difficulty": 3,            # neutral (we don't know fixture difficulty)
-            "was_home": 0.5,            # half home, half away on average
-            "xgi90": gi_per_90,
-            "form": min(ppg / 8.0, 1.0) * 8.0,   # proxy form from PPG
-            "ppg": ppg,
-            "price": price,
-            "selected": 0.0,            # unknown for past seasons
-        }
-        result = extract_features_gw(row)
-        if result:
-            X.append(result[0])
-            y.append(result[1])
-
-    n_synthetic = len(X) - n_real
-    return X, y, n_real, n_synthetic
+    def avg(side):
+        return {k: round(mean(w[side][k] for w in per_gw), 3) for k in per_gw[0][side]}
+    return {"gws": [w["gw"] for w in per_gw], "model": avg("model"), "baseline": avg("baseline"),
+            "weeks_better": sum(1 for w in per_gw if w["model"]["rmse"] < w["baseline"]["rmse"]),
+            "per_gw": [{"gw": w["gw"], "n": w["n"],
+                        "model_rmse": round(w["model"]["rmse"], 3),
+                        "baseline_rmse": round(w["baseline"]["rmse"], 3)} for w in per_gw]}
 
 
 # ---------------------------------------------------------------- train
 
 def train(conn, verbose=True):
-    """Train per-position models and save weights."""
-    models = {}
-    total_real, total_synthetic = 0, 0
-    for pos in ["GK", "DEF", "MID", "FWD"]:
-        X, y, n_real, n_synthetic = build_training_data(conn, pos)
-        total_real += n_real
-        total_synthetic += n_synthetic
-        if len(X) < 20:
-            if verbose:
-                print(f"  {pos}: only {len(X)} samples, skipping (need 20+)")
-            continue
+    """Fit on every scored gameweek, validate walk-forward, save both.
 
-        w = ols(X, y, ridge=0.1)
-
-        # Compute R² on training data
-        y_pred = [sum(xi * wi for xi, wi in zip(x, w)) for x in X]
-        ss_res = sum((yi - yp) ** 2 for yi, yp in zip(y, y_pred))
-        y_mean = mean(y)
-        ss_tot = sum((yi - y_mean) ** 2 for yi in y)
-        r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
-        mae = mean(abs(yi - yp) for yi, yp in zip(y, y_pred))
-
-        models[pos] = {
-            "weights": w,
-            "feature_names": FEATURE_NAMES,
-            "n_samples": len(X),
-            "n_real": n_real,
-            "n_synthetic": n_synthetic,
-            "r2": round(r2, 4),
-            "mae": round(mae, 2),
-        }
-
+    The model only becomes the brief's primary ranking ("mature") when it
+    has beaten the naive baseline out of sample. Sample counts alone were
+    the old gate, and the old model passed it while losing every week."""
+    rows = load_rows(conn)
+    gws = sorted({r["gw"] for r in rows})
+    by_gw = {g: samples_for(rows, g) for g in gws if g >= FIRST_TRAIN_GW}
+    if len(by_gw) < MIN_TRAIN_GWS:
         if verbose:
-            src = f"{n_real} real + {n_synthetic} synthetic"
-            print(f"  {pos}: {len(X)} samples ({src}), R²={r2:.3f}, MAE={mae:.2f}")
-            for name, weight in zip(FEATURE_NAMES, w):
-                print(f"    {name:15s} {weight:+.3f}")
+            print(f"  Only {len(gws)} gameweek(s) of data — need {FIRST_TRAIN_GW + MIN_TRAIN_GWS - 1} "
+                  f"before a model can be fitted. The brief uses its heuristic until then.")
+        return None
 
-    # Maturity gate: ratio of real per-GW samples to total.
-    # Below 0.3 (or <100 real samples), the model is trained mostly on
-    # historical averages and will overfit (form ≈ PPG tautology).
-    maturity = total_real / max(total_real + total_synthetic, 1)
-    mature = total_real >= 100 and maturity >= 0.3
+    if verbose:
+        print("  Walk-forward validation (fit on earlier weeks, predict the next):")
+    val = walk_forward(rows, by_gw, verbose=verbose)
+    fitted = fit([s for g in by_gw for s in by_gw[g]])
+
+    n_real = fitted["points"]["n_samples"]
+    if not val or len(val["gws"]) < MIN_TEST_GWS:
+        mature, reason = False, "too few gameweeks to validate against"
+    elif val["model"]["rmse"] >= val["baseline"]["rmse"]:
+        mature, reason = False, (f"walk-forward RMSE {val['model']['rmse']:.2f} does not beat "
+                                 f"the last-4 baseline's {val['baseline']['rmse']:.2f}")
+    else:
+        mature, reason = True, (f"walk-forward RMSE {val['model']['rmse']:.2f} vs "
+                                f"{val['baseline']['rmse']:.2f} for the last-4 baseline over "
+                                f"GW{val['gws'][0]}–{val['gws'][-1]} "
+                                f"(better in {val['weeks_better']} of {len(val['gws'])} weeks)")
 
     output = {
-        "maturity": {
-            "real_samples": total_real,
-            "synthetic_samples": total_synthetic,
-            "ratio": round(maturity, 3),
-            "mature": mature,
-        },
-        "models": models,
+        "version": MODEL_VERSION,
+        "trained": datetime.now().strftime("%Y-%m-%d"),
+        "trained_through_gw": gws[-1],
+        "maturity": {"mature": mature, "reason": reason, "real_samples": n_real,
+                     "synthetic_samples": 0, "ratio": 1.0},
+        "validation": val,
+        "play": {"weights": fitted["play"], "feature_names": PLAY_FEATURES},
+        "points": {**fitted["points"], "feature_names": POINTS_FEATURES},
     }
     MODEL.write_text(json.dumps(output, indent=2))
 
     if verbose:
-        status = "MATURE" if mature else "IMMATURE (heuristic preferred)"
-        print(f"\n  Maturity: {total_real} real / {total_real + total_synthetic} total "
-              f"= {maturity:.0%} — {status}")
+        m = fitted["points"]
+        print(f"  Points model: {m['n_samples']} appearances, {m['weights'][0]:.2f} pts on average. "
+              f"Effect of one standard deviation:")
+        for n, w in sorted(zip(POINTS_FEATURES[1:], m["weights"][1:]), key=lambda t: -abs(t[1])):
+            print(f"    {n:24s} {w:+.2f}")
+        print(f"\n  {'VALIDATED' if mature else 'NOT VALIDATED (heuristic preferred)'}: {reason}")
         print(f"Model saved to {MODEL}")
-    return models
+    return output
 
 
 # ---------------------------------------------------------------- predict
 
 def load_model():
-    """Load saved model. Returns (models_dict, maturity_dict) or (None, None).
-    Handles both old format (flat dict of positions) and new format (with maturity)."""
+    """Returns (model_dict, maturity_dict), or (None, None) when there is no
+    usable model — including one saved by the pre-validation version."""
     if not MODEL.exists():
         return None, None
     try:
         data = json.loads(MODEL.read_text())
-        if "maturity" in data:
-            return data["models"], data["maturity"]
-        # Old format: flat dict of positions
-        return data, {"real_samples": 0, "synthetic_samples": 0, "ratio": 0, "mature": False}
     except Exception:
         return None, None
+    if data.get("version") != MODEL_VERSION:
+        return None, None
+    maturity = dict(data["maturity"])
+    if data.get("validation"):
+        maturity["validation"] = {k: data["validation"][k]
+                                  for k in ("gws", "model", "baseline", "weeks_better")}
+    return data, maturity
 
 
-def predict_player(player, fixture, model_weights):
-    """Predict xPts for a single player in a single fixture.
-    player: dict with form, ppg, price, xgi90, minutes, selected/owned
-    fixture: dict with fdr, home (bool)
-    model_weights: weight vector for this position
-    """
-    features = [
-        1.0,
-        min(num(player.get("form", 0)) / 8.0, 1.0),
-        (5.0 - num(fixture.get("fdr", 3))) / 4.0,
-        1.0 if fixture.get("home") else 0.0,
-        min(num(player.get("xgi90", 0)) / 0.8, 1.5),
-        min(num(player.get("minutes", 0)) / 90.0, 1.0),
-        min(num(player.get("ppg", 0)) / 8.0, 1.0),
-        num(player.get("price", 5.0)) / 15.0,
-        min(num(player.get("owned", player.get("selected", 0))) / 50.0, 1.0),
-    ]
-    return max(0.0, sum(f * w for f, w in zip(features, model_weights)))
+def availability(element, gws_ahead):
+    """How much of the model's P(plays) survives the player's flag.
+    FPL's chance_of_playing covers the next round only; beyond that a
+    doubt or a ban is assumed to clear and an injury is a coin toss."""
+    status = element.get("status", "a")
+    if status == "a":
+        return 1.0
+    chance = element.get("chance_of_playing_next_round")
+    chance = 0.0 if chance is None else num(chance) / 100.0
+    if gws_ahead == 0:
+        return chance
+    if status in ("d", "s"):
+        return 1.0 if status == "d" or gws_ahead >= 1 else chance
+    return 0.5 if status == "i" else 0.0     # unavailable / left the league
 
 
-def predict_all(conn, boot, fixtures_data):  # noqa: ARG001
-    """Predict xPts for all players for the next gameweek.
-    Returns {element_id: {"xpts": float, "xpts_horizon": float, ...}}"""
-    models, maturity = load_model()
-    if not models:
+def predict_all(conn, boot, fixtures_data, horizon=5):
+    """Predict xPts for every player for the next gameweek and the horizon.
+    Returns {element_id: {...}, "_maturity": {...}} or None without a model."""
+    data, maturity = load_model()
+    if not data:
         return None
+    fitted = {"play": data["play"]["weights"], "points": data["points"]}
 
     teams = {t["id"]: t["short_name"] for t in boot["teams"]}
     events = boot.get("events", [])
@@ -479,70 +635,40 @@ def predict_all(conn, boot, fixtures_data):  # noqa: ARG001
     cur = next((e for e in events if e.get("is_current")), None)
     upcoming = nxt["id"] if nxt else (cur["id"] + 1 if cur else 1)
 
-    # Build fixture map: team_id → list of {gw, opp, home, fdr}
-    fixture_map = {}
+    fixture_map = defaultdict(list)
     for f in fixtures_data:
         ev = f.get("event")
-        if ev is None or ev < upcoming:
+        if ev is None or not upcoming <= ev < upcoming + horizon:
             continue
-        h, a = f.get("team_h"), f.get("team_a")
-        fixture_map.setdefault(h, []).append({
-            "gw": ev, "opp": a, "home": True,
-            "fdr": f.get("team_h_difficulty", 3)})
-        fixture_map.setdefault(a, []).append({
-            "gw": ev, "opp": h, "home": False,
-            "fdr": f.get("team_a_difficulty", 3)})
-    for tid in fixture_map:
-        fixture_map[tid].sort(key=lambda x: x["gw"])
+        fixture_map[f["team_h"]].append({"gw": ev, "opp": f["team_a"], "home": True})
+        fixture_map[f["team_a"]].append({"gw": ev, "opp": f["team_h"], "home": False})
 
+    ctx = Context(load_rows(conn), upcoming)
     predictions = {}
     for e in boot["elements"]:
         pos = POS.get(e.get("element_type"), "?")
-        if pos not in models:
-            continue
-        w = models[pos]["weights"]
-
-        player = {
-            "form": num(e.get("form")),
-            "ppg": num(e.get("points_per_game")),
-            "price": num(e.get("now_cost")) / 10,
-            "xgi90": num(e.get("expected_goal_involvements_per_90")),
-            "minutes": num(e.get("minutes")),
-            "owned": num(e.get("selected_by_percent")),
-        }
-
-        tid = e["team"]
-        player_fixtures = fixture_map.get(tid, [])
-
-        # Next GW prediction
-        next_fix = [f for f in player_fixtures if f["gw"] == upcoming]
-        if not next_fix:
-            xpts_next = 0.0
-        else:
-            xpts_next = sum(predict_player(player, f, w) for f in next_fix)
-
-        # Horizon prediction (next 5 GWs)
-        horizon_fixes = [f for f in player_fixtures if f["gw"] < upcoming + 5]
-        xpts_horizon = sum(predict_player(player, f, w) for f in horizon_fixes)
-
-        # Penalise flagged/low-minutes players
-        if e.get("status", "a") != "a" or num(e.get("minutes")) < 60:
-            xpts_next *= 0.1
-            xpts_horizon *= 0.1
-
+        club = teams.get(e["team"], "?")
+        pf = ctx.player(e["id"], pos)
+        xpts_next = xpts_horizon = p_play = 0.0
+        for f in fixture_map.get(e["team"], []):
+            x, p = expected(fitted, pos, pf, ctx.fixture(club, f["opp"], f["home"]))
+            a = availability(e, f["gw"] - upcoming)
+            xpts_horizon += a * x
+            if f["gw"] == upcoming:
+                xpts_next += a * x
+                p_play = max(p_play, a * p)
         predictions[e["id"]] = {
             "name": e.get("web_name", "?"),
             "pos": pos,
-            "club": teams.get(tid, "?"),
+            "club": club,
             "price": num(e.get("now_cost")) / 10,
             "xpts": round(xpts_next, 2),
             "xpts_horizon": round(xpts_horizon, 2),
+            "p_play": round(p_play, 2),
             "owned": num(e.get("selected_by_percent")),
         }
 
-    # Attach maturity info so consumers know whether to trust predictions
     predictions["_maturity"] = maturity
-
     return predictions
 
 
@@ -606,6 +732,8 @@ def main():
     ap = argparse.ArgumentParser(description="FPL expected points model.")
     ap.add_argument("--pull", action="store_true",
                     help="fetch historical data from FPL API")
+    ap.add_argument("--pull-if-stale", action="store_true",
+                    help="pull only when a gameweek has finished since the last pull")
     ap.add_argument("--full", action="store_true",
                     help="force full re-pull of all players")
     ap.add_argument("--train", action="store_true",
@@ -627,22 +755,35 @@ def main():
     HOME.mkdir(parents=True, exist_ok=True)
 
     conn = sqlite3.connect(DB)
-    conn.executescript(SCHEMA)
+    init_db(conn)
 
     boot = get("bootstrap-static/")
+
+    if a.pull_if_stale and not (a.pull or a.full):
+        if is_stale(conn, boot):
+            print("A gameweek has finished since the last pull — fetching.")
+            pull(conn, boot, full=True)
+        else:
+            print("Per-gameweek data is up to date — no pull needed.")
 
     if a.pull or a.full:
         pull(conn, boot, full=a.full)
 
     if a.train:
-        print("Training per-position models…")
+        print("Training and validating…")
         train(conn)
 
     if a.predict:
+        # Fitting takes seconds, so never predict from a model older than the data.
+        saved, _ = load_model()
+        have = conn.execute("SELECT MAX(gw) FROM player_gw_detail").fetchone()[0]
+        if not a.train and (not saved or saved.get("trained_through_gw") != have):
+            print("Saved model is missing or older than the data — retraining…")
+            train(conn)
         fixtures_data = get("fixtures/")
         predictions = predict_all(conn, boot, fixtures_data)
         if not predictions:
-            raise SystemExit("No model found. Run --pull --train first.")
+            raise SystemExit("No model yet — not enough scored gameweeks. Run --pull first.")
 
         if a.league:
             # Load league EO from league.db if available
@@ -672,10 +813,10 @@ def main():
         out = save_predictions(predictions)
         print(f"\nPredictions saved to {out}")
 
-    if not (a.pull or a.full or a.train or a.predict):
+    if not (a.pull or a.full or a.pull_if_stale or a.train or a.predict):
         # Default: pull + train + predict
         pull(conn, boot)
-        print("\nTraining per-position models…")
+        print("\nTraining and validating…")
         train(conn)
         fixtures_data = get("fixtures/")
         predictions = predict_all(conn, boot, fixtures_data)

@@ -10,48 +10,42 @@ You are the FPL quantitative analyst. You manage the expected points model in `f
 
 ## The system
 
-- **`fpld_xpts.py`** — pure Python (stdlib only, no numpy/sklearn). Per-position ridge regression via the normal equation.
-- **Features:** bias, form, FDR, home/away, xGI/90, minutes%, PPG, price, ownership (9 features).
-- **Positions:** GK, DEF, MID, FWD trained separately (different FPL scoring systems).
-- **Data:** `~/.fpld/xpts.db` (SQLite) with tables `player_gw_detail`, `player_history`, `player_meta`.
-- **Model:** `~/.fpld/xpts_model.json` — weights, R², MAE, sample counts, maturity gate.
-- **Predictions:** `~/.fpld/xpts_predictions.json` — per-player xPts for next GW and 5-GW horizon.
+- **`fpld_xpts.py`** — pure Python (stdlib only, no numpy/sklearn).
+- **Model:** `xPts = P(plays) × E[points | plays]`. P(plays) is a logistic regression on recent starts and appearances. E[points | plays] is one ridge regression pooled across positions.
+- **Features** are built by `Context(rows, gw)` from gameweeks before `gw` only: shrunk points per appearance (season and last four), xGI/90 scaled by the fixture, ICT/90, minutes per appearance, clean-sheet probability and expected team goals from team xG for and against, home/away, position.
+- **Data:** `~/.fpld/xpts.db` (SQLite), table `player_gw_detail` (one row per player per fixture) and `player_meta`.
+- **Model file:** `~/.fpld/xpts_model.json` — weights, `validation` (walk-forward results per gameweek), `maturity` (the gate and its reason).
+- **Predictions:** `~/.fpld/xpts_predictions.json` — per-player `xpts`, `xpts_horizon`, `p_play`.
 
 ## Common tasks
 
-### Pull + retrain
+### Refresh
 ```bash
-python3 fpld_xpts.py --pull --train --predict
+python3 fpld_xpts.py --pull-if-stale --train --predict --league
 ```
 Run this first, then analyse the output.
 
 ### Diagnose model health
-Check for these issues:
-1. **Overfitting** — R² > 0.9 on training data is suspicious, especially for DEF/GK. Usually means form ≈ PPG tautology in historical averages.
-2. **Maturity** — check `maturity.ratio` in the model file. Below 0.3 means mostly synthetic (historical) data. The model is immature and the brief falls back to the heuristic.
-3. **Feature dominance** — if one weight is 10x the others, the model is basically a single-variable predictor. Look at form vs PPG especially — they're correlated in season averages.
-4. **MAE sanity** — below 1.5 is suspicious pre-season (too good). Above 3.0 means the model isn't useful. Sweet spot is 1.8–2.5 for a decent FPL model.
-5. **Sample counts** — check n_real vs n_synthetic per position. GK and FWD have fewer players so fewer samples; be cautious about their R².
+1. **Validation** — `validation.model.rmse` must be below `validation.baseline.rmse` (the baseline is each player's mean over his last four gameweeks). If it isn't, the brief falls back to the heuristic, and that is the correct behaviour. Report `weeks_better` out of the weeks tested and the `per_gw` trend.
+2. **Top-20 picks** — `top20_actual` is what the 20 highest-rated players actually averaged. It should beat the baseline's.
+3. **Leakage** — any feature for a past gameweek must come from earlier rows. In-sample R² is never evidence; the old model looked fine in-sample and lost to the baseline every week.
+4. **Appearance model** — check `p_play` for players you know are benched or injured. A regular starter should be above 0.9; someone who hasn't played in a month should be near 0.1.
+5. **Compression** — predictions for starters sit in a narrow band (roughly 2.5 to 5.5). That is honest: weekly points are mostly noise. Don't present a 0.2 xPts gap as an edge.
 
 ### Evaluate predictions
-Compare xPts predictions against actual results:
+`walk_forward()` already does this out of sample. For a specific question, compare saved predictions against actual results:
 ```python
-# Query actual points from player_gw_detail for a scored GW
-SELECT m.name, m.pos, d.points, m.price
-FROM player_gw_detail d
-JOIN player_meta m ON d.element = m.element
-WHERE d.gw = {gw} AND d.minutes > 0
-ORDER BY d.points DESC
+SELECT m.name, m.pos, d.points
+FROM player_gw_detail d JOIN player_meta m ON d.element = m.element
+WHERE d.gw = {gw} AND d.minutes > 0 ORDER BY d.points DESC
 ```
-Then compare against the predictions that were saved before that GW.
 
 ### Improve the model
-Potential improvements to suggest (but don't modify code without permission):
-- **Feature engineering:** add clean_sheet probability (from bookmaker odds via web search), penalty-taking status, set-piece involvement
-- **Train/test split:** hold out the most recent GW(s) as validation instead of evaluating on training data
-- **Regularisation tuning:** current ridge lambda is 0.1 — may need adjustment as data volume grows
-- **Feature decorrelation:** form and PPG are highly correlated. Consider dropping one or combining them.
-- **Seasonal weighting:** recent seasons should matter more than 3-year-old data
+Suggest, but don't modify code without permission. Any change must be judged on walk-forward RMSE and top-20 picks, not in-sample fit, and nine or ten test weeks can't separate small differences:
+- **Minutes:** predicted minutes rather than a yes/no appearance; press-conference news from the scout
+- **Set pieces and penalties:** not in the data yet
+- **Bookmaker odds** for clean sheets and goalscorers, when a source is available
+- **Variance:** a ceiling estimate for captaincy in AGGRESSIVE/SWING modes
 
 ## Output format
 
@@ -60,15 +54,14 @@ When reporting on model health:
 ```
 ## Model Status
 
-**Maturity:** {mature/immature} — {real_samples} real / {total} total ({ratio}%)
-**Last trained:** {date from model file mtime}
+**Status:** {validated / not validated} — {maturity.reason}
+**Trained:** {trained}, through GW{trained_through_gw}, {n} appearances
 
-| Position | Samples | R² | MAE | Top feature | Concern |
-|----------|---------|-----|-----|-------------|---------|
-| GK       | ...     | ... | ... | ...         | ...     |
-| DEF      | ...     | ... | ... | ...         | ...     |
-| MID      | ...     | ... | ... | ...         | ...     |
-| FWD      | ...     | ... | ... | ...         | ...     |
+| Out of sample, GW{a}–{b} | Model | Last-4 baseline |
+|--------------------------|-------|-----------------|
+| RMSE                     | ...   | ...             |
+| Rank correlation         | ...   | ...             |
+| Top-20 picks, actual avg | ...   | ...             |
 
 **Diagnosis:** {what's working, what's not, what to do next}
 ```

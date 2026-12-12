@@ -31,6 +31,7 @@ HOME = Path(os.environ.get("FPLD_HOME", Path.home() / ".fpld"))
 CONFIG = HOME / "config.json"
 STATE = HOME / "state.json"
 PLAYERS = HOME / "players.json"
+OVERRIDE = HOME / "squad_override.json"
 BRIEFS = HOME / "briefs"
 FIXTURES = HOME / "fixtures.md"
 UA = "Mozilla/5.0 fpld (personal use)"
@@ -217,16 +218,123 @@ def build(boot, fixtures, horizon):
             "doubles": doubles, "blanks_by_gw": blanks_by_gw}
 
 
-def squad_of(cfg, model):
-    """Your 15. From the API if the season has started, else config fallback."""
+POS_QUOTA = {"GK": 2, "DEF": 5, "MID": 5, "FWD": 3}
+CHIP_NAMES = {"wildcard": "Wildcard", "freehit": "Free Hit",
+              "bboost": "Bench Boost", "3xc": "Triple Captain"}
+
+
+def load_override(gw):
+    """The squad you (or an agent) recorded for the upcoming gameweek.
+
+    The public API only shows a gameweek's picks after its deadline, so
+    transfers made during the week are invisible to it. The override fills
+    that gap and expires by itself: it is tied to one gameweek and ignored
+    once that deadline has passed and the API has caught up."""
+    if not OVERRIDE.exists():
+        return None
+    try:
+        ov = json.loads(OVERRIDE.read_text())
+    except Exception:
+        return None
+    if ov.get("gw") != gw or not ov.get("players"):
+        return None
+    return ov
+
+
+def squad_ids(cfg, model):
+    """Best available view of your 15 as element ids.
+    Returns (ids, source, api_ids) — api_ids is what the last scored
+    gameweek's picks said, for working out how many moves the override made."""
     tid, gw = cfg["team_id"], model["gw"]
+    api_ids, api_gw = [], None
     for g in (gw - 1, gw - 2):
         if g < 1:
             break
         picks = get(f"entry/{tid}/event/{g}/picks/", optional=True)
         if picks and picks.get("picks"):
-            ids = [p["element"] for p in picks["picks"]]
-            return [model["players"][i] for i in ids if i in model["players"]], f"API (GW{g} picks)"
+            api_ids, api_gw = [p["element"] for p in picks["picks"]], g
+            break
+
+    ov = load_override(gw)
+    if ov and all(i in model["players"] for i in ov["players"]):
+        when = str(ov.get("updated", ""))[:10]
+        return list(ov["players"]), f"squad_override.json (recorded {when} for GW{gw})", api_ids
+
+    if api_ids:
+        # Transfers already confirmed for the upcoming gameweek, when the API
+        # exposes them (it usually doesn't until the deadline).
+        pending = 0
+        ids = list(api_ids)
+        for t in get(f"entry/{tid}/transfers/", optional=True) or []:
+            if t.get("event") == gw and t.get("element_out") in ids:
+                ids[ids.index(t["element_out"])] = t["element_in"]
+                pending += 1
+        src = f"API (GW{api_gw} picks)"
+        if pending:
+            src += f" + {pending} transfer(s) made since"
+        else:
+            src += (" — transfers made since that deadline are not visible; "
+                    "record them with --squad-swap")
+        return ids, src, api_ids
+    return [], "unknown", []
+
+
+def free_transfers(history, upcoming):
+    """Free transfers available for the upcoming gameweek, replayed from the
+    entry history. One banked per gameweek, capped at five; a Wildcard or
+    Free Hit week neither spends nor banks any."""
+    chips = {c.get("event"): c.get("name") for c in history.get("chips", [])}
+    ft = 1
+    for h in sorted(history.get("current", []), key=lambda x: x.get("event", 0)):
+        ev = h.get("event", 0)
+        if ev >= upcoming:
+            break
+        if ev <= 1 or chips.get(ev) in ("wildcard", "freehit"):
+            continue
+        ft = min(5, max(0, ft - int(num(h.get("event_transfers")))) + 1)
+    return ft
+
+
+def chips_left(history, upcoming):
+    """Chips still unused in the current half (first set dies at GW19)."""
+    lo, hi = (1, 19) if upcoming <= 19 else (20, 38)
+    used = {c.get("name") for c in history.get("chips", [])
+            if lo <= (c.get("event") or 0) <= hi}
+    return [label for key, label in CHIP_NAMES.items() if key not in used]
+
+
+def squad_state(cfg, model, ids, api_ids):
+    """Free transfers, bank and chips — the facts every transfer decision
+    needs and the brief never used to state. The override wins where it
+    says something; the rest is derived from the public entry history."""
+    gw = model["gw"]
+    state = {"free_transfers": None, "ft_source": None, "bank": None,
+             "bank_source": None, "chips": None}
+    history = get(f"entry/{cfg['team_id']}/history/", optional=True)
+    made = len(set(ids) - set(api_ids)) if api_ids else 0
+    if history:
+        state["free_transfers"] = max(0, free_transfers(history, gw) - made)
+        state["ft_source"] = ("transfer history" + (f", less {made} already made" if made else ""))
+        cur = sorted(history.get("current", []), key=lambda x: x.get("event", 0))
+        if cur and not made:
+            state["bank"] = num(cur[-1].get("bank")) / 10
+            state["bank_source"] = f"at the GW{cur[-1].get('event')} deadline"
+        state["chips"] = chips_left(history, gw)
+    ov = load_override(gw)
+    if ov:
+        if ov.get("free_transfers") is not None:
+            state["free_transfers"], state["ft_source"] = ov["free_transfers"], "as recorded"
+        if ov.get("bank") is not None:
+            state["bank"], state["bank_source"] = ov["bank"], "as recorded"
+    return state
+
+
+def squad_of(cfg, model):
+    """Your 15. Override, then API, then config fallback.
+    Returns (squad, source, api_ids)."""
+    ids, source, api_ids = squad_ids(cfg, model)
+    if ids:
+        return [model["players"][i] for i in ids if i in model["players"]], source, api_ids
 
     names = cfg.get("squad_fallback") or []
     if names:
@@ -261,8 +369,8 @@ def squad_of(cfg, model):
                 + "\nUse --find <name> to check FPL's spelling, then fix config.json."
             )
         if out:
-            return out, f"config.json fallback ({len(out)}/{len(names)} matched)"
-    return [], "unknown"
+            return out, f"config.json fallback ({len(out)}/{len(names)} matched)", []
+    return [], "unknown", []
 
 
 def score(p, horizon):
@@ -298,20 +406,28 @@ def captain_score(p):
 
 # ---------------------------------------------------------------- diffing
 
+XPTS_NOTE = ""   # why the xPts model is, or isn't, trusted — shown in the brief
+
+
 def load_xpts():
     """Load xPts predictions if available.
     Returns (predictions_dict, mature_bool).  When the model is immature
     (trained mostly on historical averages, not real per-GW data),
     mature=False and the caller should fall back to the heuristic."""
+    global XPTS_NOTE
     xpts_file = HOME / "xpts_predictions.json"
     if not xpts_file.exists():
         return None, False
     try:
         raw = json.loads(xpts_file.read_text())
-        maturity = raw.pop("_maturity", None)
-        mature = maturity.get("mature", False) if maturity else True  # old format = trust
+        maturity = raw.pop("_maturity", None) or {}
+        # Only a model that has beaten the naive baseline out of sample is
+        # trusted. Files from before that check existed carry no validation
+        # and are treated as reference only.
+        mature = bool(maturity.get("mature")) and bool(maturity.get("validation"))
+        XPTS_NOTE = maturity.get("reason") or "no out-of-sample validation on record"
         # Convert string keys to int
-        return {int(k): v for k, v in raw.items()}, mature
+        return {int(k): v for k, v in raw.items() if not k.startswith("_")}, mature
     except Exception:
         return None, False
 
@@ -358,7 +474,7 @@ def dial(behind, left, gw=1):
 
 # ---------------------------------------------------------------- 5-GW plan generation
 
-def generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode):
+def generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode, free_transfers=1):
     """Generate sequenced 5-GW transfer plans at three aggression levels.
 
     Returns a dict with keys "safe", "balanced", "aggressive", each containing:
@@ -416,7 +532,11 @@ def generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode):
                           and p["id"] not in already_used][:10]
         if not candidates:
             return None
-        return max(candidates, key=lambda p: player_value(p))
+        best = max(candidates, key=lambda p: player_value(p))
+        # A fit player is only worth a transfer for a clear gain, not a coin toss.
+        if out_player["status"] == "a" and player_value(best) <= player_value(out_player) * 1.05:
+            return None
+        return best
 
     def reason_for_move(out_p, in_p):
         """Short reason string for the transfer."""
@@ -454,7 +574,7 @@ def generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode):
         """Build a sequenced plan with up to max_moves transfers over 5 GWs."""
         moves = []
         used_ids = set()
-        ft = 1  # default; could be overridden from API
+        ft = max(0, min(5, free_transfers))
         ft_sequence = []
 
         # Decide which players to replace and when
@@ -591,7 +711,7 @@ def run_str(p, n=5):
     return " ".join(f"{x['opp'].upper() if x['home'] else x['opp'].lower()}({x['fdr']})" for x in p["run"][:n])
 
 
-def brief(cfg, model, squad, source, d, standings):
+def brief(cfg, model, squad, source, d, standings, state=None):
     gw, H = model["gw"], cfg["horizon"]
     L = [f"# fpld — {datetime.now().strftime('%A %-d %B %Y')}", ""]
 
@@ -617,6 +737,25 @@ def brief(cfg, model, squad, source, d, standings):
                   f"- Mini-league: **{me['rank']} of {len(standings)}**, {behind} behind {top['entry_name']}",
                   f"- Gameweeks left: {left}",
                   f"- **Mode: {mode}** — {gloss}", ""]
+
+    # Squad state — what every transfer decision depends on
+    if state and squad:
+        L += ["## Squad state", ""]
+        ft = state.get("free_transfers")
+        if ft is not None:
+            L.append(f"- Free transfers: **{ft}** ({state['ft_source']})")
+        else:
+            L.append("- Free transfers: unknown — check the app before acting on any proposal")
+        if state.get("bank") is not None:
+            L.append(f"- Bank: £{state['bank']:.1f}m ({state['bank_source']})")
+        else:
+            L.append("- Bank: unknown since your last transfers — record it with `--squad-swap ... --bank`")
+        if state.get("chips") is not None:
+            chips = ", ".join(state["chips"]) or "none"
+            expiry = (" — unused first-set chips are lost after the GW19 deadline"
+                      if gw <= 19 and state["chips"] else "")
+            L.append(f"- Chips left this half: {chips}{expiry}")
+        L.append("")
 
     # Alerts — the reason this runs daily
     L += ["## Overnight changes", ""]
@@ -788,10 +927,11 @@ def brief(cfg, model, squad, source, d, standings):
         elif use_shield:
             L.append("_Ranked by template xPts — high league EO, protect your lead._")
         else:
-            L.append("_Ranked by xPts (ML model trained on historical data)._")
+            L.append(f"_Ranked by xPts over the next {H} gameweeks; the bracket is the gain "
+                     f"over the player replaced. A hit costs 4._")
         L.append("")
     elif xpts_available:
-        L.append("_Ranked by heuristic. xPts shown for reference (model immature)._")
+        L.append("_Ranked by heuristic. xPts shown for reference only (model not validated)._")
         L.append("")
     preseason = squad and all(p["form"] == 0 for p in squad)
     if preseason:
@@ -808,7 +948,8 @@ def brief(cfg, model, squad, source, d, standings):
     for w in weakest:
         budget = w["price"] + 0.3
         opts = [p for p in pool if p["pos"] == w["pos"] and p["id"] not in owned
-                and p["price"] <= budget and p["club"] != w["club"]][:3]
+                and p["price"] <= budget and p["club"] != w["club"]
+                and xp(p) > xp(w)][:3]
         ref_xpts_w = ""
         if xpts_available and not using_xpts:
             pred = xpts_data.get(w["id"])
@@ -818,6 +959,8 @@ def brief(cfg, model, squad, source, d, standings):
                  f"{scoring_label} {xp(w):.1f}{ref_xpts_w}, FDR {w['fdr']:.1f})")
         if w["status"] != "a":
             L.append(f"- Flagged: {w['news'] or STATUS.get(w['status'])}")
+        if not opts:
+            L.append(f"- No affordable {w['pos']} rates higher. Hold.")
         for o in opts:
             ref_xpts_o = ""
             if xpts_available and not using_xpts:
@@ -830,7 +973,8 @@ def brief(cfg, model, squad, source, d, standings):
                 if pred and "league_eo" in pred:
                     eo_str = f", league EO {pred['league_eo']:.0f}%"
             L.append(f"- → **{o['name']}** ({o['club']}, £{o['price']:.1f}m, {o['owned']:.1f}% owned{eo_str}) "
-                     f"{scoring_label} {xp(o):.1f}{ref_xpts_o}, form {o['form']:.1f}, fixtures {run_str(o, H)}")
+                     f"{scoring_label} {xp(o):.1f} ({xp(o) - xp(w):+.1f}){ref_xpts_o}, "
+                     f"form {o['form']:.1f}, fixtures {run_str(o, H)}")
         L.append("")
 
     # Captaincy
@@ -849,13 +993,13 @@ def brief(cfg, model, squad, source, d, standings):
                  f"xGI/90 {c['xgi90']:.2f}, {c['owned']:.1f}% owned{eo_cap}")
     L += ["", "---", ""]
     if using_xpts:
-        L.append("_Proposals and captaincy ranked by xPts — a per-position linear regression "
-                 "trained on historical FPL data. Run `python3 fpld_xpts.py --train` to retrain._")
+        L.append("_Proposals and captaincy ranked by xPts = chance of playing × expected points "
+                 f"if he plays. Checked out of sample: {XPTS_NOTE}. Weekly points are mostly "
+                 "noise, so read small gaps between players as a tie._")
     elif xpts_available:
         L.append("_Proposals ranked by heuristic (form 32%, fixtures 28%, value 22%, threat 18%). "
-                 "xPts model exists but is **immature** — trained mostly on historical season "
-                 "averages, not real per-GW data. It will activate automatically once enough "
-                 "gameweeks are scored. Retrain with `python3 fpld_xpts.py --pull --train`._")
+                 f"The xPts model is **not trusted yet**: {XPTS_NOTE}. It takes over once it "
+                 "beats the naive baseline out of sample._")
     else:
         L.append("_Transfer scores weight form 32%, fixtures 28%, points per million 22%, "
                  "threat 18%. Captaincy ranked by ceiling. Run `python3 fpld_xpts.py --pull --train` "
@@ -999,14 +1143,8 @@ def price_alert(cfg, model):
 
     squad_data = None
     try:
-        tid, gw = cfg["team_id"], model["gw"]
-        for g in (gw - 1, gw - 2):
-            if g < 1:
-                continue
-            data = get(f"entry/{tid}/event/{g}/picks/", optional=True)
-            if data:
-                squad_data = {p["element"] for p in data.get("picks", [])}
-                break
+        ids, _, _ = squad_ids(cfg, model)
+        squad_data = set(ids) or None
     except Exception:
         pass
 
@@ -1063,6 +1201,140 @@ def price_alert(cfg, model):
     return "\n".join(L)
 
 
+# ---------------------------------------------------------------- recorded squad
+
+def resolve_player(pmap, raw, within=None):
+    """Match a typed name to one player id using the offline player map.
+    'Name (CLUB)' disambiguates. `within` restricts the search to a set of
+    ids (used for the outgoing side of a swap). Exits with the candidates
+    when the name is missing or ambiguous — a wrong guess is worse."""
+    m = re.match(r"^(.*?)\s*\(([A-Za-z]{3})\)\s*$", raw.strip())
+    name, club = (m.group(1), m.group(2).upper()) if m else (raw.strip(), None)
+    k = norm(name)
+    cands = {int(i): v for i, v in pmap.items()
+             if (within is None or int(i) in within) and (club is None or v["club"] == club)}
+    for test in (lambda v: norm(v["web_name"]) == k,
+                 lambda v: norm(v["full_name"]) == k,
+                 lambda v: k and (k in norm(v["web_name"]) or k in norm(v["full_name"]))):
+        hits = [i for i, v in cands.items() if test(v)]
+        if len(hits) == 1:
+            return hits[0]
+        if len(hits) > 1:
+            opts = ", ".join(f"{pmap[str(i)]['web_name']} ({pmap[str(i)]['club']})" for i in hits[:8])
+            raise SystemExit(f"'{raw}' is ambiguous: {opts}. Write it as 'Name (CLUB)'.")
+    where = " in your squad" if within is not None else ""
+    raise SystemExit(f"No player matching '{raw}'{where}. Try --find {name.split()[-1] if name else ''}.")
+
+
+def squad_command(a):
+    """Record, show or clear the squad for the upcoming gameweek. Works
+    offline from players.json and brief.json, so agents can run it against
+    the repo's data/ directory without touching the FPL API."""
+    if a.squad_clear:
+        if OVERRIDE.exists():
+            OVERRIDE.unlink()
+        print("Recorded squad cleared.")
+        return
+
+    pmap = load_player_map()
+    if not pmap:
+        raise SystemExit(f"No player map at {PLAYERS}. Run the brief once first.")
+
+    def describe(ov):
+        by_pos = {}
+        for i in ov["players"]:
+            v = pmap.get(str(i), {})
+            by_pos.setdefault(v.get("pos", "?"), []).append(
+                f"{v.get('web_name', i)} ({v.get('club', '?')})")
+        lines = [f"Recorded squad for GW{ov['gw']} (updated {ov.get('updated', '?')}):"]
+        lines += [f"  {pos}: {', '.join(by_pos.get(pos, []))}" for pos in POS_QUOTA]
+        ft, bank = ov.get("free_transfers"), ov.get("bank")
+        lines.append(f"  Free transfers: {'not recorded' if ft is None else ft}"
+                     f" · Bank: {'not recorded' if bank is None else f'£{bank:.1f}m'}")
+        if ov.get("note"):
+            lines.append(f"  Note: {ov['note']}")
+        return "\n".join(lines)
+
+    existing = None
+    if OVERRIDE.exists():
+        try:
+            existing = json.loads(OVERRIDE.read_text())
+        except Exception:
+            existing = None
+
+    if a.squad_show:
+        print(describe(existing) if existing else "No squad recorded.")
+        return
+
+    # Which gameweek is this for, and what was the squad before the change?
+    bj = None
+    if (HOME / "brief.json").exists():
+        try:
+            bj = json.loads((HOME / "brief.json").read_text())
+        except Exception:
+            bj = None
+    gw = a.gw
+    if gw is None and bj and bj.get("gw"):
+        gw = bj["gw"]
+        try:  # brief.json written before a deadline that has since passed
+            dl = datetime.fromisoformat(bj["deadline"].replace("Z", "+00:00"))
+            if dl < datetime.now(timezone.utc):
+                gw += 1
+        except Exception:
+            pass
+    if gw is None:
+        raise SystemExit("Can't tell which gameweek this is for — pass --gw N.")
+
+    if a.squad_set:
+        ids = [resolve_player(pmap, n.strip()) for n in a.squad_set.split(",") if n.strip()]
+    else:
+        if existing and existing.get("gw") == gw:
+            ids = list(existing["players"])
+        elif bj and bj.get("squad"):
+            ids = [p["id"] for p in bj["squad"]]
+        else:
+            raise SystemExit("No base squad to swap from — use --squad-set with all 15 names.")
+        for swap in a.squad_swap:
+            if ">" not in swap:
+                raise SystemExit(f"Write swaps as 'Out>In', got '{swap}'.")
+            out_raw, in_raw = swap.split(">", 1)
+            out_id = resolve_player(pmap, out_raw.strip(), within=set(ids))
+            in_id = resolve_player(pmap, in_raw.strip())
+            if in_id in ids:
+                raise SystemExit(f"{pmap[str(in_id)]['web_name']} is already in the squad.")
+            ids[ids.index(out_id)] = in_id
+
+    # A squad FPL would reject is a typo, not a squad.
+    problems = []
+    if len(ids) != 15 or len(set(ids)) != 15:
+        problems.append(f"need 15 different players, got {len(set(ids))}")
+    counts, clubs = {}, {}
+    for i in ids:
+        v = pmap[str(i)]
+        counts[v["pos"]] = counts.get(v["pos"], 0) + 1
+        clubs[v["club"]] = clubs.get(v["club"], 0) + 1
+    for pos, want in POS_QUOTA.items():
+        if counts.get(pos, 0) != want:
+            problems.append(f"{counts.get(pos, 0)} {pos} (need {want})")
+    problems += [f"{n} players from {c} (max 3)" for c, n in clubs.items() if n > 3]
+    if problems:
+        raise SystemExit("That isn't a legal squad: " + "; ".join(problems) + ". Nothing saved.")
+
+    same_gw = existing if existing and existing.get("gw") == gw else {}
+    ov = {
+        "gw": gw,
+        "players": ids,
+        "names": [pmap[str(i)]["web_name"] for i in ids],
+        "free_transfers": a.ft if a.ft is not None else same_gw.get("free_transfers"),
+        "bank": a.bank if a.bank is not None else same_gw.get("bank"),
+        "note": a.note if a.note is not None else same_gw.get("note"),
+        "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+    }
+    OVERRIDE.write_text(json.dumps(ov, ensure_ascii=False, indent=1))
+    print(describe(ov))
+    print(f"\nSaved to {OVERRIDE}. The next brief will use it until the GW{gw} deadline.")
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -1075,14 +1347,29 @@ def main():
     ap.add_argument("--review", action="store_true", help="post-GW review: captain, bench, transfers")
     ap.add_argument("--price-alert", action="store_true", help="evening price-change alert")
     ap.add_argument("--home", help="override the data directory")
+    ap.add_argument("--squad-set", metavar="NAMES",
+                    help="record your current 15 as a comma-separated list of names")
+    ap.add_argument("--squad-swap", metavar="OUT>IN", action="append",
+                    help="record a transfer you have made (repeatable)")
+    ap.add_argument("--squad-show", action="store_true", help="show the recorded squad")
+    ap.add_argument("--squad-clear", action="store_true", help="forget the recorded squad")
+    ap.add_argument("--ft", type=int, help="free transfers left now (with --squad-set/--squad-swap)")
+    ap.add_argument("--bank", type=float, help="money in the bank now, £m")
+    ap.add_argument("--gw", type=int, help="gameweek the recorded squad is for (default: next deadline)")
+    ap.add_argument("--note", help="free-text note stored with the recorded squad")
     a = ap.parse_args()
 
-    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES
+    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE
     if a.home:
         HOME = Path(a.home); CONFIG = HOME / "config.json"; STATE = HOME / "state.json"
         PLAYERS = HOME / "players.json"; BRIEFS = HOME / "briefs"; FIXTURES = HOME / "fixtures.md"
+        OVERRIDE = HOME / "squad_override.json"
     HOME.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(exist_ok=True)
+
+    if a.squad_set or a.squad_swap or a.squad_show or a.squad_clear:
+        squad_command(a)
+        return
 
     if a.find:
         # Try local map first, fall back to live API
@@ -1221,7 +1508,8 @@ def main():
         if not a.show and not a.json:
             return  # standalone review mode
 
-    squad, source = squad_of(cfg, model)
+    squad, source, api_ids = squad_of(cfg, model)
+    state = squad_state(cfg, model, [p["id"] for p in squad], api_ids) if squad else None
 
     standings = []
     if cfg.get("league_id"):
@@ -1232,7 +1520,7 @@ def main():
     prev = json.loads(STATE.read_text()) if STATE.exists() else None
     d = diff(model, prev)
 
-    text = brief(cfg, model, squad, source, d, standings)
+    text = brief(cfg, model, squad, source, d, standings, state)
     out = BRIEFS / f"{datetime.now():%Y-%m-%d}.md"
     out.write_text(text)
 
@@ -1274,11 +1562,15 @@ def main():
         mode, gloss = dial(behind, left, gw=gw)
 
         # Captain shortlist
-        caps = sorted([p for p in squad if p["status"] == "a"],
-                      key=lambda x: captain_score(x), reverse=True)[:4]
+        def cap_rank(p):
+            pred = (xpts_data or {}).get(p["id"]) if xpts_mature else None
+            return pred["xpts"] if pred else captain_score(p)
+        caps = sorted([p for p in squad if p["status"] == "a"], key=cap_rank, reverse=True)[:4]
 
         # Generate 5-GW transfer plans
-        plans = generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode)
+        ft_known = (state or {}).get("free_transfers")
+        plans = generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode,
+                               free_transfers=1 if ft_known is None else ft_known)
 
         brief_json = {
             "date": datetime.now().strftime("%Y-%m-%d"),
@@ -1286,6 +1578,8 @@ def main():
             "deadline": model.get("deadline", ""),
             "dial": {"mode": mode, "behind": behind, "left": left, "gloss": gloss},
             "xpts_mature": xpts_mature,
+            "squad_source": source,
+            "squad_state": state,
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,
