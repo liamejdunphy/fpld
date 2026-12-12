@@ -786,6 +786,16 @@ def test_news_and_done():
     assert kept[0]["players"] == ["haaland"]
     other = news.select(news.parse_feed(rss, "BBC Sport, football"), names, now)
     assert [i["link"][-1] for i in other] == ["a"], "a general feed keeps only items naming your players"
+    atom = """<feed xmlns="http://www.w3.org/2005/Atom">
+      <entry><title>Gvardiol benched again?</title><updated>2026-12-12T09:30:00+00:00</updated>
+        <content type="html">&lt;div&gt;Pep hinted at rotation.&lt;/div&gt;</content>
+        <link href="https://example.org/r1"/></entry>
+      <entry><title>Rate my team</title><updated>2026-12-12T09:00:00+00:00</updated>
+        <content type="html">thoughts?</content><link href="https://example.org/r2"/></entry>
+    </feed>"""
+    posts = news.parse_feed(atom, "Reddit r/FantasyPL (fan posts)")
+    assert len(posts) == 2 and posts[0]["text"] == "Pep hinted at rotation." and posts[0]["link"].endswith("r1"), "atom"
+    assert [i["link"][-2:] for i in news.select(posts, names, now)] == ["r1"], "fan post naming your player kept"
     text = news.render(kept, ["The Guardian (URLError)"], now)
     assert "Fri 11 Dec 12:00" in text and "[haaland]" in text and "could not be read" in text, "rendered with dates"
 
