@@ -222,6 +222,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ steps.radar-token.outputs.token || github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "No ANTHROPIC_API_KEY secret — skipping auto-scout"
@@ -238,9 +239,14 @@ jobs:
             exit 1
           fi
 
-          PROMPT="You are Radar, the FPL scout. Start your response with a blockquote header line: the blockquote marker followed by the telescope emoji then bold Radar then a dot then Scout. Then a blank line, then your report. Read the daily brief at data/briefs/${TODAY}.md and data/brief.json (if it exists). Identify players flagged with injuries, price changes, or proposed as transfers. Pick the top 3-5 most important to scout (prioritise injury doubts and proposed transfers). For each player, search the web for the latest news: fitness updates, press conferences, training photos, expected lineups, community sentiment. Return a single markdown scout report. For each player use this format: ### Player Name (Club) then bullet points for Status (fit/doubt/injured/suspended), Detail (1-2 sentences with sources), Verdict (BUY/HOLD/AVOID/WAIT), Confidence (high/medium/low). Be concise — this lands on a phone. IMPORTANT: Do not second-guess or correct sources on factual claims like manager names, transfers, or club roles. Your training data may be outdated — trust current sources over your prior knowledge."
+          # Same role file and rules the slash commands and local agents use
+          cp config.json data/config.json
+          ln -sfn "$PWD/data" "$HOME/.fpld"
+          ISSUE_NUMBER="${{ needs.brief.outputs.issue_number }}" python3 .github/scripts/thread_context.py
+          ISSUE_BODY="$(cat "$BRIEF")" python3 .github/scripts/build_prompt.py scout \
+            --task "Read today's brief (in the issue body below) and ~/.fpld/brief.json. Pick the 3-5 players who matter most to this week's decisions: anyone flagged in the squad, the players in 'The call' (transfer in and out, captain), then the top transfer options. For each, search for the latest news: fitness, press conferences, expected line-ups. Return one report using your output format, shortened to Status, Detail (1-2 sentences with sources and dates), Verdict (BUY/HOLD/AVOID/WAIT) and Confidence. Finish with one line saying whether anything you found should change 'The call'."
 
-          claude -p "$PROMPT" --allowedTools Read,WebSearch,WebFetch > scout_report.md || true
+          claude -p "$(cat context/prompt.md)" --allowedTools Read,Grep,Glob,WebSearch,WebFetch > scout_report.md || true
 
           if [ ! -s scout_report.md ]; then
             gh issue comment "${{ needs.brief.outputs.issue_number }}" \
@@ -282,6 +288,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ steps.coach-token.outputs.token || github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "No ANTHROPIC_API_KEY secret — skipping auto coach"
@@ -298,9 +305,14 @@ jobs:
             exit 1
           fi
 
-          PROMPT="You are Pep Talk, the FPL head coach. Start your response with a blockquote header line: the blockquote marker followed by the direct hit emoji then bold Pep Talk then a dot then Coach. Then a blank line, then your team sheet. This is deadline day. Read the daily brief at data/briefs/${TODAY}.md, data/brief.json, config.json, and docs/playbook.md. Also read the latest league report from data/reports/ if one exists. The squad table and the Squad state section (free transfers, bank, chips) in the brief are the truth: never name a player who is not in that squad, and never recommend more transfers than there are free transfers unless the risk dial allows hits. Produce a complete team sheet for the upcoming GW. Format: ## GW Team Sheet, then Formation, Risk dial mode, Starting XI (positional layout with opponent and FDR), Captain and Vice with reasoning, Bench order 1-3, Transfer recommendation (OUT to IN or Roll the FT), Chip decision, Key risks and contingencies. Follow the risk dial from the playbook religiously. Be decisive — pick one captain, one formation. No hedging. Concise — this lands on a phone. IMPORTANT: Do not second-guess or correct sources on factual claims. Trust current sources over your prior knowledge."
+          # Same role file and rules the slash commands and local agents use
+          cp config.json data/config.json
+          ln -sfn "$PWD/data" "$HOME/.fpld"
+          ISSUE_NUMBER="${{ needs.brief.outputs.issue_number }}" python3 .github/scripts/thread_context.py
+          ISSUE_BODY="$(cat "$BRIEF")" python3 .github/scripts/build_prompt.py coach \
+            --task "It is deadline day. Produce the team sheet for the upcoming gameweek in your output format. Start from 'The call' in today's brief (in the issue body below); read the scout report in context/thread.md if there is one and docs/playbook.md. Say where you depart from 'The call' and why."
 
-          claude -p "$PROMPT" --allowedTools Read,WebSearch,WebFetch > team_sheet.md || true
+          claude -p "$(cat context/prompt.md)" --allowedTools Read,Grep,Glob,WebSearch,WebFetch > team_sheet.md || true
 
           if [ ! -s team_sheet.md ]; then
             gh issue comment "${{ needs.brief.outputs.issue_number }}" \

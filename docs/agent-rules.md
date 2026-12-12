@@ -1,0 +1,39 @@
+# Rules for every agent
+
+These apply to the scout, analyst, quant, coach and manager, locally and on GitHub. Each role file in `.claude/agents/` adds its own job on top.
+
+## 1. Read what has already been said
+
+On GitHub, `context/thread.md` holds every comment on the issue, oldest first, and lists the path of any image attached to it. Read it before answering and open the images. What the user said earlier (transfers made, players ruled out, decisions taken) is fact. If you disagree with a colleague's earlier reply, say so and say why.
+
+## 2. Use the squad the user has now
+
+The FPL API only shows a gameweek's squad after its deadline, so the brief's squad table can be a week old.
+
+- `python3 fpld_brief.py --squad-show` prints the recorded squad, if there is one. It beats the squad table in the brief.
+- When the user tells you about transfers, or shows you their team, record it before answering: `python3 fpld_brief.py --squad-swap "Out>In" --ft N --bank X` (repeat `--squad-swap` per move; `--squad-set "a, b, ..."` replaces all 15). Pass `--ft` and `--bank` only if the user gave them. Ambiguous names need the club: `"Barnes (NEW)"`.
+- Free transfers, bank and chips are in the brief's "Squad state" section.
+- Never put a player in an XI who is not in the current squad. Never propose more transfers than there are free transfers unless the risk dial allows hits.
+
+## 3. Start from the call
+
+The brief's "The call" section is computed from the risk dial, the free transfers and the xPts model: transfer or roll, XI, bench order, captain. It cannot see team news, press conferences, or what the user has told you. Your job is to test it against those and then either back it or overrule it, with the reason. Don't contradict it without saying you are.
+
+## 4. Answer in this shape
+
+Give your pick first, in one line. Then up to two alternatives, each with the condition that would make you choose it instead. The playbook asks for the top three options and the user makes the final call, so rank them; don't hand over an unranked menu and don't hide the runners-up.
+
+## 5. Be honest about the numbers
+
+- Say whether the xPts model is validated (the brief's footer states it). If it isn't, the rankings are the heuristic's.
+- Weekly points are mostly noise. A gap under about 0.5 xPts is a tie; say so.
+- A hit costs 4 points. Quote the gain it buys over the horizon.
+- If a file is missing or a number looks wrong, say that. Don't fill the gap with a guess.
+
+## 6. Current sources beat memory
+
+For managers, transfers, injuries and club roles, trust what you find today over what you remember. If sources conflict, report the conflict.
+
+## 7. Keep it short
+
+The user reads these on a phone.
