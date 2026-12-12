@@ -15,7 +15,8 @@ const ORDINAL = ["", "1st", "2nd", "3rd"];
 export const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`);
 export const money = (v: number) => `£${v.toFixed(1)}m`;
 export const signed = (v: number, digits = 1) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(digits)}`;
-export const fixtureLabel = (f: Fixture) => `${f.home ? "v" : "@"} ${f.opp}`;
+/** "CHE (H)" at home, "ARS (A)" away: the way FPL writes a fixture. */
+export const fixtureLabel = (f: Pick<Fixture, "opp" | "home">) => `${f.opp} (${f.home ? "H" : "A"})`;
 
 /** Started half or fewer of at least four recent matches; a backup keeper who never plays is not news. */
 export function minutesRisk(a: Pick<Availability, "starts" | "matches" | "pos">): boolean {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Pos } from "./brief";
 import { armband, expected, formation, legal, swap, type Lineup } from "./lineup";
-import { minutesRisk, ordinal, setPieces, standings } from "./view";
+import { fixtureLabel, minutesRisk, ordinal, setPieces, standings } from "./view";
 
 const POS: Record<string, Pos> = {
   Verbruggen: "GK", "De Cuyper": "DEF", "Van Hecke": "DEF", Hill: "DEF", Barnes: "MID", Groß: "MID", "Gibbs-White": "MID", Wirtz: "MID",
@@ -65,6 +65,10 @@ describe("view helpers", () => {
     expect(minutesRisk({ starts: 5, matches: 6, pos: "FWD" })).toBe(false);
     expect(minutesRisk({ starts: 0, matches: 6, pos: "GK" })).toBe(false);
     expect(minutesRisk({ starts: 1, matches: 3, pos: "MID" })).toBe(false);
+  });
+  it("writes fixtures as (H) and (A)", () => {
+    expect(fixtureLabel({ opp: "CHE", home: true })).toBe("CHE (H)");
+    expect(fixtureLabel({ opp: "ARS", home: false })).toBe("ARS (A)");
   });
   it("words set-piece duty and ranks", () => {
     expect(setPieces({ pens: 3, "free kicks": 1 })).toBe("Penalties (3rd), Free kicks (1st)");

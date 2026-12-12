@@ -36,11 +36,14 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .cells { display: flex; flex-wrap: wrap; gap: 12px 20px; } .cells > div { flex: 1 1 200px; min-width: 0; }
 .scroll { overflow-x: auto; }
 .t { width: 100%; border-collapse: separate; border-spacing: 0; }
-.t th, .t td { padding: 2px 14px 2px 0; font-weight: 400; text-align: left; vertical-align: top; white-space: nowrap; }
+.t .mins { font-size: 19px; }
+.t .fx { font-size: 17px; min-width: 0; padding: 0 3px; margin-right: 2px; }
+.t th, .t td { padding: 2px 8px 2px 0; font-weight: 400; text-align: left; vertical-align: top; white-space: nowrap; }
 .t thead th { color: var(--label); border-bottom: 2px solid var(--edge-light); }
 .t .r { text-align: right; } .t .wrapcell { white-space: normal; }
+.t tr.on .soft { color: inherit; }
 .t tr.mine > * { color: var(--accent); } .t tr.on > * { background: var(--ink); color: var(--panel-deep); }
-.fx { display: inline-block; min-width: 52px; padding: 0 4px; margin-right: 3px; color: var(--panel-deep); text-align: center; }
+.fx { display: inline-block; min-width: 84px; padding: 0 4px; margin-right: 3px; color: var(--panel-deep); text-align: center; }
 .fx.d2 { background: var(--fdr-2); } .fx.d3 { background: var(--fdr-3); } .fx.d4 { background: var(--fdr-4); } .fx.d5 { background: var(--fdr-5); }
 .bar { display: inline-block; vertical-align: middle; width: 120px; height: 14px; background: var(--panel-deep); margin-right: 8px; }
 .bar > span { display: block; height: 14px; background: var(--label); }

@@ -49,18 +49,22 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
     return (
       <tr key={n} className={n === selected ? "on" : undefined}>
         <th scope="row">{p.pos}</th>
-        <td><button type="button" className="lnk" onClick={() => pick(n)}>{p.name}</button> {tag(n)}</td>
-        <td>{p.club}</td><td className="r">{p.xpts.toFixed(1)}</td><td className="r">{p.xpts5.toFixed(1)}</td>
+        <td><button type="button" className="lnk" onClick={() => pick(n)}>{p.name}</button> <span className="soft">{p.club}</span> {tag(n)}</td>
+        <td className="r">{p.xpts.toFixed(1)}</td><td className="r">{p.xpts5.toFixed(1)}</td>
         <td className="r">{pct(p.toScore)}</td><td className="r">{pct(p.cleanSheet)}</td>
         <td><Fixtures list={p.fixtures} /></td>
-        <td className={p.minutesRisk ? "bad" : undefined}>{p.minutes.join(" ")}{p.minutesRisk ? " !" : ""}</td>
+        <td className={p.minutesRisk ? "mins bad" : "mins"}>{p.minutes.join(" ")}{p.minutesRisk ? " !" : ""}</td>
       </tr>
     );
   };
-  const table = (names: string[]) => (
+  const table = (names: string[], subs: string[]) => (
     <div className="scroll"><table className="t">
-      <thead><tr><th scope="col">POS</th><th scope="col">PLAYER</th><th scope="col">CLUB</th><th scope="col" className="r">XPTS</th><th scope="col" className="r">5 GW</th><th scope="col" className="r">TO SCORE</th><th scope="col" className="r">CLEAN SHEET</th><th scope="col">NEXT FIVE (2 EASY TO 5 HARD)</th><th scope="col">MINUTES, LAST SIX</th></tr></thead>
+      <thead><tr><th scope="col">POS</th><th scope="col">PLAYER</th><th scope="col" className="r">XPTS</th><th scope="col" className="r">5 GW</th><th scope="col" className="r">TO SCORE</th><th scope="col" className="r">C. SHEET</th><th scope="col">NEXT FIVE</th><th scope="col">LAST SIX</th></tr></thead>
       <tbody>{names.map(row)}</tbody>
+      <tbody>
+        <tr><td colSpan={8} className="label" style={{ paddingTop: 12 }}>SUBSTITUTES, IN ORDER</td></tr>
+        {subs.map(row)}
+      </tbody>
     </table></div>
   );
   const f = players[selected];
@@ -83,9 +87,8 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
           </>
         ) : (
           <>
-            {table(lineup.xi)}
-            <div className="label" style={{ margin: "12px 0 4px" }}>SUBSTITUTES, IN ORDER</div>
-            {table(lineup.bench)}
+            {table(lineup.xi, lineup.bench)}
+            <div className="soft" style={{ marginTop: 8 }}>Next five: (H) home, (A) away, then difficulty from 2 (easy) to 5 (hard). Last six: minutes played; ! marks a rotation risk.</div>
           </>
         )}
       </section>
