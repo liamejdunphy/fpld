@@ -56,6 +56,7 @@ jobs:
           cp -f data/decisions.json ~/.fpld/decisions.json 2>/dev/null || true
           cp -f data/scorecard.json ~/.fpld/scorecard.json 2>/dev/null || true
           cp -f data/purchase_prices.json ~/.fpld/purchase_prices.json 2>/dev/null || true
+          cp -f data/title_race.json ~/.fpld/title_race.json 2>/dev/null || true
 
       # League sync and xPts come first so the brief is written from
       # today's predictions, not yesterday's.
@@ -126,6 +127,7 @@ jobs:
           cp -f ~/.fpld/decisions.json data/decisions.json 2>/dev/null || true
           cp -f ~/.fpld/scorecard.json data/scorecard.json 2>/dev/null || true
           cp -f ~/.fpld/purchase_prices.json data/purchase_prices.json 2>/dev/null || true
+          cp -f ~/.fpld/title_race.json data/title_race.json 2>/dev/null || true
 
           git add data/
           git diff --cached --quiet || git commit -m "Daily brief $(date +%Y-%m-%d)"
@@ -166,7 +168,7 @@ jobs:
 
             # Prepend review if it exists (shows what happened last GW)
             if [ -f "$REVIEW_FILE" ]; then
-              BODY="$(head -c 5000 "$REVIEW_FILE")
+              BODY="$(head -c 9000 "$REVIEW_FILE")
 
           ---
 

@@ -71,9 +71,10 @@ The daily pipeline fires automatically via GitHub Actions:
 1. **Brief** — prices, injuries, fixture flags, transfer proposals, captain shortlist
 2. **League sync** — rival squads, transfers, chips, EO
 3. **xPts predict** — fresh predictions (data is pulled once each gameweek finishes; the model refits and re-validates on every run)
-4. **Plan generation** — three 5-GW transfer sequences at different aggression levels
-5. **Title race** — your chance of winning the mini-league, from a simulation of the rest of the season
-6. **Free Hit planner** — while the chip is unused: what it is worth in each remaining gameweek, and the squad to play
+4. **Board report** — after each gameweek: the league table, why you trail or lead, how your decisions did, and where your title chance moved
+5. **Plan generation** — three 5-GW transfer sequences at different aggression levels
+6. **Title race** — your chance of winning the mini-league, from a simulation of the rest of the season
+7. **Free Hit planner** — while the chip is unused: what it is worth in each remaining gameweek, and the squad to play
 
 A GitHub Issue appears on your phone with the full brief. Claude reads it and scouts any flagged players autonomously.
 

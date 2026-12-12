@@ -35,6 +35,7 @@ OVERRIDE = HOME / "squad_override.json"
 DECISIONS = HOME / "decisions.json"
 SCORECARD = HOME / "scorecard.json"
 PURCHASES = HOME / "purchase_prices.json"
+TITLE_LOG = HOME / "title_race.json"
 BRIEFS = HOME / "briefs"
 FIXTURES = HOME / "fixtures.md"
 UA = "Mozilla/5.0 fpld (personal use)"
@@ -1847,9 +1848,11 @@ def review(cfg, boot, fixtures):
     captain_el = elements.get(captain_id, {})
     vice_el = elements.get(vice_id, {})
 
-    L = [f"## GW{gw} Review", ""]
+    L = [f"## GW{gw} board report", ""]
     L.append(f"**{points} pts** (bench {bench_pts}, hits {transfers_cost})")
     L.append("")
+    L += board_report_lines(cfg, gw)
+    L += ["### Your decisions", ""]
 
     # Captain review
     L.append(f"**Captain:** {captain_el.get('web_name', '?')} — "
@@ -1904,6 +1907,131 @@ def review(cfg, boot, fixtures):
                          lambda i: elements.get(i, {}).get("web_name", "?"))
 
     return "\n".join(L)
+
+
+# ---------------------------------------------------------------- board report
+
+def log_title_race(race):
+    """Keep the title chance as it stood after each gameweek, so the board
+    report can say which way it moved."""
+    if not race:
+        return
+    log = _load(TITLE_LOG)
+    log[str(race["as_of"])] = {"win": round(race["me"]["win"], 3), "top2": round(race["me"]["top2"], 3),
+                               "date": datetime.now().strftime("%Y-%m-%d")}
+    TITLE_LOG.write_text(json.dumps(log, indent=1))
+
+
+def league_weeks(upto):
+    """Every manager's gameweeks from league.db, split into the parts a score
+    is made of: {entry: {gw: {"xi": {element: points}, "captain": bonus,
+    "hits": cost, "bench": points left}}}, plus team and player names."""
+    db = HOME / "league.db"
+    if not db.exists():
+        return None
+    try:
+        import sqlite3
+        conn = sqlite3.connect(db)
+        teams = dict(conn.execute("SELECT entry_id, team_name FROM managers"))
+        names = dict(conn.execute("SELECT element, name FROM players"))
+        weeks = {}
+        for e, g, el, mult, pts in conn.execute(
+                "SELECT p.entry_id, p.gw, p.element, p.multiplier, COALESCE(g.points, 0) FROM picks p "
+                "LEFT JOIN player_gw g ON g.gw = p.gw AND g.element = p.element WHERE p.gw <= ?", (upto,)):
+            w = weeks.setdefault(e, {}).setdefault(g, {"xi": {}, "captain": 0, "hits": 0, "bench": 0})
+            if mult and mult > 0:
+                w["xi"][el] = pts
+                w["captain"] += (mult - 1) * pts
+            else:
+                w["bench"] += pts
+        for e, g, cost in conn.execute("SELECT entry_id, gw, transfer_cost FROM entry_gw WHERE gw <= ?", (upto,)):
+            if g in weeks.get(e, {}):
+                weeks[e][g]["hits"] = cost or 0
+        conn.close()
+    except Exception:
+        return None
+    return {"weeks": weeks, "teams": teams, "names": names}
+
+
+def week_points(w):
+    return sum(w["xi"].values()) + w["captain"] - w["hits"]
+
+
+def gap_parts(mine, theirs):
+    """Why two managers' scores differ over the gameweeks both played:
+    players only one of them fielded, the captain's extra points, and hits.
+    The three parts add up to the gap exactly."""
+    parts = {"players": 0, "captain": 0, "hits": 0}
+    swing = {}
+    for g in sorted(set(mine) & set(theirs)):
+        a, b = mine[g], theirs[g]
+        for el, pts in a["xi"].items():
+            if el not in b["xi"]:
+                parts["players"] += pts
+                swing[el] = swing.get(el, 0) + pts
+        for el, pts in b["xi"].items():
+            if el not in a["xi"]:
+                parts["players"] -= pts
+                swing[el] = swing.get(el, 0) - pts
+        parts["captain"] += a["captain"] - b["captain"]
+        parts["hits"] -= a["hits"] - b["hits"]
+    return parts, swing
+
+
+def board_report_lines(cfg, gw):
+    """The league's week, why you trail or lead, and where the title chance went."""
+    data = league_weeks(gw)
+    me = cfg["team_id"]
+    if not data or gw not in data["weeks"].get(me, {}):
+        return []
+    weeks, teams, names = data["weeks"], data["teams"], data["names"]
+    entries = [e for e in weeks if gw in weeks[e]]
+    if len(entries) < 2:
+        return []
+    total = lambda e, upto: sum(week_points(w) for g, w in weeks[e].items() if g <= upto)
+    now = sorted(entries, key=lambda e: -total(e, gw))
+    before = sorted(entries, key=lambda e: -total(e, gw - 1))
+    L = [f"### The league after GW{gw}", "", "| | Team | GW | Total | Gap to top |", "|---|---|---|---|---|"]
+    top = total(now[0], gw)
+    for i, e in enumerate(now, 1):
+        move = before.index(e) + 1 - i
+        arrow = f" ▲{move}" if move > 0 else f" ▼{-move}" if move < 0 else ""
+        name = f"**{teams.get(e, e)}**" if e == me else teams.get(e, e)
+        L.append(f"| {i}{arrow} | {name} | {week_points(weeks[e][gw])} | {total(e, gw)} | "
+                 f"{total(e, gw) - top or '—'} |")
+    L.append("")
+
+    rival = now[0] if now[0] != me else now[1]
+    label = "lead over" if now[0] == me else "gap to"
+    wk, wk_swing = gap_parts({gw: weeks[me][gw]}, {gw: weeks[rival][gw]})
+    season, swing = gap_parts(weeks[me], weeks[rival])
+    L += [f"### Your {label} {teams.get(rival, rival)}: {sum(season.values()):+d}", "",
+          "| Where it came from | This week | Season |", "|---|---|---|"]
+    for key, text in (("players", "Players only one of you fielded"), ("captain", "Captaincy"), ("hits", "Hits")):
+        L.append(f"| {text} | {wk[key]:+d} | {season[key]:+d} |")
+    L.append(f"| **Total** | **{sum(wk.values()):+d}** | **{sum(season.values()):+d}** |")
+    L.append("")
+
+    def movers(sw, n):
+        ranked = sorted(sw.items(), key=lambda x: -x[1])
+        fmt = lambda xs: ", ".join(f"{names.get(el, el)} {pts:+d}" for el, pts in xs if pts) or "none"
+        return fmt([x for x in ranked if x[1] > 0][:n]), fmt([x for x in reversed(ranked) if x[1] < 0][:n])
+    for title, sw in ((f"GW{gw}", wk_swing), ("Season", swing)):
+        won, lost = movers(sw, 3)
+        L.append(f"- **{title}:** for you — {won}; against you — {lost}")
+    b_me = sum(w["bench"] for w in weeks[me].values())
+    b_them = sum(w["bench"] for w in weeks[rival].values())
+    L += [f"- **Bench:** you left {weeks[me][gw]['bench']} on the bench this week and {b_me} all season; "
+          f"{teams.get(rival, rival)} {weeks[rival][gw]['bench']} and {b_them}",
+          "", "_A plus is points in your favour. A player counts for you when he was in your XI and not "
+              "theirs, against you the other way round; points you both had cancel out._", ""]
+
+    log = _load(TITLE_LOG)
+    cur, prev = log.get(str(gw)), log.get(str(gw - 1))
+    if cur:
+        was = f", from {prev['win'] * 100:.0f}% a week ago" if prev else ""
+        L += [f"**Title chance: {cur['win'] * 100:.0f}%**{was} (top two {cur['top2'] * 100:.0f}%).", ""]
+    return L
 
 
 # ---------------------------------------------------------------- price alert
@@ -2136,13 +2264,13 @@ def main():
     ap.add_argument("--note", help="free-text note stored with the recorded squad")
     a = ap.parse_args()
 
-    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES
+    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG
     if a.home:
         HOME = Path(a.home); CONFIG = HOME / "config.json"; STATE = HOME / "state.json"
         PLAYERS = HOME / "players.json"; BRIEFS = HOME / "briefs"; FIXTURES = HOME / "fixtures.md"
         OVERRIDE = HOME / "squad_override.json"
         DECISIONS = HOME / "decisions.json"; SCORECARD = HOME / "scorecard.json"
-        PURCHASES = HOME / "purchase_prices.json"
+        PURCHASES = HOME / "purchase_prices.json"; TITLE_LOG = HOME / "title_race.json"
     HOME.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(exist_ok=True)
 
@@ -2311,6 +2439,7 @@ def main():
     if rec:
         rec["free_hit"] = free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"])
         rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts)
+        log_title_race(rec["title_race"])
 
     log_decision(rec, squad, source)
     text = brief(cfg, model, squad, source, d, standings, state, rec)
