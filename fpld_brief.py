@@ -965,8 +965,192 @@ def render_call(rec, H):
              + " | ".join(", ".join(rows.get(pos, [])) for pos in ("GK", "DEF", "MID", "FWD")))
     L.append("- **Bench, in order:** "
              + ", ".join(f"{i}. {p['name']} {v(p):.1f}" for i, p in enumerate(rec["bench"], 1)))
+    fh = rec.get("free_hit")
+    if fh:
+        L.append(f"- **Free Hit: {'play it this week' if fh['play_now'] else 'hold for GW%d' % fh['play']['gw']}** — "
+                 f"{fh['why']} Squad below.")
     L.append("")
     return L
+
+
+# ---------------------------------------------------------------- Free Hit planner
+
+FORMATIONS = [(3, 4, 3), (3, 5, 2), (4, 4, 2), (4, 3, 3), (4, 5, 1), (5, 3, 2), (5, 4, 1), (5, 2, 3)]
+
+
+def xi_points(squad, value):
+    """Expected points of a squad's best XI with its best player captained."""
+    xi, _ = best_xi(squad, value)
+    vals = [value(p) for p in xi]
+    return sum(vals) + (max(vals) if vals else 0.0)
+
+
+def free_hit_squad(pool, value, budget):
+    """A legal 15 (2/5/5/3, three per club, within budget) built to score in
+    one gameweek: eleven starters and the cheapest bench that fits.
+
+    Starters are chosen for each formation by value less a price penalty,
+    the penalty is raised until the squad is affordable, and the best
+    result is then improved one swap at a time. It is a search, not a proof
+    of the optimum, but it leaves little on the table."""
+    by_pos = {pos: [p for p in pool if p["pos"] == pos] for pos in POS_QUOTA}
+    if any(len(by_pos[pos]) < n for pos, n in POS_QUOTA.items()):
+        return None
+    cheap = {pos: sorted(ps, key=lambda p: (p["price"], -value(p))) for pos, ps in by_pos.items()}
+
+    def assemble(shape, lam):
+        need = dict(zip(("DEF", "MID", "FWD"), shape), GK=1)
+        clubs, squad, have = {}, [], {pos: 0 for pos in POS_QUOTA}
+        for p in sorted(pool, key=lambda p: -(value(p) - lam * p["price"])):
+            if have[p["pos"]] < need[p["pos"]] and clubs.get(p["team_id"], 0) < 3:
+                squad.append(p)
+                have[p["pos"]] += 1
+                clubs[p["team_id"]] = clubs.get(p["team_id"], 0) + 1
+        if len(squad) < 11:
+            return None
+        for pos, quota in POS_QUOTA.items():          # cheapest legal bench
+            for p in cheap[pos]:
+                if have[pos] == quota:
+                    break
+                if p not in squad and clubs.get(p["team_id"], 0) < 3:
+                    squad.append(p)
+                    have[pos] += 1
+                    clubs[p["team_id"]] = clubs.get(p["team_id"], 0) + 1
+        return squad if len(squad) == 15 else None
+
+    cost = lambda sq: sum(p["price"] for p in sq)
+    best, best_pts = None, float("-inf")
+    for shape in FORMATIONS:
+        for step in range(0, 41):
+            sq = assemble(shape, step * 0.05)
+            if sq and cost(sq) <= budget + 1e-9:
+                pts = xi_points(sq, value)
+                if pts > best_pts:
+                    best, best_pts = sq, pts
+                break                                  # a higher penalty only buys less
+    if not best:
+        return None
+
+    improved = True
+    while improved:                                    # single swaps with the money left over
+        improved = False
+        for out in list(best):
+            spare = budget - cost(best) + out["price"]
+            clubs = {}
+            for p in best:
+                if p is not out:
+                    clubs[p["team_id"]] = clubs.get(p["team_id"], 0) + 1
+            for cand in by_pos[out["pos"]]:
+                if (cand in best or cand["price"] > spare + 1e-9 or value(cand) <= value(out)
+                        or clubs.get(cand["team_id"], 0) >= 3):
+                    continue
+                trial = [cand if p is out else p for p in best]
+                pts = xi_points(trial, value)
+                if pts > best_pts + 1e-9:
+                    best, best_pts, improved = trial, pts, True
+                    break
+            if improved:
+                break
+    return best
+
+
+def free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, H):
+    """Which remaining gameweek the Free Hit is worth most in.
+
+    For each gameweek before the chip expires, compare the best squad the
+    budget can buy for that week alone with your own best XI. Play it now
+    only when this week clearly beats the weeks still to come, or when it
+    is the last chance (the playbook: use it rather than lose it)."""
+    if not using_xpts or not squad or "Free Hit" not in ((state or {}).get("chips") or []):
+        return None
+    gw = model["gw"]
+    last = 19 if gw <= 19 else 38
+    have = {int(g) for v in xpts_data.values() if isinstance(v, dict) for g in v.get("by_gw", {})}
+    weeks = [g for g in range(gw, min(last, gw + H - 1) + 1) if g in have]
+    if not weeks:
+        return None
+    budget = sum(p["price"] for p in squad) + ((state or {}).get("bank") or 0.0)
+    swing, shield = mode in ("AGGRESSIVE", "SWING"), mode == "SHIELD"
+
+    def plain(g):
+        return lambda p: ((xpts_data.get(p["id"]) or {}).get("by_gw") or {}).get(str(g), 0.0)
+
+    def bent(g):                # the dial: chasers want low league EO, leaders high
+        base = plain(g)
+        def f(p):
+            eo = (xpts_data.get(p["id"]) or {}).get("league_eo", 0.0)
+            return base(p) * ((1 - eo / 200) if swing else (1 + eo / 200) if shield else 1.0)
+        return f
+
+    rows = []
+    for g in weeks:
+        v = plain(g)
+        pool = [p for p in model["players"].values() if p["pos"] in POS_QUOTA]
+        sq = free_hit_squad(pool, bent(g), budget)
+        if not sq:
+            continue
+        xi, bench = best_xi(sq, v)
+        own = xi_points(squad, v)
+        fh = xi_points(sq, v)
+        rows.append({"gw": g, "own": own, "fh": fh, "gain": fh - own, "xi": xi, "bench": bench,
+                     "captain": max(xi, key=v), "cost": sum(p["price"] for p in sq), "value": v})
+    if not rows:
+        return None
+    now, later = rows[0], rows[1:]
+    if now["gw"] != gw:
+        now, later = None, rows
+    best_later = max(later, key=lambda r: r["gain"]) if later else None
+    if now and not best_later:
+        play, why = now, f"GW{now['gw']} is the last gameweek it can be played. Use it or lose it."
+    elif now and now["gain"] > best_later["gain"] + CLOSE:
+        play, why = now, (f"this week is worth {now['gain']:+.1f} xPts, clearly more than any later week "
+                          f"(next best GW{best_later['gw']} at {best_later['gain']:+.1f}).")
+    else:
+        play = best_later
+        why = (f"GW{play['gw']} looks best at {play['gain']:+.1f} xPts"
+               + (f" against {now['gain']:+.1f} this week" if now else "")
+               + ". Later weeks are less certain, so this is re-checked every day.")
+    return {"rows": rows, "play": play, "play_now": play["gw"] == gw, "why": why,
+            "budget": budget, "last": last, "mode": mode}
+
+
+def render_free_hit(plan):
+    play = plan["play"]
+    L = ["## Free Hit planner", "",
+         f"_Best squad £{plan['budget']:.1f}m can buy for one gameweek, against your own best XI. "
+         f"Captain counted double on both sides. The chip expires after GW{plan['last']}._", "",
+         "| GW | Your XI | Free Hit XI | Gain |", "|---|---|---|---|"]
+    for r in plan["rows"]:
+        mark = " ◀" if r is play else ""
+        L.append(f"| {r['gw']} | {r['own']:.1f} | {r['fh']:.1f} | {r['gain']:+.1f}{mark} |")
+    verdict = "Play it this week" if plan["play_now"] else f"Hold it for GW{play['gw']}"
+    L += ["", f"**{verdict}:** {plan['why']}", ""]
+    v, rows = play["value"], {}
+    for p in play["xi"]:
+        cap = " (C)" if p is play["captain"] else ""
+        rows.setdefault(p["pos"], []).append(f"{p['name']}{cap} {p['club']} £{p['price']:.1f}m {v(p):.1f}")
+    shape = "-".join(str(len(rows.get(pos, []))) for pos in ("DEF", "MID", "FWD"))
+    L.append(f"**GW{play['gw']} Free Hit squad ({shape}, £{play['cost']:.1f}m):**")
+    L += [f"- {pos}: " + ", ".join(rows.get(pos, [])) for pos in ("GK", "DEF", "MID", "FWD")]
+    L.append("- Bench: " + ", ".join(f"{p['name']} £{p['price']:.1f}m" for p in play["bench"]))
+    L += ["", "_The budget uses current prices; selling prices are a little lower once players have "
+              "risen, so check the total in the FPL app. On a Free Hit week make no other transfer._", ""]
+    if plan["mode"] in ("AGGRESSIVE", "SWING", "SHIELD"):
+        lean = "low" if plan["mode"] != "SHIELD" else "high"
+        L[-1:-1] = [f"_{plan['mode']} mode: the squad leans towards {lean} league ownership._"]
+    return L
+
+
+def free_hit_json(plan):
+    if not plan:
+        return None
+    slim = lambda p: {"id": p["id"], "name": p["name"]}
+    play = plan["play"]
+    return {"play_gw": play["gw"], "play_now": plan["play_now"], "why": plan["why"],
+            "weeks": [{"gw": r["gw"], "own": round(r["own"], 1), "free_hit": round(r["fh"], 1),
+                       "gain": round(r["gain"], 1)} for r in plan["rows"]],
+            "xi": [slim(p) for p in play["xi"]], "bench": [slim(p) for p in play["bench"]],
+            "captain": slim(play["captain"]), "cost": round(play["cost"], 1)}
 
 
 # ---------------------------------------------------------------- output
@@ -1148,6 +1332,8 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
 
     if rec and squad and not (squad and all(p["form"] == 0 for p in squad)):
         L += render_call(rec, H)
+        if rec.get("free_hit"):
+            L += render_free_hit(rec["free_hit"])
 
     L += ["## Transfer options — nothing is applied", ""]
     if using_xpts:
@@ -1856,6 +2042,8 @@ def main():
     if me and standings:
         mode, _ = dial(standings[0]["total"] - me["total"], 38 - model["finished"], gw=model["gw"])
     rec = recommend(cfg, model, squad, state, mode, xpts_data, using_xpts) if squad else None
+    if rec:
+        rec["free_hit"] = free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"])
 
     log_decision(rec, squad, source)
     text = brief(cfg, model, squad, source, d, standings, state, rec)
@@ -1919,6 +2107,7 @@ def main():
             "squad_source": source,
             "squad_state": state,
             "recommendation": rec_json(rec),
+            "free_hit": free_hit_json(rec.get("free_hit")) if rec else None,
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,

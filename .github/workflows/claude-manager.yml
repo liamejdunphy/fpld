@@ -54,7 +54,7 @@ jobs:
           trigger_phrase: "/gaffer"
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ steps.app-token.outputs.token }}
-          claude_args: "--allowedTools Bash,Read,Grep,Glob,WebSearch,WebFetch --model sonnet"
+          claude_args: "--allowedTools Bash,Read,Grep,Glob,WebSearch,WebFetch --model claude-opus-5-5"
           prompt: ${{ steps.prompt.outputs.prompt }}
 
       - name: Save squad update
@@ -132,7 +132,7 @@ jobs:
           trigger_phrase: "/claude"
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ steps.app-token.outputs.token }}
-          claude_args: "--allowedTools Bash,Read,Grep,Glob,WebSearch,WebFetch --model sonnet"
+          claude_args: "--allowedTools Bash,Read,Grep,Glob,WebSearch,WebFetch --model claude-opus-5-5"
           prompt: ${{ steps.prompt.outputs.prompt }}
 
       - name: Save squad update
