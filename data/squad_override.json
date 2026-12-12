@@ -1,0 +1,41 @@
+{
+ "gw": 15,
+ "players": [
+  109,
+  60,
+  391,
+  115,
+  480,
+  366,
+  453,
+  68,
+  411,
+  166,
+  379,
+  58,
+  124,
+  112,
+  176
+ ],
+ "names": [
+  "Verbruggen",
+  "Hill",
+  "Gvardiol",
+  "De Cuyper",
+  "Gibbs-White",
+  "Wirtz",
+  "Barnes",
+  "Tavernier",
+  "Haaland",
+  "N.Jackson",
+  "Isak",
+  "Forster",
+  "Groß",
+  "Van Hecke",
+  "Dasilva"
+ ],
+ "free_transfers": 0,
+ "bank": null,
+ "note": "Made by the user on 11 Dec, before the GW15 deadline",
+ "updated": "2026-12-12T11:56Z"
+}
