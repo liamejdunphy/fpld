@@ -32,6 +32,13 @@ describe("lineup", () => {
       expect(expected(r.lineup, (n) => X[n])).toBeCloseTo(50.9, 1);
     }
   });
+  it("allows 3-5-2, 5-4-1 and the other FPL shapes", () => {
+    const r = swap(call, "N.Jackson", "Tavernier", posOf);
+    expect(r.ok && formation(r.lineup.xi, posOf)).toBe("3-5-2");
+    const five = swap(call, "Isak", "Gvardiol", posOf);
+    const back = five.ok ? swap(five.lineup, "N.Jackson", "Dasilva", posOf) : five;
+    expect(back.ok && formation(back.lineup.xi, posOf)).toBe("5-4-1");
+  });
   it("refuses a keeper for an outfield player", () => {
     expect(swap(call, "Verbruggen", "Tavernier", posOf).ok).toBe(false);
   });
