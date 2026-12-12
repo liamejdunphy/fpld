@@ -242,6 +242,7 @@ def test_xpts():
 
 # ---------------------------------------------------------------- the call
 from fpld_brief import best_xi, pick_captain, recommend_transfers, grade_decision
+from fpld_brief import free_hit_squad, free_hit_plan, xi_points
 
 def _squad():
     spec = [("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)]
@@ -252,6 +253,49 @@ def _squad():
             out.append(_make_player(id=i, name=f"{pos}{k + 1}", pos=pos, club=f"C{i}",
                                     price=5.0, owned=10.0 + i))
     return out
+
+def test_free_hit():
+    import random
+    rnd = random.Random(7)
+    pool, pid = [], 100
+    for club in range(12):
+        for pos, n in (("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)):
+            for _ in range(n):
+                pid += 1
+                p = _make_player(id=pid, name=f"P{pid}", pos=pos, club=f"C{club}",
+                                 price=round(rnd.uniform(4.0, 13.0), 1))
+                p["team_id"] = club
+                pool.append(p)
+    val = {p["id"]: p["price"] * 0.4 + rnd.uniform(0, 2) for p in pool}
+    v = lambda p: val[p["id"]]
+    sq = free_hit_squad(pool, v, 100.0)
+    assert sq and len(sq) == 15 and len({p["id"] for p in sq}) == 15, "builds fifteen different players"
+    assert sum(p["price"] for p in sq) <= 100.0 + 1e-9, "stays within budget"
+    for pos, n in (("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)):
+        assert sum(p["pos"] == pos for p in sq) == n, f"position quota for {pos}"
+    for club in range(12):
+        assert sum(p["team_id"] == club for p in sq) <= 3, "three per club"
+    cheap = [p for p in pool if p["price"] <= 8.0]
+    assert xi_points(sq, v) > xi_points(free_hit_squad(cheap, v, 100.0), v), "spends money where it scores"
+    assert free_hit_squad(pool, v, 40.0) is None, "no squad when nothing is affordable"
+
+    # The decision: hold for a clearly better later week, play in the last one.
+    own = free_hit_squad(pool, lambda p: -p["price"], 100.0)       # a cheap, weak squad
+    model = {"gw": 17, "players": {p["id"]: p for p in pool}}
+    state = {"chips": ["Free Hit"], "bank": 40.0}
+    def preds(weeks):
+        own_ids = {p["id"] for p in own}
+        return {p["id"]: {"by_gw": {str(g): (val[p["id"]] if p["id"] in own_ids else val[p["id"]] * k)
+                                     for g, k in weeks.items()}} for p in pool}
+    plan = free_hit_plan(own, model, state, "BALANCED", preds({17: 1.0, 18: 2.0, 19: 1.0}), True, 5)
+    assert plan and not plan["play_now"] and plan["play"]["gw"] == 18, "holds for the better week"
+    plan = free_hit_plan(own, model, state, "BALANCED", preds({17: 2.0, 18: 1.0, 19: 1.0}), True, 5)
+    assert plan["play_now"], "plays now when this week is clearly best"
+    plan = free_hit_plan(own, {**model, "gw": 19}, state, "BALANCED", preds({19: 1.0, 20: 3.0}), True, 5)
+    assert plan["play_now"] and [r["gw"] for r in plan["rows"]] == [19], "GW19 is the last chance"
+    assert free_hit_plan(own, model, {"chips": ["Wildcard"]}, "BALANCED", preds({17: 1.0}), True, 5) is None
+    assert free_hit_plan(own, model, state, "BALANCED", preds({17: 1.0}), False, 5) is None, "needs a trusted model"
+
 
 def test_call():
     sq = _squad()
@@ -320,7 +364,7 @@ def main():
     for name, fn in [("norm", test_norm), ("dial", test_dial),
                      ("score", test_score), ("captain_score", test_captain_score),
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
-                     ("call", test_call)]:
+                     ("call", test_call), ("free_hit", test_free_hit)]:
         try:
             fn()
             passed += 1

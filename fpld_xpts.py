@@ -650,10 +650,12 @@ def predict_all(conn, boot, fixtures_data, horizon=5):
         club = teams.get(e["team"], "?")
         pf = ctx.player(e["id"], pos)
         xpts_next = xpts_horizon = p_play = 0.0
+        by_gw = defaultdict(float)   # per gameweek, so chips can be planned
         for f in fixture_map.get(e["team"], []):
             x, p = expected(fitted, pos, pf, ctx.fixture(club, f["opp"], f["home"]))
             a = availability(e, f["gw"] - upcoming)
             xpts_horizon += a * x
+            by_gw[f["gw"]] += a * x
             if f["gw"] == upcoming:
                 xpts_next += a * x
                 p_play = max(p_play, a * p)
@@ -664,6 +666,7 @@ def predict_all(conn, boot, fixtures_data, horizon=5):
             "price": num(e.get("now_cost")) / 10,
             "xpts": round(xpts_next, 2),
             "xpts_horizon": round(xpts_horizon, 2),
+            "by_gw": {str(g): round(v, 2) for g, v in sorted(by_gw.items())},
             "p_play": round(p_play, 2),
             "owned": num(e.get("selected_by_percent")),
         }

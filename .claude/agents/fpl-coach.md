@@ -44,7 +44,7 @@ Read these files before making any recommendation:
 ### Chips
 - Follow the playbook chip calendar. Don't recommend a chip that contradicts the plan.
 - Wildcard: only when 4+ transfers are needed and the squad structure is broken.
-- Free Hit: target DGWs or BGWs with 3+ blanking players.
+- Free Hit: start from the brief's "Free Hit planner" (gain per remaining gameweek and the squad for the best one). Target DGWs or BGWs with 3+ blanking players; in the last week before it expires, play it.
 - Bench Boost: when all 15 have good fixtures (often paired with WC or FH the week before).
 - Triple Captain: Haaland DGW at home, or equivalent ceiling play.
 
