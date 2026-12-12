@@ -70,15 +70,14 @@ Push the repo, then:
 
 1. Settings → Actions → General → Workflow permissions → **Read and write**
 2. Actions tab → *FPL daily brief* → **Run workflow** to test
-3. It runs at 07:00 UTC daily and commits output to `data/`
+3. It wakes hourly, writes one brief each morning (from 05:00 UTC) and one 1 to 3.5 hours before each deadline, and commits output to `data/`
 
 Two workflows are included:
 
-- **`daily.yml`** — runs at 07:00 UTC. Brief + league sync + xPts. Creates a
+- **`daily.yml`** — wakes hourly; `.github/scripts/gate.py` decides which wake-ups write a brief. Brief + league sync + xPts. Creates a
   GitHub Issue labelled `daily-brief`.
-- **`deadline.yml`** — runs 6 hours before typical deadlines (Fri 12:30 UTC,
-  Sat 05:00 UTC). Creates a combined brief + league report Issue labelled
-  `deadline-pack`.
+- **`deadline.yml`** — manual only. It starts `daily.yml` with the issue labelled
+  `deadline-pack`, for when you want a team sheet outside the automatic deadline run.
 
 All databases are persisted in `data/` between runs — league history, xPts
 training data, and model weights accumulate automatically.
@@ -213,52 +212,13 @@ Hit targets, and long-term transfer arcs.
 
 ---
 
-## Use the transfer planner
-
-```bash
-cd planner && npm run dev
-```
-
-Open `http://localhost:5173/fpld/`.
-
-1. Set your **points behind leader** and **gameweeks left** — the risk
-   dial updates automatically
-2. Edit the **squad** to match your current team (click the squad button
-   to expand)
-3. Set your **bank** and **free transfers**
-4. For each gameweek card, click **+ Add Transfer** to plan moves
-5. Select who goes out (dropdown), type who comes in with their club and
-   price
-6. Set a **captain** and optionally a **chip** for each week
-7. The sidebar tracks FT rollover, budget, and hits automatically
-8. Click **Build Summary** to export a text block for pasting into a
-   Claude chat
-
-The planner validates squad rules in real time: max 3 per club, correct
-position counts, and budget. Errors show in red on the gameweek card.
-
----
-
-## Deploy the planner to GitHub Pages
-
-1. Push the repo to GitHub
-2. Settings → Pages → Source → **GitHub Actions**
-3. Any push to `planner/` on main triggers a build and deploy
-
-The planner will be available at `https://<username>.github.io/fpld/`.
-
----
-
 ## Prepare for a deadline chat
 
-Before each deadline, paste three things into a new Claude chat:
+Before each deadline, paste two things into a new Claude chat:
 
 1. **The playbook** — copy the full contents of `docs/playbook.md` with
    Sections 2 and 7 updated
 2. **Today's brief** — from `~/.fpld/briefs/YYYY-MM-DD.md`
-3. **The planner summary** — click Build Summary in the planner and copy
-   the text block
-
 This gives Claude your full state: strategy, current squad, league
 position, fixtures, proposals, and your planned transfers for review.
 

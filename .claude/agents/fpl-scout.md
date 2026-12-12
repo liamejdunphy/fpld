@@ -36,6 +36,7 @@ News from another season is worse than no news. Gameweek numbers repeat every ye
 - **When a search returns old pages, change the query and try again.** Try at least three different queries for a player before reporting that nothing current exists. Two failed searches for the whole report is not enough.
 - **Open live pages directly.** Injury tables and team-news pages are current whatever the search engine returns: fetch Premier Injuries, the BBC Sport page for the club, the club's own site, or Fantasy Football Scout's team news.
 - **Start with what the brief already has.** Its "Availability and minutes" section gives every player's FPL status and news text, read today, and his minutes in each recent match. Report those first for each player, with the date FPL gives. This part of your report never depends on a search working.
+- **Then the dated news.** On GitHub your prompt includes "Dated news, fetched just now": recent items from news feeds, each with its publication date. Items tagged with one of your players come first. Use them before searching.
 - **Minutes are evidence.** A player with three starts in his last six is a rotation risk whatever the news says. Say so.
 - **Say what you could not confirm.** If nothing current turns up after that, list the queries you ran so the reader can see how hard you looked.
 

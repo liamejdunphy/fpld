@@ -2,7 +2,10 @@ name: FPL daily brief
 
 on:
   schedule:
-    - cron: '0 7 * * *'
+    # Hourly. GitHub starts scheduled runs late, sometimes by many hours,
+    # so the gate job decides which of these wake-ups writes a brief: the
+    # first of the day, and one shortly before each deadline.
+    - cron: '17 * * * *'
     - cron: '0 21 * * *'
   workflow_dispatch:
     inputs:
@@ -19,9 +22,30 @@ permissions:
   contents: write
   issues: write
 
+# One run at a time: late scheduled runs can arrive together, and two briefs
+# written at once would each open an issue.
+concurrency:
+  group: fpld-daily
+  cancel-in-progress: false
+
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      run_brief: ${{ steps.decide.outputs.run_brief }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python3 .github/scripts/gate.py
+
   brief:
-    if: github.event.schedule != '0 21 * * *'
+    needs: gate
+    if: needs.gate.outputs.run_brief == 'true'
     runs-on: ubuntu-latest
     outputs:
       issue_number: ${{ steps.create_issue.outputs.issue_number }}
@@ -160,13 +184,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Close ALL open daily-brief issues (new one replaces them)
-          gh issue list --label "daily-brief" --state open --json number --jq '.[].number' \
-            | xargs -I {} gh issue close {} 2>/dev/null || true
-          # Close deadline-pack issues older than 3 days
-          gh issue list --label "deadline-pack" --state open --json number,createdAt \
-            --jq '.[] | select(.createdAt < (now - 259200 | strftime("%Y-%m-%dT%H:%M:%SZ"))) | .number' \
-            | xargs -I {} gh issue close {} 2>/dev/null || true
+          # The new issue replaces every earlier brief, so one is open at a
+          # time. Closed issues keep their thread and still answer commands.
+          for LABEL in daily-brief deadline-pack; do
+            gh issue list --label "$LABEL" --state open --json number --jq '.[].number' \
+              | xargs -I {} gh issue close {} 2>/dev/null || true
+          done
 
       - name: Create GitHub Issue with brief
         id: create_issue
@@ -269,6 +292,8 @@ jobs:
           cp config.json data/config.json
           ln -sfn "$PWD/data" "$HOME/.fpld"
           ISSUE_NUMBER="${{ needs.brief.outputs.issue_number }}" python3 .github/scripts/thread_context.py
+          # Dated news from RSS feeds, because web search has returned old seasons
+          python3 .github/scripts/fetch_news.py || true
           ISSUE_BODY="$(cat "$BRIEF")" python3 .github/scripts/build_prompt.py scout \
             --task "Read today's brief (in the issue body below) and ~/.fpld/brief.json. Pick the 3-5 players who matter most to this week's decisions: anyone flagged in the squad, the players in 'The call' (transfer in and out, captain), then the top transfer options. For each, search for the latest news: fitness, press conferences, expected line-ups. Return one report using your output format, shortened to Status, Detail (1-2 sentences with sources and dates), Verdict (BUY/HOLD/AVOID/WAIT) and Confidence. Finish with one line saying whether anything you found should change 'The call'."
 

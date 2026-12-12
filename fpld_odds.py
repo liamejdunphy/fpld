@@ -200,22 +200,34 @@ def parse_match_odds(text, look):
 
 def match_player(name, candidates):
     """The FPL player a bookmaker's spelling refers to, among the players
-    of the two clubs in the match. None when it isn't clear."""
+    of the two clubs in the match. None when it isn't clear.
+
+    Tried in order, each only if it singles out one player: the same full
+    name; the same web name; every word of the bookmaker's name in FPL's
+    full name ("Bruno Fernandes" for "Bruno Borges Fernandes"); every word
+    of FPL's full name in the bookmaker's ("Carlos Baleba Noom Quomah" for
+    "Carlos Baleba"); FPL's web name inside the bookmaker's name ("Fatawu"
+    in "Abdul Fatawu Issahaku"); then surname plus first initial."""
     k = B.norm(name or "")
     if not k:
         return None
-    full = [e for e in candidates if B.norm(f"{e.get('first_name','')} {e.get('second_name','')}") == k]
-    if len(full) == 1:
-        return full[0]["id"]
-    web = [e for e in candidates if B.norm(e.get("web_name", "")) == k]
-    if len(web) == 1:
-        return web[0]["id"]
-    words = set(k.split())
-    loose = [e for e in candidates
-             if words <= set(B.norm(f"{e.get('first_name','')} {e.get('second_name','')}").split())
-             or k.split()[-1] in B.norm(e.get("second_name", "")).split()
-             and k.split()[0][0] == B.norm(e.get("first_name", "") or e.get("web_name", "") or "?")[:1]]
-    return loose[0]["id"] if len(loose) == 1 else None
+    words = k.split()
+    full = lambda e: B.norm(f"{e.get('first_name','')} {e.get('second_name','')}")
+    web = lambda e: B.norm(e.get("web_name", ""))
+    tests = (
+        lambda e: full(e) == k,
+        lambda e: web(e) == k,
+        lambda e: set(words) <= set(full(e).split()),
+        lambda e: bool(full(e)) and set(full(e).split()) <= set(words),
+        lambda e: len(web(e)) > 3 and set(web(e).split()) <= set(words),
+        lambda e: words[-1] in B.norm(e.get("second_name", "")).split()
+        and words[0][:1] == full(e)[:1],
+    )
+    for test in tests:
+        hits = [e for e in candidates if test(e)]
+        if len(hits) == 1:
+            return hits[0]["id"]
+    return None
 
 
 def parse_scorers(payload, candidates):
