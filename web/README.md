@@ -40,10 +40,23 @@ Set `FPLD_DATA` to read a data directory other than `../data`.
 
 `npm run portraits` (also run before `dev` and `build`) draws a 16 x 16 portrait for every player the brief names: your squad, the transfer shortlists, the plans and the Free Hit squad. They appear in the player file on Team and in the shortlists on Transfers; the pitch keeps shirts.
 
-Each portrait is assembled from fixed parts, like the staff avatars: two head shapes, five skin shades, six hair colours, five hairstyles, a beard or none, and the club's shirt from `src/lib/kits.json`. The script downloads the player's photo from the Premier League's image host only to measure which parts fit, then discards it. Lighting varies between photos, so a shade or hair colour can be a step out. Correct any player in `portraits.overrides.json`, keyed by FPL id or name:
+Each portrait is assembled from fixed parts, like the staff avatars:
+
+| Part | Choices |
+|---|---|
+| Head | narrow or wide, with a tapered or square jaw |
+| Skin | six shades, 0 (lightest) to 5 |
+| Hair colour | black, dark, brown, blonde, ginger, grey |
+| Hairstyle | bald, buzz, short, full, tall, curly, long |
+| Facial hair | none, stubble, goatee, beard |
+| Shirt | the club's colours from `src/lib/kits.json`; keepers in yellow |
+
+The script downloads the player's photo from the Premier League's image host only to measure which parts fit, then discards it. It reads skin from the lit part of the face (brightness and hue together), hair from the crown, hair height and width from the outline, and facial hair from how dark the jaw, chin and lip are. Lighting varies between photos, so expect some misses. Correct any player in `portraits.overrides.json`, keyed by FPL id or name; give only the parts you want to change:
 
 ```json
-{ "Haaland": { "hair": "blonde", "style": "long", "beard": false, "skin": 0, "head": "narrow" } }
+{ "Haaland": { "style": "long" }, "Forster": { "hair": "dark", "face": "beard" } }
 ```
+
+After editing it, delete `public/portraits/` and run `npm run portraits` again.
 
 The drawings land in `public/portraits/`, which is not committed. A player whose photo cannot be fetched gets his club shirt instead, and a failed download never fails the build.
