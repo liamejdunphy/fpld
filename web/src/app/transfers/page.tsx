@@ -20,12 +20,12 @@ export default function Transfers() {
       </Panel>
       <Panel title="FIVE-GAMEWEEK PLANS">
         {plans.length ? (
-          <div className="scroll"><table className="t">
+          <div className="scroll"><table className="t stack">
             <thead><tr><th scope="col">PLAN</th><th scope="col">MOVES</th><th scope="col">SUMMARY</th></tr></thead>
             <tbody>{plans.map(([name, p]) => (
-              <tr key={name}><th scope="row">{name.toUpperCase()}</th>
-                <td className="wrapcell">{p.moves.length ? p.moves.map((m) => `GW${m.gw}: ${m.out.name} → ${m.in.name} (${m.in.club}, ${money(m.in.price)})${m.is_hit ? ", a hit" : ""}`).join("; ") : "None"}</td>
-                <td>{p.summary}</td></tr>
+              <tr key={name}><th scope="row" className="wide accent">{name.toUpperCase()}</th>
+                <td className="wrapcell wide" data-label="Moves:">{p.moves.length ? p.moves.map((m) => `GW${m.gw}: ${m.out.name} → ${m.in.name} (${m.in.club}, ${money(m.in.price)})${m.is_hit ? ", a hit" : ""}`).join("; ") : "None"}</td>
+                <td className="wide soft">{p.summary}</td></tr>
             ))}</tbody>
           </table></div>
         ) : <div className="empty">No plans on file.</div>}

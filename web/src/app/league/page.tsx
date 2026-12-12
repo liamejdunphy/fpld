@@ -13,13 +13,13 @@ export default function League() {
       <Panel title="FROM THE STAFF" tone="note"><StaffNotes notes={loadStaffNotes()} about="league" fallback="analyst" /></Panel>
       <Panel title={`LEAGUE TABLE · BEFORE GAMEWEEK ${brief.gw}`}>
         {rows.length ? (
-          <div className="scroll"><table className="t">
+          <div className="scroll"><table className="t stack">
             <thead><tr><th scope="col">#</th><th scope="col">TEAM</th><th scope="col" className="r">TOTAL</th><th scope="col" className="r">GAP</th><th scope="col">TITLE CHANCE</th><th scope="col" className="r">TOP TWO</th><th scope="col" className="r">PROJECTED</th><th scope="col" className="r">EDGE / GW</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.entry} className={r.mine ? "mine" : undefined}>
-                <th scope="row">{r.rank}</th><td>{r.name}</td><td className="r">{r.total}</td><td className="r">{r.gap ? String(r.gap).replace("-", "−") : "—"}</td>
-                <td><span className="bar"><span style={{ width: `${Math.max(2, Math.round(r.win * 100))}%` }} /></span>{pct(r.win)}</td>
-                <td className="r">{pct(r.top2)}</td><td className="r">{r.projected}</td><td className="r">{signed(r.edge_per_gw)}</td>
+                <th scope="row" data-label="#">{r.rank}</th><td>{r.name}</td><td className="r" data-label="Points">{r.total}</td><td className="r" data-label="Gap">{r.gap ? String(r.gap).replace("-", "−") : "—"}</td>
+                <td className="wide" data-label="Title"><span className="bar"><span style={{ width: `${Math.max(2, Math.round(r.win * 100))}%` }} /></span>{pct(r.win)}</td>
+                <td className="r" data-label="Top two">{pct(r.top2)}</td><td className="r" data-label="Projected">{r.projected}</td><td className="r wide" data-label="Edge per gameweek">{signed(r.edge_per_gw)}</td>
               </tr>
             ))}</tbody>
           </table></div>

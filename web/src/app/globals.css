@@ -71,3 +71,17 @@ pre.report { margin: 0; font: inherit; white-space: pre-wrap; }
   .line.n5 .shirt svg { width: 40px; height: 37px; }
   .top h1 { font-size: 16px; }
 }
+/* On a phone a wide table becomes a list: each row a small grid, each cell carrying its own label. */
+@media (max-width: 640px) {
+  .t.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .t.stack, .t.stack tbody, .t.stack th, .t.stack td { display: block; padding: 0; white-space: normal; }
+  .t.stack tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; padding: 8px 0; border-bottom: 2px solid var(--edge-dark); }
+  .t.stack.c3 tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .t.stack tr > [data-label]::before { content: attr(data-label) " "; color: var(--label); }
+  .t.stack tr.on > [data-label]::before { color: inherit; }
+  .t.stack tr > .wide { grid-column: 1 / -1; }
+  .t.stack .r { text-align: left; }
+  .t.stack tr.on { padding-left: 6px; padding-right: 6px; }
+  .t.stack .fx { margin-bottom: 3px; }
+  .bar { width: 80px; }
+}

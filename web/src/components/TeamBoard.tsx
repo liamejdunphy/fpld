@@ -50,19 +50,19 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
       <tr key={n} className={n === selected ? "on" : undefined}>
         <th scope="row">{p.pos}</th>
         <td><button type="button" className="lnk" onClick={() => pick(n)}>{p.name}</button> <span className="soft">{p.club}</span> {tag(n)}</td>
-        <td className="r">{p.xpts.toFixed(1)}</td><td className="r">{p.xpts5.toFixed(1)}</td>
-        <td className="r">{pct(p.toScore)}</td><td className="r">{pct(p.cleanSheet)}</td>
-        <td><Fixtures list={p.fixtures} /></td>
-        <td className={p.minutesRisk ? "mins bad" : "mins"}>{p.minutes.join(" ")}{p.minutesRisk ? " !" : ""}</td>
+        <td className="r" data-label="xPts">{p.xpts.toFixed(1)}</td><td className="r" data-label="5 GW">{p.xpts5.toFixed(1)}</td>
+        <td className="r" data-label="To score">{pct(p.toScore)}</td><td className="r" data-label="Clean sheet">{pct(p.cleanSheet)}</td>
+        <td className="wide"><Fixtures list={p.fixtures} /></td>
+        <td className={p.minutesRisk ? "mins bad wide" : "mins wide"} data-label="Last six">{p.minutes.join(" ")}{p.minutesRisk ? " !" : ""}</td>
       </tr>
     );
   };
   const table = (names: string[], subs: string[]) => (
-    <div className="scroll"><table className="t">
+    <div className="scroll"><table className="t stack">
       <thead><tr><th scope="col">POS</th><th scope="col">PLAYER</th><th scope="col" className="r">XPTS</th><th scope="col" className="r">5 GW</th><th scope="col" className="r">TO SCORE</th><th scope="col" className="r">C. SHEET</th><th scope="col">NEXT FIVE</th><th scope="col">LAST SIX</th></tr></thead>
       <tbody>{names.map(row)}</tbody>
       <tbody>
-        <tr><td colSpan={8} className="label" style={{ paddingTop: 12 }}>SUBSTITUTES, IN ORDER</td></tr>
+        <tr><td colSpan={8} className="label wide" style={{ paddingTop: 12 }}>SUBSTITUTES, IN ORDER</td></tr>
         {subs.map(row)}
       </tbody>
     </table></div>

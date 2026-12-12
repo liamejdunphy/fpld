@@ -34,10 +34,10 @@ export default function Office() {
         <div className="col">
           <Panel title="THE WIRE · THIS WEEK'S MATCHES">
             {brief.outside?.matches.length ? (
-              <div className="scroll"><table className="t">
+              <div className="scroll"><table className="t stack c3">
                 <thead><tr><th scope="col">HOME</th><th scope="col" className="r">GOALS</th><th scope="col" className="r">CLEAN SHEET</th><th scope="col">AWAY</th><th scope="col" className="r">GOALS</th><th scope="col" className="r">CLEAN SHEET</th></tr></thead>
                 <tbody>{brief.outside.matches.map((m) => (
-                  <tr key={m.home + m.away}><th scope="row">{m.home}</th><td className="r">{m.home_goals.toFixed(1)}</td><td className="r">{pct(m.home_cs)}</td><td>{m.away}</td><td className="r">{m.away_goals.toFixed(1)}</td><td className="r">{pct(m.away_cs)}</td></tr>
+                  <tr key={m.home + m.away}><th scope="row">{m.home} (H)</th><td className="r" data-label="goals">{m.home_goals.toFixed(1)}</td><td className="r" data-label="CS">{pct(m.home_cs)}</td><td>{m.away} (A)</td><td className="r" data-label="goals">{m.away_goals.toFixed(1)}</td><td className="r" data-label="CS">{pct(m.away_cs)}</td></tr>
                 ))}</tbody>
               </table></div>
             ) : <div className="empty">No bookmakers' odds on file.</div>}
@@ -45,10 +45,10 @@ export default function Office() {
           </Panel>
           <Panel title="THE WIRE · TREATMENT ROOM">
             {brief.availability?.flagged.length ? (
-              <div className="scroll"><table className="t">
-                <thead><tr><th scope="col">PLAYER</th><th scope="col">CLUB</th><th scope="col">STATUS</th><th scope="col">FPL SAYS</th></tr></thead>
+              <div className="scroll"><table className="t stack">
+                <thead><tr><th scope="col">PLAYER</th><th scope="col">CLUB, STATUS</th><th scope="col">FPL SAYS</th></tr></thead>
                 <tbody>{brief.availability.flagged.slice(0, 8).map((f) => (
-                  <tr key={f.id}><th scope="row">{f.name}</th><td>{f.club}</td><td>{f.status.toUpperCase()}</td><td className="wrapcell">{f.news}</td></tr>
+                  <tr key={f.id}><th scope="row">{f.name}</th><td className="r">{f.club} · {f.status.toUpperCase()}</td><td className="wrapcell wide">{f.news}</td></tr>
                 ))}</tbody>
               </table></div>
             ) : <div className="empty">Nobody flagged.</div>}
