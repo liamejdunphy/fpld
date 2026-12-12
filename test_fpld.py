@@ -243,6 +243,7 @@ def test_xpts():
 # ---------------------------------------------------------------- the call
 from fpld_brief import best_xi, pick_captain, recommend_transfers, grade_decision
 from fpld_brief import free_hit_squad, free_hit_plan, xi_points, sell_price, purchase_prices, title_race, gap_parts, week_points, board_report_lines
+from fpld_brief import resolve_name, grade_agent, agent_pick_for
 
 def _squad():
     spec = [("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)]
@@ -432,6 +433,51 @@ def test_board_report():
         fb.HOME, fb.TITLE_LOG = old_home, old_log
 
 
+def test_staff_scorecard():
+    import tempfile, pathlib, json as _json
+    import fpld_brief as fb
+    sys.path.insert(0, str(pathlib.Path(__file__).parent / ".github" / "scripts"))
+    import collect_picks
+    line = ('<!-- fpld-pick {"gw": 16, "captain": "Haaland", "vice": "Wirtz", '
+            '"transfers": [{"out": "N.Jackson", "in": "Calvert-Lewin"}], "chip": null} -->')
+    got = collect_picks.parse("Team sheet\n" + line + "\n<!-- fpld-pick {not json} -->")
+    assert len(got) == 1 and got[0]["gw"] == 16 and got[0]["transfers"] == [{"out": "N.Jackson", "in": "Calvert-Lewin"}]
+    assert collect_picks.parse('<!-- fpld-pick {"gw": "16", "captain": "X"} -->') == [], "gw must be a number"
+
+    teams = {1: "NEW", 2: "AVL"}
+    el = {1: {"id": 1, "web_name": "Barnes", "first_name": "Harvey", "second_name": "Barnes", "team": 1},
+          2: {"id": 2, "web_name": "Barnes", "first_name": "Ashley", "second_name": "Barnes", "team": 2},
+          3: {"id": 3, "web_name": "Ødegaard", "first_name": "Martin", "second_name": "Ødegaard", "team": 2},
+          4: {"id": 4, "web_name": "Haaland", "first_name": "Erling", "second_name": "Haaland", "team": 1}}
+    assert resolve_name("Odegaard", el, teams) == 3, "accents don't matter"
+    assert resolve_name("Barnes", el, teams) is None, "two players, no way to choose"
+    assert resolve_name("Barnes (AVL)", el, teams) == 2 and resolve_name("Barnes", el, teams, prefer={1}) == 1
+    assert resolve_name("Erling Haaland", el, teams) == 4 and resolve_name("Nobody", el, teams) is None
+
+    pts = {1: 2, 2: 0, 3: 9, 4: 6}.get
+    dec = {"captain": {"id": 4}, "transfers": []}
+    resolve = lambda raw: resolve_name(raw, el, teams, {1, 4})
+    g = grade_agent({"agent": "coach", "captain": "Odegaard", "transfers": [{"out": "Barnes", "in": "Odegaard"}]},
+                    dec, {3, 4}, pts, resolve)
+    assert g["captain"] == 3 and g["captain_pts"] == 9 and g["overruled_captain"]
+    assert g["transfers"] == [{"out": 1, "in": 3, "delta": 7, "followed": True}] and g["overruled_transfers"]
+    g = grade_agent({"captain": "Haaland", "transfers": [{"out": "Ghost", "in": "Barnes"}]}, dec, {4}, pts, resolve)
+    assert not g["overruled_captain"] and not g["transfers"] and g["unmatched"] == ["Ghost → Barnes"]
+
+    old = fb.AGENT_PICKS
+    fb.AGENT_PICKS = pathlib.Path(tempfile.mkdtemp()) / "agent_picks.json"
+    try:
+        fb.AGENT_PICKS.write_text(_json.dumps({
+            "a": {"gw": 16, "captain": "Early", "at": "2026-12-17T09:00:00Z"},
+            "b": {"gw": 16, "captain": "Late", "at": "2026-12-18T20:00:00Z"},
+            "c": {"gw": 16, "captain": "After", "at": "2026-12-19T12:00:00Z"},
+            "d": {"gw": 17, "captain": "Next", "at": "2026-12-18T21:00:00Z"}}))
+        assert agent_pick_for(16, "2026-12-19T11:00:00Z")["captain"] == "Late", "last pick before the deadline"
+        assert agent_pick_for(15, "2026-12-19T11:00:00Z") is None
+    finally:
+        fb.AGENT_PICKS = old
+
+
 def test_call():
     sq = _squad()
     val = {p["id"]: float(p["id"]) for p in sq}          # later ids rate higher
@@ -501,7 +547,7 @@ def main():
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
                      ("call", test_call), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
-                     ("board_report", test_board_report)]:
+                     ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard)]:
         try:
             fn()
             passed += 1

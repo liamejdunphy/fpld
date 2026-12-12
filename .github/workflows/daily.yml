@@ -57,6 +57,7 @@ jobs:
           cp -f data/scorecard.json ~/.fpld/scorecard.json 2>/dev/null || true
           cp -f data/purchase_prices.json ~/.fpld/purchase_prices.json 2>/dev/null || true
           cp -f data/title_race.json ~/.fpld/title_race.json 2>/dev/null || true
+          cp -f data/agent_picks.json ~/.fpld/agent_picks.json 2>/dev/null || true
 
       # League sync and xPts come first so the brief is written from
       # today's predictions, not yesterday's.
@@ -103,6 +104,13 @@ jobs:
               print(f'Deadline check skipped: {e}')
           "
 
+      # The coach and manager leave a machine-readable pick in their comments;
+      # gather them so the review can grade the staff as well as the brief.
+      - name: Collect agent picks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/collect_picks.py || true
+
       - name: Post-GW review
         run: python3 fpld_brief.py --review || true
 
@@ -128,6 +136,7 @@ jobs:
           cp -f ~/.fpld/scorecard.json data/scorecard.json 2>/dev/null || true
           cp -f ~/.fpld/purchase_prices.json data/purchase_prices.json 2>/dev/null || true
           cp -f ~/.fpld/title_race.json data/title_race.json 2>/dev/null || true
+          cp -f ~/.fpld/agent_picks.json data/agent_picks.json 2>/dev/null || true
 
           git add data/
           git diff --cached --quiet || git commit -m "Daily brief $(date +%Y-%m-%d)"
