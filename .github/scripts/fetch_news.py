@@ -9,8 +9,7 @@ context/news.md for the prompt builder to include.
 An item is kept if it is under four days old and either names a player
 in the squad or the brief's call, or comes from a feed about the Premier
 League or FPL and reads like team news (injury, ruled out, press
-conference and so on). Reddit posts are fans' posts, not reporting, and
-are labelled as such. Never fatal: a feed that fails is
+conference and so on). Never fatal: a feed that fails is
 listed as failed and the scout carries on.
 
 Run from the repository root. Reads data/brief.json. Stdlib only.
@@ -35,9 +34,7 @@ from fpld_brief import norm
 FEEDS = [
     ("BBC Sport, Premier League", "https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml", True),
     ("BBC Sport, football", "https://feeds.bbci.co.uk/sport/football/rss.xml", False),
-    ("The Guardian, Premier League", "https://www.theguardian.com/football/premierleague/rss", True),
     ("Fantasy Football Scout", "https://www.fantasyfootballscout.co.uk/feed/", True),
-    ("Reddit r/FantasyPL (fan posts)", "https://www.reddit.com/r/FantasyPL/new/.rss?limit=100", True),
 ]
 FOCUSED = {name for name, _, focused in FEEDS if focused}
 MAX_AGE = timedelta(days=4)
@@ -61,7 +58,7 @@ def _utc(when):
 
 def parse_feed(xml_text, source):
     """Items of an RSS or Atom feed as dicts: title, text, link, when (UTC
-    or None). Reddit serves Atom; the others serve RSS."""
+    or None)."""
     root, items = ET.fromstring(xml_text), []
     for it in root.iter("item"):
         get = lambda tag: (it.findtext(tag) or "").strip()
