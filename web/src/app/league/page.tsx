@@ -1,0 +1,40 @@
+import { Panel, Shell } from "@/components/Shell";
+import { StaffNotes } from "@/components/Staff";
+import { loadBrief, loadStaffNotes, teamId } from "@/lib/brief";
+import { pct, signed, standings } from "@/lib/view";
+
+export default function League() {
+  const brief = loadBrief();
+  if (!brief) return <Shell title="LEAGUE">{null}</Shell>;
+  const race = brief.title_race;
+  const rows = standings(race?.table ?? [], teamId());
+  return (
+    <Shell title="LEAGUE">
+      <Panel title="FROM THE STAFF" tone="note"><StaffNotes notes={loadStaffNotes()} about="league" fallback="analyst" /></Panel>
+      <Panel title={`LEAGUE TABLE · BEFORE GAMEWEEK ${brief.gw}`}>
+        {rows.length ? (
+          <div className="scroll"><table className="t">
+            <thead><tr><th scope="col">#</th><th scope="col">TEAM</th><th scope="col" className="r">TOTAL</th><th scope="col" className="r">GAP</th><th scope="col">TITLE CHANCE</th><th scope="col" className="r">TOP TWO</th><th scope="col" className="r">PROJECTED</th><th scope="col" className="r">EDGE / GW</th></tr></thead>
+            <tbody>{rows.map((r) => (
+              <tr key={r.entry} className={r.mine ? "mine" : undefined}>
+                <th scope="row">{r.rank}</th><td>{r.name}</td><td className="r">{r.total}</td><td className="r">{r.gap ? String(r.gap).replace("-", "−") : "—"}</td>
+                <td><span className="bar"><span style={{ width: `${Math.max(2, Math.round(r.win * 100))}%` }} /></span>{pct(r.win)}</td>
+                <td className="r">{pct(r.top2)}</td><td className="r">{r.projected}</td><td className="r">{signed(r.edge_per_gw)}</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        ) : <div className="empty">No league table on file. The league sync needs at least one scored gameweek.</div>}
+        {race ? <div className="soft" style={{ marginTop: 8 }}>Title chance from {race.sims.toLocaleString("en-GB")} simulated seasons. Chips and future transfers are not modelled.</div> : null}
+      </Panel>
+      {race ? (
+        <Panel title="YOUR TITLE CHANCE">
+          <div className="cells">
+            <div><div className="label">WIN THE LEAGUE</div><div className="huge accent">{pct(race.win)}</div></div>
+            <div><div className="label">FINISH TOP TWO</div><div className="huge">{pct(race.top2)}</div></div>
+            <div><div className="label">LIKELY FINAL MARGIN</div><div className="huge">{signed(race.margin.p50, 0)}</div><div className="soft">Between {signed(race.margin.p10, 0)} and {signed(race.margin.p90, 0)} in 8 seasons of 10.</div></div>
+          </div>
+        </Panel>
+      ) : null}
+    </Shell>
+  );
+}

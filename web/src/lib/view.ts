@@ -1,0 +1,68 @@
+// Pure helpers that turn the brief into what the screens show. No I/O, so they are unit-tested.
+import type { Availability, Brief, Fixture, OutsidePlayer, Pos, SquadPlayer, TitleRow } from "./brief";
+
+export interface PlayerView {
+  name: string; pos: Pos; club: string; price: number; sell: number; form: number; owned: number;
+  xpts: number; xpts5: number; fixture: string; fixtures: Fixture[];
+  minutes: number[]; starts: number; matches: number; play: number | null; minutesRisk: boolean;
+  status: string; news: string;
+  teamGoals: number | null; cleanSheet: number | null; toScore: number | null; setPieces: string;
+}
+
+const DUTY: Record<string, string> = { pens: "Penalties", "free kicks": "Free kicks", corners: "Corners" };
+const ORDINAL = ["", "1st", "2nd", "3rd"];
+
+export const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`);
+export const money = (v: number) => `£${v.toFixed(1)}m`;
+export const signed = (v: number, digits = 1) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(digits)}`;
+export const fixtureLabel = (f: Fixture) => `${f.home ? "v" : "@"} ${f.opp}`;
+
+/** Started half or fewer of at least four recent matches; a backup keeper who never plays is not news. */
+export function minutesRisk(a: Pick<Availability, "starts" | "matches" | "pos">): boolean {
+  if (a.matches < 4) return false;
+  if (a.pos === "GK" && a.starts === 0) return false;
+  return a.starts <= a.matches / 2;
+}
+
+export function setPieces(d: Record<string, number>): string {
+  const parts = Object.entries(d).map(([k, n]) => `${DUTY[k] ?? k} (${ORDINAL[n] ?? `${n}th`})`);
+  return parts.length ? parts.join(", ") : "None";
+}
+
+export function playerViews(brief: Brief): Record<string, PlayerView> {
+  const avail = new Map<number, Availability>((brief.availability?.squad ?? []).map((a) => [a.id, a]));
+  const odds = new Map<number, OutsidePlayer>((brief.outside?.squad ?? []).map((o) => [o.id, o]));
+  const out: Record<string, PlayerView> = {};
+  for (const p of brief.squad as SquadPlayer[]) {
+    const a = avail.get(p.id), o = odds.get(p.id);
+    out[p.name] = {
+      name: p.name, pos: p.pos, club: p.club, price: p.price, sell: p.sell, form: p.form, owned: p.owned,
+      xpts: p.xpts ?? 0, xpts5: p.xpts_horizon ?? 0,
+      fixture: p.fixtures[0] ? fixtureLabel(p.fixtures[0]) : "—", fixtures: p.fixtures,
+      minutes: a?.minutes ?? [], starts: a?.starts ?? 0, matches: a?.matches ?? 0, play: a?.p_play ?? null,
+      minutesRisk: a ? minutesRisk(a) : false, status: a?.status ?? "", news: a?.news ?? "",
+      teamGoals: o?.team_goals ?? null, cleanSheet: o?.clean_sheet ?? null, toScore: o?.to_score ?? null,
+      setPieces: setPieces(o?.set_pieces ?? {}),
+    };
+  }
+  return out;
+}
+
+export interface Standing extends TitleRow { rank: number; gap: number; mine: boolean }
+export function standings(table: TitleRow[], mine: number | null): Standing[] {
+  const top = table[0]?.total ?? 0;
+  return table.map((t, i) => ({ ...t, rank: i + 1, gap: t.total - top, mine: t.entry === mine }));
+}
+
+export function ordinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
+}
+
+/** "Sat 12 Dec 13:30" in UK time, which is what FPL deadlines are quoted in. */
+export function deadlineLabel(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+  return f.format(d).replace(",", "").toUpperCase();
+}
