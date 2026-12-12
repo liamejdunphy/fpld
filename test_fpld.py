@@ -242,7 +242,7 @@ def test_xpts():
 
 # ---------------------------------------------------------------- the call
 from fpld_brief import best_xi, pick_captain, recommend_transfers, grade_decision
-from fpld_brief import free_hit_squad, free_hit_plan, xi_points, sell_price, purchase_prices
+from fpld_brief import free_hit_squad, free_hit_plan, xi_points, sell_price, purchase_prices, title_race, gap_parts, week_points, board_report_lines
 
 def _squad():
     spec = [("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)]
@@ -337,6 +337,101 @@ def test_selling_prices():
         fb.get, fb.PURCHASES = old_get, old_path
 
 
+def test_title_race():
+    import sqlite3, tempfile, pathlib
+    import fpld_brief as fb
+    home = pathlib.Path(tempfile.mkdtemp())
+    old_home, fb.HOME = fb.HOME, home
+    try:
+        cfg = {"team_id": 1, "horizon": 3}
+        def squad(start, club):
+            out, i = [], start
+            for pos, n in (("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)):
+                for _ in range(n):
+                    out.append(_make_player(id=i, name=f"P{i}", pos=pos, club=club, price=5.0))
+                    i += 1
+            return out
+        mine, theirs = squad(1, "A"), squad(101, "B")
+        model = {"gw": 36, "finished": 35, "players": {p["id"]: p for p in mine + theirs}}
+        xp = {p["id"]: {"by_gw": {"36": 4.0, "37": 4.0, "38": 4.0}} for p in mine + theirs}
+        assert title_race(cfg, model, mine, xp, True) is None, "no league.db, no table"
+
+        def league(my_total, their_total, their_ids):
+            db = home / "league.db"
+            db.unlink(missing_ok=True)
+            c = sqlite3.connect(db)
+            c.executescript("""CREATE TABLE managers(entry_id, player_name, team_name);
+                CREATE TABLE standings(gw, entry_id, rank, total, event_total);
+                CREATE TABLE picks(gw, entry_id, element, position, multiplier, is_captain, is_vice);
+                CREATE TABLE player_gw(gw, element, points, minutes);
+                CREATE TABLE entry_gw(gw, entry_id, chip, transfers, transfer_cost, bank, value, bench_points);""")
+            c.executemany("INSERT INTO managers VALUES (?,?,?)", [(1, "me", "Mine"), (2, "them", "Theirs")])
+            c.executemany("INSERT INTO standings VALUES (35,?,?,?,0)", [(1, 1, my_total), (2, 2, their_total)])
+            for e, ids in ((1, [p["id"] for p in mine]), (2, their_ids)):
+                c.executemany("INSERT INTO picks VALUES (35,?,?,0,1,0,0)", [(e, i) for i in ids])
+            c.executemany("INSERT INTO player_gw VALUES (35,?,4,90)", [(p["id"],) for p in mine + theirs])
+            c.commit(); c.close()
+
+        league(2000, 1700, [p["id"] for p in theirs])
+        race = title_race(cfg, model, mine, xp, True, sims=300)
+        assert race and race["me"]["win"] == 1.0, "300 points clear with three weeks left is won"
+        assert abs(sum(r["win"] for r in race["rows"]) - 1.0) < 1e-9 and race["rest"] == 0
+
+        league(2000, 2000, [p["id"] for p in theirs])
+        race = title_race(cfg, model, mine, xp, True, sims=1500)
+        assert 0.4 < race["me"]["win"] < 0.6, "level on points with equal squads is a coin toss"
+
+        league(2001, 2000, [p["id"] for p in mine])
+        race = title_race(cfg, model, mine, xp, True, sims=300)
+        assert race["me"]["win"] == 1.0, "identical squads cancel out, so a one-point lead holds"
+        assert title_race(cfg, model, mine, xp, False) is None, "needs a trusted model"
+    finally:
+        fb.HOME = old_home
+
+
+def test_board_report():
+    import sqlite3, tempfile, pathlib
+    import fpld_brief as fb
+    wk = lambda xi, cap=0, hits=0, bench=0: {"xi": xi, "captain": cap, "hits": hits, "bench": bench}
+    mine = {1: wk({10: 6, 11: 2, 12: 9}, cap=9), 2: wk({10: 3, 13: 5}, cap=5, hits=4)}
+    theirs = {1: wk({10: 6, 11: 2, 14: 1}, cap=6), 2: wk({10: 3, 15: 12}, cap=12)}
+    parts, swing = gap_parts(mine, theirs)
+    gap = sum(week_points(w) for w in mine.values()) - sum(week_points(w) for w in theirs.values())
+    assert sum(parts.values()) == gap, "the parts add up to the gap"
+    assert parts == {"players": 9 - 1 + 5 - 12, "captain": (9 + 5) - (6 + 12), "hits": -4}
+    assert swing[12] == 9 and swing[15] == -12 and 10 not in swing, "shared players cancel"
+
+    home = pathlib.Path(tempfile.mkdtemp())
+    old_home, old_log = fb.HOME, fb.TITLE_LOG
+    fb.HOME, fb.TITLE_LOG = home, home / "title_race.json"
+    try:
+        assert board_report_lines({"team_id": 1}, 2) == [], "no league.db, no league section"
+        c = sqlite3.connect(home / "league.db")
+        c.executescript("""CREATE TABLE managers(entry_id, player_name, team_name);
+            CREATE TABLE picks(gw, entry_id, element, position, multiplier, is_captain, is_vice);
+            CREATE TABLE player_gw(gw, element, points, minutes, PRIMARY KEY (gw, element));
+            CREATE TABLE players(element, name);
+            CREATE TABLE entry_gw(gw, entry_id, chip, transfers, transfer_cost, bank, value, bench_points);""")
+        c.executemany("INSERT INTO managers VALUES (?,?,?)", [(1, "me", "Mine"), (2, "them", "Theirs")])
+        c.executemany("INSERT INTO players VALUES (?,?)", [(i, f"P{i}") for i in range(10, 16)])
+        for e, weeks in ((1, mine), (2, theirs)):
+            for g, w in weeks.items():
+                cap = max(w["xi"], key=w["xi"].get)
+                c.executemany("INSERT INTO picks VALUES (?,?,?,0,?,0,0)",
+                              [(g, e, el, 2 if el == cap else 1) for el in w["xi"]])
+                c.executemany("INSERT OR REPLACE INTO player_gw VALUES (?,?,?,90)",
+                              [(g, el, pts) for el, pts in w["xi"].items()])
+                c.execute("INSERT INTO entry_gw VALUES (?,?,NULL,0,?,0,0,0)", (g, e, w["hits"]))
+        c.commit(); c.close()
+        fb.TITLE_LOG.write_text('{"1": {"win": 0.4, "top2": 0.9}, "2": {"win": 0.25, "top2": 0.8}}')
+        text = "\n".join(board_report_lines({"team_id": 1}, 2))
+        assert f"Your gap to Theirs: {gap:+d}" in text, text
+        assert "| 2 ▼1 | **Mine** |" in text, "shows the drop from first to second"
+        assert "Title chance: 25%**, from 40% a week ago" in text
+    finally:
+        fb.HOME, fb.TITLE_LOG = old_home, old_log
+
+
 def test_call():
     sq = _squad()
     val = {p["id"]: float(p["id"]) for p in sq}          # later ids rate higher
@@ -405,7 +500,8 @@ def main():
                      ("score", test_score), ("captain_score", test_captain_score),
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
                      ("call", test_call), ("free_hit", test_free_hit),
-                     ("selling_prices", test_selling_prices)]:
+                     ("selling_prices", test_selling_prices), ("title_race", test_title_race),
+                     ("board_report", test_board_report)]:
         try:
             fn()
             passed += 1
