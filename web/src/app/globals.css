@@ -54,7 +54,8 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .lnk { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; min-height: 30px; }
 .empty { color: var(--ink-soft); }
 pre.report { margin: 0; font: inherit; white-space: pre-wrap; }
-.shirt { flex: 1 1 0; min-width: 0; max-width: 130px; text-align: center; overflow-wrap: anywhere; }
+.shirt { flex: 1 1 0; min-width: 0; max-width: 130px; text-align: center; }
+.shirt .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; white-space: nowrap; }
 @media (max-width: 640px) {
   .page { padding: 10px; }
   .side { flex-direction: row; flex-wrap: wrap; }
@@ -63,5 +64,7 @@ pre.report { margin: 0; font: inherit; white-space: pre-wrap; }
   .pitch { padding: 16px 2px; gap: 18px; font-size: 17px; }
   .subs { font-size: 17px; }
   .shirt svg { width: 46px; height: 43px; }
+  .line.n5 .shirt { font-size: 15px; }
+  .line.n5 .shirt svg { width: 40px; height: 37px; }
   .top h1 { font-size: 16px; }
 }

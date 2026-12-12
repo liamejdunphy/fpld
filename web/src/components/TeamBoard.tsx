@@ -17,7 +17,7 @@ function Shirt({ p, n, sub, on, tag, onPick }: { p: PlayerView; n: number; sub: 
         <text x="15" y="19" textAnchor="middle" fontSize={n > 9 ? 6 : 8} fontFamily="'Press Start 2P', monospace" fill={gk || sub ? "#061233" : "#FFD83D"}>{n}</text>
       </svg>
       <span>{p.name} <span className="accent">{tag}</span></span>
-      <span className="soft">{p.fixture} · {p.xpts.toFixed(1)}</span>
+      <span className="soft meta"><span>{p.fixture}</span><span>{p.xpts.toFixed(1)}</span></span>
     </button>
   );
 }
@@ -77,7 +77,7 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
         </div>
         {view === "pitch" ? (
           <>
-            <div className="pitch">{LINES.map((pos) => <div key={pos} className="line">{lineup.xi.filter((n) => posOf(n) === pos).map(shirt)}</div>)}</div>
+            <div className="pitch">{LINES.map((pos) => <div key={pos} className={`line n${lineup.xi.filter((n) => posOf(n) === pos).length}`}>{lineup.xi.filter((n) => posOf(n) === pos).map(shirt)}</div>)}</div>
             <div className="label" style={{ marginTop: 10 }}>SUBSTITUTES, IN ORDER</div>
             <div className="subs line">{lineup.bench.map(shirt)}</div>
           </>
