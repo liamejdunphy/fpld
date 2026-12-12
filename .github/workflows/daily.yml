@@ -52,6 +52,9 @@ jobs:
           cp -f data/players.json ~/.fpld/players.json 2>/dev/null || true
           # Squad recorded by you or an agent since the last deadline (see --squad-swap)
           cp -f data/squad_override.json ~/.fpld/squad_override.json 2>/dev/null || true
+          # What the brief called each gameweek, and how those calls scored
+          cp -f data/decisions.json ~/.fpld/decisions.json 2>/dev/null || true
+          cp -f data/scorecard.json ~/.fpld/scorecard.json 2>/dev/null || true
 
       # League sync and xPts come first so the brief is written from
       # today's predictions, not yesterday's.
@@ -119,6 +122,8 @@ jobs:
           cp -f ~/.fpld/state.json data/state.json 2>/dev/null || true
           cp -f ~/.fpld/players.json data/players.json 2>/dev/null || true
           cp -f ~/.fpld/brief.json data/brief.json 2>/dev/null || true
+          cp -f ~/.fpld/decisions.json data/decisions.json 2>/dev/null || true
+          cp -f ~/.fpld/scorecard.json data/scorecard.json 2>/dev/null || true
 
           git add data/
           git diff --cached --quiet || git commit -m "Daily brief $(date +%Y-%m-%d)"

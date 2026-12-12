@@ -51,6 +51,8 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - `score()` is the fallback transfer heuristic: form 32%, fixtures 28%, points-per-million 22%, threat/defence 18%, scaled for blanks. Replaced by xPts when a model is available.
 - `captain_score()` is a separate ceiling-based ranking (no price term), also replaced by xPts when available
 - `load_xpts()` loads ML predictions from `xpts_predictions.json` if present — the brief auto-switches to xPts for proposals and captaincy
+- `recommend()` computes one call per gameweek and `render_call()` prints it as "The call": `recommend_transfers()` (a move must add enough xPts to your best XI over the horizon — 2.0 with one free transfer, 1.0 with two or three, 6.0 for a hit, and hits only in AGGRESSIVE/SWING), `best_xi()` and bench order, and `pick_captain()` (SHIELD/SAFE take the template, i.e. the rivals' most-captained player from `league.db`; BALANCED takes top xPts; AGGRESSIVE goes off-template within 0.5; SWING within 1.5). These thresholds are the playbook's rules in code — change them together.
+- `log_decision()` writes each gameweek's call to `decisions.json`; `--review` grades it against what you did (`grade_decision()`), stores it in `scorecard.json` and prints the season scorecard.
 - `diff()` compares today's model against `state.json` to detect overnight price changes and flag changes
 - `dial()` computes the risk mode (SHIELD/SAFE/BALANCED/AGGRESSIVE/SWING) from points-behind and gameweeks-left
 

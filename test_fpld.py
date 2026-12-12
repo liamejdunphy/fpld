@@ -240,6 +240,78 @@ def test_xpts():
     print("  xpts: OK")
 
 
+# ---------------------------------------------------------------- the call
+from fpld_brief import best_xi, pick_captain, recommend_transfers, grade_decision
+
+def _squad():
+    spec = [("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)]
+    out, i = [], 0
+    for pos, n in spec:
+        for k in range(n):
+            i += 1
+            out.append(_make_player(id=i, name=f"{pos}{k + 1}", pos=pos, club=f"C{i}",
+                                    price=5.0, owned=10.0 + i))
+    return out
+
+def test_call():
+    sq = _squad()
+    val = {p["id"]: float(p["id"]) for p in sq}          # later ids rate higher
+    v = lambda p: val[p["id"]]
+
+    xi, bench = best_xi(sq, v)
+    shape = [sum(p["pos"] == pos for p in xi) for pos in ("GK", "DEF", "MID", "FWD")]
+    assert len(xi) == 11 and shape[0] == 1 and shape[1] >= 3 and shape[3] >= 1, f"legal XI, got {shape}"
+    assert shape == [1, 3, 4, 3], "takes the three forwards and best mids when they rate highest"
+    assert bench[-1]["pos"] == "GK" and len(bench) == 4, "spare keeper sits last on the bench"
+
+    fwd = [p for p in sq if p["pos"] == "FWD"]            # ids 13, 14, 15
+    template, alt = fwd[0], fwd[2]
+    rivals = {template["id"]: 4}
+    cap = lambda mode, vals: pick_captain(fwd, mode, lambda p: vals[p["id"]], rivals, True)[0]["id"]
+    close = {13: 6.0, 14: 4.0, 15: 6.3}
+    far = {13: 6.0, 14: 4.0, 15: 4.5}
+    better = {13: 5.0, 14: 4.0, 15: 7.0}
+    assert cap("SAFE", better) == template["id"], "SAFE takes the template even when the model disagrees"
+    assert cap("SHIELD", better) == template["id"], "SHIELD matches the chasers"
+    assert cap("BALANCED", better) == alt["id"], "BALANCED takes the highest xPts"
+    assert cap("AGGRESSIVE", close) == alt["id"], "AGGRESSIVE goes off-template when close"
+    assert cap("AGGRESSIVE", far) == template["id"], "AGGRESSIVE stays put when the gap is real"
+    assert cap("SWING", far) == alt["id"], "SWING accepts a bigger gap for the differential"
+
+    # Transfers: a small gain with one free transfer is a roll; hits only when the dial allows.
+    target = _make_player(id=99, name="Target", pos="FWD", club="CX", price=5.0)
+    model = {"players": {**{p["id"]: p for p in sq}, 99: target}}
+    def call(gain, ft, mode):
+        vals = {**val, 99: val[13] + gain}              # gain over the weakest forward
+        return recommend_transfers(sq, model, {"free_transfers": ft, "bank": 0.0}, mode,
+                                   lambda p: vals[p["id"]], True, 5)
+    assert not call(1.0, 1, "SAFE")["moves"], "marginal move with 1 FT: roll"
+    assert call(1.5, 2, "SAFE")["moves"], "same sort of move with 2 FTs: make it"
+    assert call(20.0, 1, "SAFE")["moves"][0]["in"]["id"] == 99, "a clear gain is taken"
+    assert not call(20.0, 0, "SAFE")["moves"], "SAFE never takes a hit"
+    hit = call(20.0, 0, "AGGRESSIVE")["moves"]
+    assert hit and hit[0]["hit"], "AGGRESSIVE takes a hit that clears the bar"
+    assert not call(5.0, 0, "AGGRESSIVE")["moves"], "a hit must clear 4 points with a margin"
+    pricey = dict(target, price=9.0)
+    model2 = {"players": {**{p["id"]: p for p in sq}, 99: pricey}}
+    r = recommend_transfers(sq, model2, {"free_transfers": 1, "bank": 0.5}, "SAFE",
+                            lambda p: {**val, 99: 50.0}[p["id"]], True, 5)
+    assert not r["moves"], "can't buy what the bank doesn't cover"
+
+    # Grading
+    picks = [{"element": p["id"], "multiplier": 1, "is_captain": False} for p in sq[:11]]
+    picks += [{"element": p["id"], "multiplier": 0, "is_captain": False} for p in sq[11:]]
+    picks[0]["is_captain"], picks[0]["multiplier"] = True, 2
+    dec = {"captain": {"id": 2}, "xi": [{"id": p["id"]} for p in sq[:11]],
+           "bench": [{"id": p["id"]} for p in sq[11:]],
+           "transfers": [{"out": {"id": 3}, "in": {"id": 99}, "hit": False}]}
+    g = grade_decision(dec, picks, {"event_transfers_cost": 0}, lambda i: {1: 2, 2: 9, 99: 6}.get(i, 1))
+    assert g["captain"] == {"brief": 2, "brief_pts": 9, "yours": 1, "your_pts": 2, "same": False}
+    assert g["xi"] == {"brief_pts": 2 + 9 + 9 + 9, "your_pts": 2 * 2 + 9 + 9}, g["xi"]
+    assert g["transfers"][0]["followed"] is False and g["transfers"][0]["delta"] == 5
+    print("  call: OK")
+
+
 # ---------------------------------------------------------------- run all
 
 def main():
@@ -247,7 +319,8 @@ def main():
     passed, failed = 0, 0
     for name, fn in [("norm", test_norm), ("dial", test_dial),
                      ("score", test_score), ("captain_score", test_captain_score),
-                     ("squad_state", test_squad_state), ("xpts", test_xpts)]:
+                     ("squad_state", test_squad_state), ("xpts", test_xpts),
+                     ("call", test_call)]:
         try:
             fn()
             passed += 1
