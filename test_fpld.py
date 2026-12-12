@@ -151,13 +151,49 @@ def test_captain_score():
     print("  captain_score: OK")
 
 
+# ---------------------------------------------------------------- squad state
+from fpld_brief import free_transfers, chips_left, resolve_player
+
+def test_squad_state():
+    def hist(transfers, chips=None):
+        return {"current": [{"event": i + 1, "event_transfers": t} for i, t in enumerate(transfers)],
+                "chips": [{"event": e, "name": n} for e, n in (chips or {}).items()]}
+
+    assert free_transfers(hist([0]), 2) == 1, "one FT going into GW2"
+    assert free_transfers(hist([0, 0]), 3) == 2, "rolled FT banks"
+    assert free_transfers(hist([0, 0, 2]), 4) == 1, "spending both leaves the weekly one"
+    assert free_transfers(hist([0, 3]), 3) == 1, "a hit doesn't take FTs negative"
+    assert free_transfers(hist([0] * 10), 11) == 5, "capped at five"
+    # Wildcard week: transfers made under the chip cost nothing and bank nothing
+    assert free_transfers(hist([0, 0, 9], {3: "wildcard"}), 4) == 2, "wildcard keeps FTs"
+    assert free_transfers(hist([0, 0, 9, 1], {3: "freehit"}), 5) == 2, "free hit keeps FTs"
+
+    h = hist([0] * 14, {3: "3xc", 5: "wildcard", 10: "bboost"})
+    assert chips_left(h, 15) == ["Free Hit"], "first-half chips"
+    assert len(chips_left(h, 20)) == 4, "second set refreshes at GW20"
+
+    pmap = {"1": {"web_name": "Barnes", "full_name": "Harvey Barnes", "club": "NEW", "pos": "MID"},
+            "2": {"web_name": "Barnes", "full_name": "Ashley Barnes", "club": "BUR", "pos": "FWD"},
+            "3": {"web_name": "Groß", "full_name": "Pascal Groß", "club": "BHA", "pos": "MID"}}
+    assert resolve_player(pmap, "gross") == 3, "accent-insensitive"
+    assert resolve_player(pmap, "Barnes (NEW)") == 1, "club disambiguates"
+    assert resolve_player(pmap, "Barnes", within={2, 3}) == 2, "squad narrows the search"
+    try:
+        resolve_player(pmap, "Barnes")
+        assert False, "ambiguous name should be refused"
+    except SystemExit:
+        pass
+    print("  squad state: OK")
+
+
 # ---------------------------------------------------------------- run all
 
 def main():
     print("Running fpld tests...\n")
     passed, failed = 0, 0
     for name, fn in [("norm", test_norm), ("dial", test_dial),
-                     ("score", test_score), ("captain_score", test_captain_score)]:
+                     ("score", test_score), ("captain_score", test_captain_score),
+                     ("squad_state", test_squad_state)]:
         try:
             fn()
             passed += 1
