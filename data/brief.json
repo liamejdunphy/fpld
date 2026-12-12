@@ -1,5 +1,6 @@
 {
  "date": "2026-12-12",
+ "written": "2026-12-12T13:00:22Z",
  "gw": 15,
  "deadline": "2026-12-12T13:30:00Z",
  "dial": {
@@ -615,7 +616,7 @@
     "to_score": 0.408
    }
   ],
-  "matches_pulled": "2026-12-12T12:32:40.844904+00:00",
+  "matches_pulled": "2026-12-12T13:00:18.733013+00:00",
   "scorers_pulled": "2026-12-12T11:45:57.447496+00:00"
  },
  "availability": {
@@ -3984,7 +3985,7 @@
    "form": 6.5,
    "ppg": 5.0,
    "xgi90": 0.61,
-   "owned": 16.6,
+   "owned": 16.7,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -4035,7 +4036,7 @@
    "form": 8.2,
    "ppg": 5.6,
    "xgi90": 0.44,
-   "owned": 35.9,
+   "owned": 36.0,
    "status": "a",
    "fdr": 2.6,
    "fixtures": [
@@ -4086,7 +4087,7 @@
    "form": 8.2,
    "ppg": 5.5,
    "xgi90": 0.45,
-   "owned": 24.9,
+   "owned": 25.0,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [
@@ -4137,7 +4138,7 @@
    "form": 5.2,
    "ppg": 5.6,
    "xgi90": 0.62,
-   "owned": 35.7,
+   "owned": 35.6,
    "status": "a",
    "fdr": 3,
    "fixtures": [
@@ -4290,7 +4291,7 @@
    "form": 2.8,
    "ppg": 5.5,
    "xgi90": 0.68,
-   "owned": 28.6,
+   "owned": 28.5,
    "status": "a",
    "fdr": 2.6,
    "fixtures": [
@@ -4649,7 +4650,7 @@
    "form": 8.2,
    "ppg": 5.5,
    "xgi90": 0.45,
-   "owned": 24.9,
+   "owned": 25.0,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [

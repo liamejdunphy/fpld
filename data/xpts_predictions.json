@@ -74,7 +74,7 @@
    "19": 4.56
   },
   "p_play": 0.95,
-  "owned": 29.3,
+  "owned": 29.4,
   "league_eo": 16.7,
   "diff_xpts": 3.27,
   "diff_xpts_horizon": 18.43
@@ -154,7 +154,7 @@
    "19": 3.99
   },
   "p_play": 0.91,
-  "owned": 40.4,
+  "owned": 40.3,
   "league_eo": 50.0,
   "diff_xpts": 2.21,
   "diff_xpts_horizon": 12.86
@@ -534,7 +534,7 @@
    "19": 3.8
   },
   "p_play": 0.93,
-  "owned": 20.4,
+  "owned": 20.3,
   "league_eo": 0.0,
   "diff_xpts": 3.13,
   "diff_xpts_horizon": 17.21
@@ -694,7 +694,7 @@
    "19": 0.13
   },
   "p_play": 0.1,
-  "owned": 0.1,
+  "owned": 0.0,
   "league_eo": 0.0,
   "diff_xpts": 0.16,
   "diff_xpts_horizon": 0.74
@@ -1274,7 +1274,7 @@
    "19": 1.28
   },
   "p_play": 0.74,
-  "owned": 0.1,
+  "owned": 0.2,
   "league_eo": 0.0,
   "diff_xpts": 1.78,
   "diff_xpts_horizon": 8.13
@@ -1554,7 +1554,7 @@
    "19": 4.38
   },
   "p_play": 0.94,
-  "owned": 35.7,
+  "owned": 35.6,
   "league_eo": 66.7,
   "diff_xpts": 1.93,
   "diff_xpts_horizon": 12.67
@@ -1774,7 +1774,7 @@
    "19": 4.74
   },
   "p_play": 0.95,
-  "owned": 29.8,
+  "owned": 29.7,
   "league_eo": 33.3,
   "diff_xpts": 2.77,
   "diff_xpts_horizon": 17.43
@@ -2014,7 +2014,7 @@
    "19": 4.18
   },
   "p_play": 0.95,
-  "owned": 6.4,
+  "owned": 6.5,
   "league_eo": 0.0,
   "diff_xpts": 3.54,
   "diff_xpts_horizon": 19.57
@@ -2154,7 +2154,7 @@
    "19": 4.59
   },
   "p_play": 0.95,
-  "owned": 1.9,
+  "owned": 2.0,
   "league_eo": 16.7,
   "diff_xpts": 3.13,
   "diff_xpts_horizon": 18.91
@@ -2334,7 +2334,7 @@
    "19": 4.66
   },
   "p_play": 0.87,
-  "owned": 7.4,
+  "owned": 7.5,
   "league_eo": 0.0,
   "diff_xpts": 3.09,
   "diff_xpts_horizon": 20.15
@@ -3054,7 +3054,7 @@
    "19": 4.04
   },
   "p_play": 0.94,
-  "owned": 13.2,
+  "owned": 13.3,
   "league_eo": 16.7,
   "diff_xpts": 3.36,
   "diff_xpts_horizon": 16.62
@@ -3254,7 +3254,7 @@
    "19": 4.12
   },
   "p_play": 0.95,
-  "owned": 39.9,
+  "owned": 39.8,
   "league_eo": 16.7,
   "diff_xpts": 2.99,
   "diff_xpts_horizon": 17.76
@@ -3714,7 +3714,7 @@
    "19": 0.41
   },
   "p_play": 0.0,
-  "owned": 23.0,
+  "owned": 22.9,
   "league_eo": 0.0,
   "diff_xpts": 0.0,
   "diff_xpts_horizon": 1.62
@@ -5174,7 +5174,7 @@
    "19": 2.91
   },
   "p_play": 0.81,
-  "owned": 3.0,
+  "owned": 3.1,
   "league_eo": 0.0,
   "diff_xpts": 4.14,
   "diff_xpts_horizon": 15.2
@@ -7414,7 +7414,7 @@
    "19": 2.93
   },
   "p_play": 0.93,
-  "owned": 0.5,
+  "owned": 0.6,
   "league_eo": 0.0,
   "diff_xpts": 3.26,
   "diff_xpts_horizon": 15.62
@@ -8474,7 +8474,7 @@
    "19": 4.91
   },
   "p_play": 0.95,
-  "owned": 25.0,
+  "owned": 25.1,
   "league_eo": 66.7,
   "diff_xpts": 2.7,
   "diff_xpts_horizon": 14.66
@@ -8554,7 +8554,7 @@
    "19": 3.56
   },
   "p_play": 0.95,
-  "owned": 9.9,
+  "owned": 9.8,
   "league_eo": 0.0,
   "diff_xpts": 3.28,
   "diff_xpts_horizon": 17.19
@@ -8834,7 +8834,7 @@
    "19": 3.88
   },
   "p_play": 0.48,
-  "owned": 14.8,
+  "owned": 14.7,
   "league_eo": 33.3,
   "diff_xpts": 1.43,
   "diff_xpts_horizon": 13.32
@@ -9034,7 +9034,7 @@
    "19": 4.91
   },
   "p_play": 0.95,
-  "owned": 35.9,
+  "owned": 36.0,
   "league_eo": 33.3,
   "diff_xpts": 3.39,
   "diff_xpts_horizon": 17.66
@@ -9294,7 +9294,7 @@
    "19": 5.02
   },
   "p_play": 0.95,
-  "owned": 28.6,
+  "owned": 28.5,
   "league_eo": 66.7,
   "diff_xpts": 2.61,
   "diff_xpts_horizon": 13.73
@@ -9414,7 +9414,7 @@
    "19": 3.52
   },
   "p_play": 0.0,
-  "owned": 2.7,
+  "owned": 2.6,
   "league_eo": 33.3,
   "diff_xpts": 0.0,
   "diff_xpts_horizon": 9.78
@@ -10474,7 +10474,7 @@
    "19": 3.6
   },
   "p_play": 0.95,
-  "owned": 22.3,
+  "owned": 22.4,
   "league_eo": 0.0,
   "diff_xpts": 4.48,
   "diff_xpts_horizon": 20.9
@@ -10494,7 +10494,7 @@
    "19": 2.33
   },
   "p_play": 0.92,
-  "owned": 12.8,
+  "owned": 12.7,
   "league_eo": 16.7,
   "diff_xpts": 2.91,
   "diff_xpts_horizon": 13.23
@@ -10514,7 +10514,7 @@
    "19": 2.27
   },
   "p_play": 0.92,
-  "owned": 7.0,
+  "owned": 7.1,
   "league_eo": 0.0,
   "diff_xpts": 2.86,
   "diff_xpts_horizon": 13.28
@@ -10934,7 +10934,7 @@
    "19": 3.1
   },
   "p_play": 0.92,
-  "owned": 0.8,
+  "owned": 0.9,
   "league_eo": 0.0,
   "diff_xpts": 3.33,
   "diff_xpts_horizon": 15.8
@@ -10954,7 +10954,7 @@
    "19": 3.49
   },
   "p_play": 0.95,
-  "owned": 17.7,
+  "owned": 17.8,
   "league_eo": 0.0,
   "diff_xpts": 3.78,
   "diff_xpts_horizon": 17.87
@@ -11014,7 +11014,7 @@
    "19": 4.01
   },
   "p_play": 0.95,
-  "owned": 24.9,
+  "owned": 25.0,
   "league_eo": 33.3,
   "diff_xpts": 3.78,
   "diff_xpts_horizon": 17.4
@@ -11774,7 +11774,7 @@
    "19": 4.06
   },
   "p_play": 0.95,
-  "owned": 16.6,
+  "owned": 16.7,
   "league_eo": 16.7,
   "diff_xpts": 3.92,
   "diff_xpts_horizon": 20.04
@@ -12574,7 +12574,7 @@
    "19": 2.57
   },
   "p_play": 0.87,
-  "owned": 1.5,
+  "owned": 1.6,
   "league_eo": 0.0,
   "diff_xpts": 2.81,
   "diff_xpts_horizon": 13.38
