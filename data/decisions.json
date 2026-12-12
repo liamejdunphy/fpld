@@ -22,12 +22,12 @@
     "name": "De Cuyper"
    },
    {
-    "id": 330,
-    "name": "Bogle"
-   },
-   {
     "id": 112,
     "name": "Van Hecke"
+   },
+   {
+    "id": 60,
+    "name": "Hill"
    },
    {
     "id": 453,
@@ -60,8 +60,8 @@
   ],
   "bench": [
    {
-    "id": 8,
-    "name": "Calafiori"
+    "id": 391,
+    "name": "Gvardiol"
    },
    {
     "id": 68,
@@ -76,25 +76,12 @@
     "name": "Forster"
    }
   ],
-  "transfers": [
-   {
-    "out": {
-     "id": 391,
-     "name": "Gvardiol"
-    },
-    "in": {
-     "id": 330,
-     "name": "Bogle"
-    },
-    "gain": 4.06,
-    "hit": false
-   }
-  ],
-  "transfer_note": "",
+  "transfers": [],
+  "transfer_note": "No free transfer and SAFE rules out hits. Best move would be Gvardiol → Bogle (+4.1), not worth −4.",
   "date": "2026-12-12",
   "squad": [
    109,
-   8,
+   60,
    391,
    115,
    480,
@@ -109,6 +96,6 @@
    112,
    176
   ],
-  "squad_source": "API (GW14 picks) — transfers made since that deadline are not visible; record them with --squad-swap"
+  "squad_source": "squad_override.json (recorded 2026-12-12 for GW15)"
  }
 }

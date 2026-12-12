@@ -9,17 +9,17 @@
   "gloss": "Template core, template captain, no hits."
  },
  "xpts_mature": true,
- "squad_source": "API (GW14 picks) \u2014 transfers made since that deadline are not visible; record them with --squad-swap",
+ "squad_source": "squad_override.json (recorded 2026-12-12 for GW15)",
  "squad_state": {
-  "free_transfers": 1,
-  "ft_source": "transfer history",
-  "bank": 0.2,
-  "bank_source": "at the GW14 deadline",
+  "free_transfers": 0,
+  "ft_source": "as recorded",
+  "bank": 0.0,
+  "bank_source": "as recorded",
   "chips": [
    "Free Hit"
   ],
-  "squad_sell": 100.8,
-  "squad_now": 102.9,
+  "squad_sell": 101.0,
+  "squad_now": 103.1,
   "sell_unknown": 0
  },
  "recommendation": {
@@ -45,12 +45,12 @@
     "name": "De Cuyper"
    },
    {
-    "id": 330,
-    "name": "Bogle"
-   },
-   {
     "id": 112,
     "name": "Van Hecke"
+   },
+   {
+    "id": 60,
+    "name": "Hill"
    },
    {
     "id": 453,
@@ -83,8 +83,8 @@
   ],
   "bench": [
    {
-    "id": 8,
-    "name": "Calafiori"
+    "id": 391,
+    "name": "Gvardiol"
    },
    {
     "id": 68,
@@ -99,56 +99,43 @@
     "name": "Forster"
    }
   ],
-  "transfers": [
-   {
-    "out": {
-     "id": 391,
-     "name": "Gvardiol"
-    },
-    "in": {
-     "id": 330,
-     "name": "Bogle"
-    },
-    "gain": 4.06,
-    "hit": false
-   }
-  ],
-  "transfer_note": ""
+  "transfers": [],
+  "transfer_note": "No free transfer and SAFE rules out hits. Best move would be Gvardiol \u2192 Bogle (+4.1), not worth \u22124."
  },
  "free_hit": {
   "play_gw": 17,
   "play_now": false,
-  "why": "GW17 looks best at +6.2 xPts against +3.0 this week. Later weeks are less certain, so this is re-checked every day.",
+  "why": "GW17 looks best at +6.0 xPts against +2.6 this week. Later weeks are less certain, so this is re-checked every day.",
   "weeks": [
    {
     "gw": 15,
-    "own": 50.7,
+    "own": 51.1,
     "free_hit": 53.7,
-    "gain": 3.0
+    "gain": 2.6
    },
    {
     "gw": 16,
-    "own": 54.9,
+    "own": 55.3,
     "free_hit": 58.8,
-    "gain": 3.9
+    "gain": 3.5
    },
    {
     "gw": 17,
-    "own": 46.9,
+    "own": 47.1,
     "free_hit": 53.0,
-    "gain": 6.2
+    "gain": 6.0
    },
    {
     "gw": 18,
-    "own": 46.6,
+    "own": 47.7,
     "free_hit": 52.0,
-    "gain": 5.3
+    "gain": 4.3
    },
    {
     "gw": 19,
-    "own": 54.9,
+    "own": 55.0,
     "free_hit": 59.0,
-    "gain": 4.1
+    "gain": 3.9
    }
   ],
   "xi": [
@@ -222,12 +209,12 @@
   "cost": 94.4
  },
  "title_race": {
-  "win": 0.372,
-  "top2": 0.726,
+  "win": 0.376,
+  "top2": 0.738,
   "margin": {
-   "p10": -109,
-   "p50": -22,
-   "p90": 61
+   "p10": -106,
+   "p50": -20,
+   "p90": 64
   },
   "as_of_gw": 14,
   "simulated_gws": [
@@ -243,45 +230,45 @@
     "entry": 5212633,
     "name": "Everyone a winner",
     "total": 811,
-    "win": 0.47,
-    "top2": 0.79,
-    "projected": 2120,
+    "win": 0.462,
+    "top2": 0.785,
+    "projected": 2119,
     "edge_per_gw": 2.0
    },
    {
     "entry": 5201601,
     "name": "Jolly Rogers",
     "total": 801,
-    "win": 0.372,
-    "top2": 0.726,
-    "projected": 2110,
+    "win": 0.376,
+    "top2": 0.738,
+    "projected": 2111,
     "edge_per_gw": 1.6
    },
    {
     "entry": 4649909,
     "name": "Beef Zirkzee",
     "total": 789,
-    "win": 0.146,
-    "top2": 0.423,
-    "projected": 2078,
+    "win": 0.152,
+    "top2": 0.42,
+    "projected": 2077,
     "edge_per_gw": 1.2
    },
    {
     "entry": 2200885,
     "name": "Senne-sational",
     "total": 738,
-    "win": 0.012,
-    "top2": 0.055,
-    "projected": 2009,
+    "win": 0.009,
+    "top2": 0.051,
+    "projected": 2006,
     "edge_per_gw": -0.6
    },
    {
     "entry": 2276961,
     "name": "SakaPotatoes",
     "total": 706,
-    "win": 0.0,
+    "win": 0.001,
     "top2": 0.005,
-    "projected": 1947,
+    "projected": 1944,
     "edge_per_gw": -1.7
    },
    {
@@ -289,8 +276,8 @@
     "name": "Fc Wiberg",
     "total": 680,
     "win": 0.0,
-    "top2": 0.001,
-    "projected": 1896,
+    "top2": 0.0,
+    "projected": 1895,
     "edge_per_gw": -2.6
    }
   ]
@@ -398,11 +385,11 @@
     "set_pieces": {}
    },
    {
-    "id": 8,
-    "name": "Calafiori",
-    "team_goals": 1.89,
-    "clean_sheet": 0.396,
-    "to_score": 0.101,
+    "id": 60,
+    "name": "Hill",
+    "team_goals": 0.93,
+    "clean_sheet": 0.151,
+    "to_score": 0.047,
     "set_pieces": {}
    },
    {
@@ -628,7 +615,7 @@
     "to_score": 0.408
    }
   ],
-  "matches_pulled": "2026-12-12T11:45:57.447496+00:00",
+  "matches_pulled": "2026-12-12T11:58:51.948933+00:00",
   "scorers_pulled": "2026-12-12T11:45:57.447496+00:00"
  },
  "squad": [
@@ -684,55 +671,55 @@
    "xpts_horizon": 19.58
   },
   {
-   "id": 8,
-   "name": "Calafiori",
+   "id": 60,
+   "name": "Hill",
    "pos": "DEF",
-   "club": "ARS",
-   "price": 5.6,
-   "sell": 5.6,
+   "club": "BOU",
+   "price": 5.8,
+   "sell": 5.8,
    "bought": 5.8,
-   "form": 0.8,
-   "ppg": 4.6,
-   "xgi90": 0.22,
-   "owned": 40.5,
+   "form": 6.8,
+   "ppg": 4.9,
+   "xgi90": 0.11,
+   "owned": 9.1,
    "status": "a",
-   "fdr": 2.6,
+   "fdr": 3,
    "fixtures": [
     {
      "gw": 15,
-     "opp": "BOU",
-     "home": true,
-     "fdr": 3
+     "opp": "ARS",
+     "home": false,
+     "fdr": 5
     },
     {
      "gw": 16,
-     "opp": "MUN",
+     "opp": "COV",
      "home": true,
-     "fdr": 3
+     "fdr": 2
     },
     {
      "gw": 17,
+     "opp": "TOT",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 18,
      "opp": "CRY",
      "home": false,
      "fdr": 2
     },
     {
-     "gw": 18,
-     "opp": "FUL",
-     "home": false,
-     "fdr": 3
-    },
-    {
      "gw": 19,
-     "opp": "IPS",
+     "opp": "AVL",
      "home": true,
-     "fdr": 2
+     "fdr": 3
     }
    ],
-   "score": 43.9,
-   "captain_score": 14.1,
-   "xpts": 2.95,
-   "xpts_horizon": 17.15
+   "score": 74.1,
+   "captain_score": 15.7,
+   "xpts": 3.49,
+   "xpts_horizon": 19.51
   },
   {
    "id": 391,
@@ -847,7 +834,7 @@
    "form": 6.5,
    "ppg": 5.0,
    "xgi90": 0.61,
-   "owned": 16.4,
+   "owned": 16.5,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -898,7 +885,7 @@
    "form": 8.2,
    "ppg": 5.6,
    "xgi90": 0.44,
-   "owned": 35.7,
+   "owned": 35.8,
    "status": "a",
    "fdr": 2.6,
    "fixtures": [
@@ -949,7 +936,7 @@
    "form": 8.2,
    "ppg": 5.5,
    "xgi90": 0.45,
-   "owned": 24.6,
+   "owned": 24.7,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [
@@ -1512,7 +1499,7 @@
    "form": 8.2,
    "ppg": 5.5,
    "xgi90": 0.45,
-   "owned": 24.6,
+   "owned": 24.7,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [
@@ -1606,35 +1593,11 @@
  ],
  "plans": {
   "safe": {
-   "moves": [
-    {
-     "gw": 16,
-     "out": {
-      "id": 8,
-      "name": "Calafiori",
-      "pos": "DEF",
-      "club": "ARS",
-      "price": 5.6,
-      "xpts": 17.15,
-      "status": "a"
-     },
-     "in": {
-      "id": 330,
-      "name": "Bogle",
-      "pos": "DEF",
-      "club": "LEE",
-      "price": 4.9,
-      "xpts": 20.45,
-      "owned": 11.4
-     },
-     "reason": "upgrade on Calafiori",
-     "is_hit": false
-    }
-   ],
+   "moves": [],
    "ft_sequence": [
     {
      "gw": 15,
-     "ft_avail": 1,
+     "ft_avail": 0,
      "used": 0,
      "rolled": true,
      "hits": 0,
@@ -1643,9 +1606,9 @@
     },
     {
      "gw": 16,
-     "ft_avail": 2,
-     "used": 1,
-     "rolled": false,
+     "ft_avail": 1,
+     "used": 0,
+     "rolled": true,
      "hits": 0,
      "blanks": [],
      "doubles": []
@@ -1678,34 +1641,11 @@
      "doubles": []
     }
    ],
-   "summary": "1 transfer(s) over 5 GWs"
+   "summary": "0 transfer(s) over 5 GWs"
   },
   "balanced": {
    "moves": [
     {
-     "gw": 16,
-     "out": {
-      "id": 8,
-      "name": "Calafiori",
-      "pos": "DEF",
-      "club": "ARS",
-      "price": 5.6,
-      "xpts": 17.15,
-      "status": "a"
-     },
-     "in": {
-      "id": 330,
-      "name": "Bogle",
-      "pos": "DEF",
-      "club": "LEE",
-      "price": 4.9,
-      "xpts": 20.45,
-      "owned": 11.4
-     },
-     "reason": "upgrade on Calafiori",
-     "is_hit": false
-    },
-    {
      "gw": 17,
      "out": {
       "id": 391,
@@ -1717,13 +1657,13 @@
       "status": "a"
      },
      "in": {
-      "id": 566,
-      "name": "Silva",
+      "id": 330,
+      "name": "Bogle",
       "pos": "DEF",
-      "club": "BOU",
-      "price": 5.2,
-      "xpts": 20.33,
-      "owned": 6.0
+      "club": "LEE",
+      "price": 4.9,
+      "xpts": 20.45,
+      "owned": 11.4
      },
      "reason": "upgrade on Gvardiol",
      "is_hit": false
@@ -1732,7 +1672,7 @@
    "ft_sequence": [
     {
      "gw": 15,
-     "ft_avail": 1,
+     "ft_avail": 0,
      "used": 0,
      "rolled": true,
      "hits": 0,
@@ -1741,9 +1681,9 @@
     },
     {
      "gw": 16,
-     "ft_avail": 2,
-     "used": 1,
-     "rolled": false,
+     "ft_avail": 1,
+     "used": 0,
+     "rolled": true,
      "hits": 0,
      "blanks": [],
      "doubles": []
@@ -1776,34 +1716,11 @@
      "doubles": []
     }
    ],
-   "summary": "2 transfer(s) over 5 GWs"
+   "summary": "1 transfer(s) over 5 GWs"
   },
   "aggressive": {
    "moves": [
     {
-     "gw": 16,
-     "out": {
-      "id": 8,
-      "name": "Calafiori",
-      "pos": "DEF",
-      "club": "ARS",
-      "price": 5.6,
-      "xpts": 17.15,
-      "status": "a"
-     },
-     "in": {
-      "id": 330,
-      "name": "Bogle",
-      "pos": "DEF",
-      "club": "LEE",
-      "price": 4.9,
-      "xpts": 20.45,
-      "owned": 11.4
-     },
-     "reason": "upgrade on Calafiori",
-     "is_hit": false
-    },
-    {
      "gw": 17,
      "out": {
       "id": 391,
@@ -1815,13 +1732,13 @@
       "status": "a"
      },
      "in": {
-      "id": 566,
-      "name": "Silva",
+      "id": 330,
+      "name": "Bogle",
       "pos": "DEF",
-      "club": "BOU",
-      "price": 5.2,
-      "xpts": 20.33,
-      "owned": 6.0
+      "club": "LEE",
+      "price": 4.9,
+      "xpts": 20.45,
+      "owned": 11.4
      },
      "reason": "upgrade on Gvardiol",
      "is_hit": false
@@ -1830,7 +1747,7 @@
    "ft_sequence": [
     {
      "gw": 15,
-     "ft_avail": 1,
+     "ft_avail": 0,
      "used": 0,
      "rolled": true,
      "hits": 0,
@@ -1839,9 +1756,9 @@
     },
     {
      "gw": 16,
-     "ft_avail": 2,
-     "used": 1,
-     "rolled": false,
+     "ft_avail": 1,
+     "used": 0,
+     "rolled": true,
      "hits": 0,
      "blanks": [],
      "doubles": []
@@ -1874,7 +1791,7 @@
      "doubles": []
     }
    ],
-   "summary": "2 transfer(s) over 5 GWs"
+   "summary": "1 transfer(s) over 5 GWs"
   }
  },
  "all_players": {

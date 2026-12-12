@@ -28,7 +28,7 @@
 
 _A plus is points in your favour. A player counts for you when he was in your XI and not theirs, against you the other way round; points you both had cancel out._
 
-**Title chance: 37%** (top two 73%).
+**Title chance: 38%** (top two 74%).
 
 ### Your decisions
 
