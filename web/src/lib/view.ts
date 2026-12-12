@@ -2,6 +2,7 @@
 import type { Availability, Brief, Fixture, OutsidePlayer, Pos, SquadPlayer, TitleRow } from "./brief";
 
 export interface PlayerView {
+  id: number; portrait: string | null;
   name: string; pos: Pos; club: string; price: number; sell: number; form: number; owned: number;
   xpts: number; xpts5: number; fixture: string; fixtures: Fixture[];
   minutes: number[]; starts: number; matches: number; play: number | null; minutesRisk: boolean;
@@ -30,13 +31,14 @@ export function setPieces(d: Record<string, number>): string {
   return parts.length ? parts.join(", ") : "None";
 }
 
-export function playerViews(brief: Brief): Record<string, PlayerView> {
+export function playerViews(brief: Brief, portraits: Record<number, string> = {}): Record<string, PlayerView> {
   const avail = new Map<number, Availability>((brief.availability?.squad ?? []).map((a) => [a.id, a]));
   const odds = new Map<number, OutsidePlayer>((brief.outside?.squad ?? []).map((o) => [o.id, o]));
   const out: Record<string, PlayerView> = {};
-  for (const p of brief.squad as SquadPlayer[]) {
+  for (const p of [...brief.squad, ...(brief.incoming ?? [])] as SquadPlayer[]) {
     const a = avail.get(p.id), o = odds.get(p.id);
     out[p.name] = {
+      id: p.id, portrait: portraits[p.id] ?? null,
       name: p.name, pos: p.pos, club: p.club, price: p.price, sell: p.sell, form: p.form, owned: p.owned,
       xpts: p.xpts ?? 0, xpts5: p.xpts_horizon ?? 0,
       fixture: p.fixtures[0] ? fixtureLabel(p.fixtures[0]) : "—", fixtures: p.fixtures,

@@ -1,6 +1,6 @@
 // Shapes of the files the daily run commits to data/, and a loader for them.
 // Server only: reads the filesystem. Nothing here writes, and nothing talks to FPL.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 export type Pos = "GK" | "DEF" | "MID" | "FWD";
@@ -27,7 +27,7 @@ export interface Match {
   home_goals: number; away_goals: number; home_cs: number; away_cs: number;
 }
 export interface TitleRow { entry: number; name: string; total: number; win: number; top2: number; projected: number; edge_per_gw: number }
-export interface PlanMove { gw: number; out: { name: string }; in: { name: string; club: string; price: number }; is_hit: boolean }
+export interface PlanMove { gw: number; out: { id: number; name: string; club: string }; in: { id: number; name: string; club: string; price: number }; is_hit: boolean }
 export interface Brief {
   date: string; written: string; gw: number; deadline: string;
   dial: { mode: string; behind: number; left: number; gloss: string };
@@ -39,6 +39,14 @@ export interface Brief {
   availability?: { squad: Availability[]; flagged: Availability[] };
   squad: SquadPlayer[];
   plans?: Record<string, { moves: PlanMove[]; summary: string }>;
+  shortlists?: Shortlist[];
+  incoming?: SquadPlayer[];
+}
+export interface ShortPlayer { id: number; name: string; pos: Pos; club: string; price: number; owned: number; form: number; score: number; fixtures: Fixture[] }
+export interface Shortlist {
+  out: ShortPlayer & { sell: number; status: string; news: string };
+  budget: number; ranked_by: string;
+  options: (ShortPlayer & { gain: number })[];
 }
 export interface StaffNote { who: "coach" | "scout" | "gaffer" | "analyst" | "quant"; when: string; about: string; text: string }
 
@@ -62,4 +70,17 @@ export function teamId(): number | null {
     const cfg = JSON.parse(readFileSync(path.join(dataDir(), "..", "config.json"), "utf8")) as { team_id?: number };
     return cfg.team_id ?? null;
   } catch { return null; }
+}
+
+// Player id -> address of his pixel portrait, for the portraits scripts/portraits.mjs has built.
+// A player without one is simply absent, and the app draws his club shirt instead.
+export function loadPortraits(): Record<number, string> {
+  const players = json<Record<string, { code?: number | null; club?: string }>>("players.json") ?? {};
+  const dir = path.join(/*turbopackIgnore: true*/ process.cwd(), "public", "portraits");
+  const out: Record<number, string> = {};
+  for (const [id, p] of Object.entries(players)) {
+    const file = `${p.code}-${p.club}.png`;   // the club is in the name, so a transferred player is redrawn in his new shirt
+    if (p.code && existsSync(path.join(dir, file))) out[Number(id)] = `/portraits/${file}`;
+  }
+  return out;
 }

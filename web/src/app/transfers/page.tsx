@@ -1,6 +1,8 @@
 import { Panel, Shell } from "@/components/Shell";
 import { StaffNotes } from "@/components/Staff";
-import { loadBrief, loadStaffNotes } from "@/lib/brief";
+import { Fixtures } from "@/components/Fixtures";
+import { Portrait } from "@/components/Kit";
+import { loadBrief, loadPortraits, loadStaffNotes } from "@/lib/brief";
 import { money, pct, signed } from "@/lib/view";
 
 export default function Transfers() {
@@ -9,6 +11,7 @@ export default function Transfers() {
   const rec = brief.recommendation, fh = brief.free_hit, s = brief.squad_state;
   const move = rec.transfers[0];
   const plans = Object.entries(brief.plans ?? {});
+  const faces = loadPortraits(), lists = brief.shortlists ?? [];
   return (
     <Shell title="TRANSFERS">
       <Panel title="FROM THE STAFF" tone="note"><StaffNotes notes={loadStaffNotes()} about="transfers" fallback="gaffer" /></Panel>
@@ -29,7 +32,30 @@ export default function Transfers() {
             ))}</tbody>
           </table></div>
         ) : <div className="empty">No plans on file.</div>}
-        <div className="soft" style={{ marginTop: 6 }}>The ranked shortlists from the brief are not in brief.json yet, so they are not shown here.</div>
+      </Panel>
+      <Panel title="SHORTLISTS · WHO COULD COME IN">
+        {lists.length ? lists.map((l) => (
+          <div className="swap" key={l.out.id}>
+            <div className="from">
+              <Portrait src={faces[l.out.id]} club={l.out.club} keeper={l.out.pos === "GK"} name={l.out.name} size={70} />
+              <div><div className="label">OUT</div><div>{l.out.name}</div><div className="soft">{l.out.club} · {l.out.pos} · sells {money(l.out.sell)}</div><div className="soft">{l.ranked_by} {l.out.score.toFixed(1)}</div>{l.out.news && <div className="bad">{l.out.news}</div>}</div>
+            </div>
+            <div className="to">
+              {l.options.length ? l.options.map((o, i) => (
+                <div className="opt" key={o.id}>
+                  <Portrait src={faces[o.id]} club={o.club} keeper={o.pos === "GK"} name={o.name} size={70} />
+                  <div>
+                    <div><span className="label">{i === 0 ? "IN, FIRST CHOICE" : `IN, CHOICE ${i + 1}`}</span></div>
+                    <div>{o.name} <span className="soft">{o.club} · {money(o.price)} · {o.owned.toFixed(1)}% owned</span></div>
+                    <div><span className="good">{signed(o.gain)}</span> <span className="soft">{l.ranked_by} {o.score.toFixed(1)} over five gameweeks, form {o.form.toFixed(1)}</span></div>
+                    <div><Fixtures list={o.fixtures} /></div>
+                  </div>
+                </div>
+              )) : <div className="soft">No affordable {l.out.pos} rates higher. Hold.</div>}
+            </div>
+          </div>
+        )) : <div className="empty">No shortlists in this brief.</div>}
+        <div className="soft" style={{ marginTop: 6 }}>The three weakest players in your squad and the best replacements each one&apos;s selling price can buy. Nothing is applied.</div>
       </Panel>
       <div className="cols">
         <div className="col" style={{ flex: "1 1 280px" }}>

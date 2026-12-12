@@ -121,6 +121,8 @@ def save_player_map(boot):
             "club": teams.get(e["team"], "?"),
             "pos": POS.get(e.get("element_type"), "?"),
             "price": num(e.get("now_cost")) / 10,
+            # FPL's key for the player's photo; the web app's portraits use it.
+            "code": e.get("code"),
         }
     prev_count = 0
     if PLAYERS.exists():
@@ -1827,6 +1829,8 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
         [p for p in squad if p["minutes"] > 0 or p["status"] != "a"],
         key=lambda x: (x["status"] == "a", xp(x)))[:3]
     pool = sorted(model["players"].values(), key=lambda x: -xp(x))
+    # The same shortlists as data, for brief.json and the web app.
+    shortlists = model["shortlists"] = []
 
     if not weakest and not preseason:
         L.append("_No squad data yet — seed `squad_fallback` in config.json, or wait for GW1 to finish._")
@@ -1845,6 +1849,17 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
                  f"{scoring_label} {xp(w):.1f}{ref_xpts_w}, FDR {w['fdr']:.1f})")
         if w["status"] != "a":
             L.append(f"- Flagged: {w['news'] or STATUS.get(w['status'])}")
+        def short(p):
+            return {"id": p["id"], "name": p["name"], "pos": p["pos"], "club": p["club"],
+                    "price": p["price"], "owned": p["owned"], "form": p["form"],
+                    "score": round(xp(p), 2),
+                    "fixtures": [{"gw": f["gw"], "opp": f["opp"], "home": f["home"],
+                                  "fdr": f["fdr"]} for f in p["run"][:H]]}
+        shortlists.append({
+            "out": dict(short(w), sell=sell(w), status=w["status"],
+                        news=w["news"] or (STATUS.get(w["status"]) if w["status"] != "a" else "")),
+            "budget": round(budget, 1), "ranked_by": scoring_label,
+            "options": [dict(short(o), gain=round(xp(o) - xp(w), 2)) for o in opts]})
         if not opts:
             L.append(f"- No affordable {w['pos']} rates higher. Hold.")
         for o in opts:
@@ -2817,6 +2832,9 @@ def main():
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,
+            "shortlists": model.get("shortlists", []),
+            # Players the call brings in: its XI can name them before they are in the squad.
+            "incoming": [player_json(m["in"]) for m in (rec or {}).get("transfers", [])],
             "all_players": {str(p["id"]): {"name": p["name"], "pos": p["pos"],
                             "club": p["club"], "price": p["price"],
                             "score": score(p, H)}
