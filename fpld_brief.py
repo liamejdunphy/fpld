@@ -211,6 +211,7 @@ def build(boot, fixtures, horizon):
             "minutes": num(e.get("minutes")),
             "status": e.get("status", "a"),
             "news": (e.get("news") or "").strip(),
+            "news_added": e.get("news_added"),
             "chance": e.get("chance_of_playing_next_round"),
             "xgi90": num(e.get("expected_goal_involvements_per_90")),
             "defcon": num(e.get("defensive_contribution")),
@@ -1508,6 +1509,105 @@ def outside_json(model, squad, odds):
             "matches_pulled": odds.get("matches_pulled"), "scorers_pulled": odds.get("scorers_pulled")}
 
 
+# ---------------------------------------------------- availability, minutes
+
+def recent_minutes(ids, n=6):
+    """{element id: minutes in each of his club's last n matches, oldest
+    first} from xpts.db. Empty when the database isn't there."""
+    db = HOME / "xpts.db"
+    if not db.exists() or not ids:
+        return {}
+    import sqlite3
+    out = {}
+    try:
+        conn = sqlite3.connect(db)
+        marks = ",".join("?" * len(ids))
+        rows = conn.execute(
+            f"SELECT element, gw, minutes FROM player_gw_detail "
+            f"WHERE season = (SELECT MAX(season) FROM player_gw_detail) AND element IN ({marks}) "
+            f"ORDER BY gw", list(ids)).fetchall()
+        conn.close()
+    except Exception:
+        return {}
+    for element, _, minutes in rows:
+        out.setdefault(element, []).append(int(minutes or 0))
+    return {k: v[-n:] for k, v in out.items()}
+
+
+def news_date(p):
+    try:
+        return datetime.fromisoformat(p["news_added"].replace("Z", "+00:00")).strftime("%-d %b")
+    except Exception:
+        return ""
+
+
+def availability(model, squad, xpts_data, extra_ids=()):
+    """What is known today about who will play, without a web search:
+    FPL's status and news for your players and for every flagged player,
+    each of your players' minutes in recent matches, and the model's
+    chance that he plays at all."""
+    ids = [p["id"] for p in squad] + [i for i in extra_ids if i in model["players"]]
+    mins = recent_minutes(ids)
+
+    def row(p):
+        m = mins.get(p["id"], [])
+        pred = (xpts_data or {}).get(p["id"]) or {}
+        return {"id": p["id"], "name": p["name"], "club": p["club"], "pos": p["pos"],
+                "status": STATUS.get(p["status"], "Available") if p["status"] != "a" else "Available",
+                "chance": p.get("chance"), "news": p.get("news", ""), "news_date": news_date(p),
+                "minutes": m, "starts": sum(1 for x in m if x >= 60), "matches": len(m),
+                "p_play": pred.get("p_play")}
+    mine = {p["id"] for p in squad}
+    flagged = [row(p) for p in model["players"].values()
+               if p["id"] not in mine and (p["status"] != "a" or p.get("news"))]
+    owned = {p["id"]: p["owned"] for p in model["players"].values()}
+    flagged.sort(key=lambda r: -owned.get(r["id"], 0))
+    return {"squad": [row(p) for p in squad],
+            "others": [row(model["players"][i]) for i in extra_ids
+                       if i in model["players"] and i not in mine],
+            "flagged": flagged}
+
+
+def render_availability(av, show_flagged=12):
+    if not av or not av["squad"]:
+        return []
+
+    def line(r):
+        if r["status"] != "Available" or r["news"]:
+            ch = f", {r['chance']}% chance" if r["chance"] is not None else ""
+            when = f" ({r['news_date']})" if r["news_date"] else ""
+            fpl = f"{r['status']}{ch}: {r['news'] or 'no detail'}{when}"
+        else:
+            fpl = "No flag"
+        mins = " ".join(str(x) for x in r["minutes"]) or "–"
+        starts = f"{r['starts']} of {r['matches']}" if r["matches"] else "–"
+        play = f"{r['p_play']:.0%}" if r["p_play"] is not None else "–"
+        return f"| {r['name']} ({r['club']}) | {fpl} | {mins} | {starts} | {play} |"
+    L = ["## Availability and minutes", "",
+         "_FPL's own flags and news, read today, and minutes in each player's recent matches (oldest first). "
+         "A start is 60 minutes or more. \"Plays\" is the model's chance he gets on the pitch at all, "
+         "which is not the chance he starts._", "",
+         "| Player | FPL status | Minutes, recent matches | Starts | Plays |", "|---|---|---|---|---|"]
+    L += [line(r) for r in av["squad"]]
+    if av["others"]:
+        L += ["", "Players in the call and the top options:", "",
+              "| Player | FPL status | Minutes, recent matches | Starts | Plays |", "|---|---|---|---|---|"]
+        L += [line(r) for r in av["others"]]
+    risky = [r for r in av["squad"] if r["matches"] >= 4 and r["starts"] <= r["matches"] / 2]
+    if risky:
+        L += ["", "**Minutes risk in your squad:** " + ", ".join(
+            f"{r['name']} ({r['starts']} starts in {r['matches']})" for r in risky) + "."]
+    if av["flagged"]:
+        L += ["", f"**Flagged elsewhere, most-owned first** ({len(av['flagged'])} in all; "
+                  "the full list is in `brief.json` under `availability.flagged`):", ""]
+        for r in av["flagged"][:show_flagged]:
+            ch = f", {r['chance']}% chance" if r["chance"] is not None else ""
+            when = f" ({r['news_date']})" if r["news_date"] else ""
+            L.append(f"- {r['name']} ({r['club']}): {r['status']}{ch}. {r['news'] or 'No detail.'}{when}")
+    L.append("")
+    return L
+
+
 def run_str(p, n=5):
     if not p["run"]:
         return "no fixtures in window"
@@ -1700,6 +1800,7 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
         if rec.get("free_hit"):
             L += render_free_hit(rec["free_hit"])
 
+    L += render_availability(model.get("availability"))
     L += render_outside(model, squad, model.get("odds") or {})
 
     L += ["## Transfer options — nothing is applied", ""]
@@ -2639,6 +2740,11 @@ def main():
         log_title_race(rec["title_race"])
 
     model["odds"] = load_odds(model["gw"])
+    if squad:
+        extra = []
+        if rec:
+            extra = [m["in"]["id"] for m in rec.get("transfers") or []]
+        model["availability"] = availability(model, squad, xpts_data, [i for i in extra if i])
     log_decision(rec, squad, source)
     text = brief(cfg, model, squad, source, d, standings, state, rec)
     out = BRIEFS / f"{datetime.now():%Y-%m-%d}.md"
@@ -2704,6 +2810,7 @@ def main():
             "free_hit": free_hit_json(rec.get("free_hit")) if rec else None,
             "title_race": title_race_json(rec.get("title_race")) if rec else None,
             "outside": outside_json(model, squad, model.get("odds") or {}),
+            "availability": model.get("availability"),
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,
