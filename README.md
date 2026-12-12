@@ -64,9 +64,9 @@ Manages the xPts pipeline. Pulls per-gameweek data, fits the model (chance of pl
 
 ## How the operation runs
 
-### Every morning at 07:00 UTC
+### Every morning, and again before each deadline
 
-The daily pipeline fires automatically via GitHub Actions:
+The daily pipeline fires automatically via GitHub Actions. The workflow wakes every hour, because GitHub starts scheduled runs late; it writes the first brief of the day from 05:00 UTC and one more 1 to 3.5 hours before each deadline, when team news is out:
 
 1. **Brief** — prices, injuries, fixture flags, transfer proposals, captain shortlist
 2. **League sync** — rival squads, transfers, chips, EO
@@ -99,14 +99,11 @@ Comment on any daily-brief or deadline-pack issue to get a response from the rig
 | `/analyst who's gaining on me?` | Dossier | Rival intel, league EO, differential edges |
 | `/quant compare Salah vs Palmer` | Moneyball | xPts side-by-side, model health, value picks |
 | `/claude anything` | Gaffer (catch-all) | Routes to the right person or answers directly |
+| `/done` or `/done Calafiori>Hill` | No model | Records the transfer you made, so the next brief and the staff use your real squad. `/done` alone records the call's transfer; `/done ft=1 bank=0.4` corrects the numbers |
 
 Each command triggers a GitHub Action that runs Claude with web access. Responses appear as comments from the staff member's bot identity (`fpld-radar[bot]`, `fpld-coach[bot]`, etc).
 
 Commands work on any issue labelled `daily-brief`, `deadline-pack`, or `scout-report`. To make any issue staff-interactive, add one of these labels.
-
-### The planner
-
-A web app at your GitHub Pages URL that shows the auto-generated transfer plans. Toggle between Safe / Balanced / Aggressive paths, tweak moves you disagree with, set captains and chips, then export the confirmed plan back to the Issue for the staff to review.
 
 ---
 

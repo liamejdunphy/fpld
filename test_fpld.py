@@ -548,7 +548,7 @@ def main():
                      ("call", test_call), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
-                     ("odds", test_odds), ("availability", test_availability)]:
+                     ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done)]:
         try:
             fn()
             passed += 1
@@ -615,6 +615,11 @@ def test_odds():
     assert O.match_player("Bruno Fernandes", cands) == 12, "middle names ignored"
     assert O.match_player("Gabriel Magalhaes", cands) == 11, "accents ignored"
     assert O.match_player("Someone Else", cands) is None
+    longer = cands + [{"id": 14, "team": 2, "web_name": "Baleba", "first_name": "Carlos", "second_name": "Baleba"},
+                      {"id": 15, "team": 2, "web_name": "Fatawu", "first_name": "Issahaku", "second_name": "Abdul Fatawu"}]
+    assert O.match_player("Carlos Baleba Noom Quomah", longer) == 14, "bookmaker uses the longer legal name"
+    assert O.match_player("Abdul Fatawu Issahaku", longer) == 15, "same words in another order"
+    assert O.match_player("M. Mount", cands) == 13, "initial and surname"
     payload = {"bookmakers": [
         {"key": "a", "markets": [{"key": O.SCORER_MARKET, "outcomes": [
             {"name": "Yes", "description": "Bukayo Saka", "price": 2.5},
@@ -700,12 +705,96 @@ def test_availability():
 
         text = "\n".join(B.render_availability(av))
         assert "| Rotated (MCI) | No flag | 78 45 12 90 90 24 | 3 of 6 | 86% |" in text, "minutes row"
+        keeper = dict(pl(6, "Backup"), pos="GK")
+        model["players"][6] = keeper
+        conn = sqlite3.connect(home / "xpts.db")
+        conn.executemany("INSERT INTO player_gw_detail VALUES (?,?,?,?)", [(6, g, "2026/2027", 0) for g in range(1, 9)])
+        conn.commit(); conn.close()
+        with_keeper = "\n".join(B.render_availability(B.availability(model, [nailed, rotated, keeper], {})))
+        assert "Backup (" not in with_keeper.split("Minutes risk")[1].split("\n")[0], "backup keeper not named"
         assert "Minutes risk in your squad:** Rotated (3 starts in 6)" in text and "Nailed (" not in text.split("Minutes risk")[1].split("\n")[0], "risk line"
         assert "Hurt (MCI): Injured, 0% chance. Thigh injury (10 Dec)" in text, "flagged line"
         assert B.render_availability(None) == [] and B.render_availability({"squad": []}) == [], "nothing to show"
     finally:
         B.HOME = old
     print("  availability: OK")
+
+
+
+# ---------------------------------------------------------------- gate
+
+def test_gate():
+    import importlib.util
+    from datetime import datetime, timezone
+    spec = importlib.util.spec_from_file_location("gate", ".github/scripts/gate.py")
+    gate = importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
+    at = lambda d, h, m=17: datetime(2026, 12, d, h, m, tzinfo=timezone.utc)
+    hourly, alert = "17 * * * *", "0 21 * * *"
+    brief = {"deadline": "2026-12-12T13:30:00Z", "written": "2026-12-11T06:20:00Z"}
+
+    assert gate.decide("workflow_dispatch", "", at(12, 3), brief, True)[0], "by hand always runs"
+    assert not gate.decide("schedule", alert, at(11, 21, 0), brief, False)[0], "price alert never writes a brief"
+    assert not gate.decide("schedule", hourly, at(11, 3), brief, False)[0], "too early in the day"
+    assert gate.decide("schedule", hourly, at(11, 6), brief, False)[0], "first brief of the day"
+    assert not gate.decide("schedule", hourly, at(11, 9), brief, True)[0], "one brief a day"
+    assert gate.decide("schedule", hourly, at(12, 11), brief, True)[0], "deadline run, 2.2h out"
+    assert not gate.decide("schedule", hourly, at(12, 9), brief, True)[0], "4.2h out is too early"
+    assert not gate.decide("schedule", hourly, at(12, 13), brief, True)[0], "13 minutes out is too late"
+    done = dict(brief, written="2026-12-12T10:40:00Z")
+    assert not gate.decide("schedule", hourly, at(12, 11), done, True)[0], "one deadline run"
+    assert gate.decide("schedule", hourly, at(12, 11), {"deadline": brief["deadline"]}, True)[0], "no timestamp, run"
+    assert not gate.decide("schedule", hourly, at(12, 16), brief, True)[0], "deadline passed"
+    assert gate.decide("schedule", hourly, at(12, 6), {}, False)[0], "no brief.json yet"
+    print("  gate: OK")
+
+
+
+# ---------------------------------------------------------------- news feeds, /done
+
+def test_news_and_done():
+    import importlib.util
+    from datetime import datetime, timezone
+
+    def load(name):
+        spec = importlib.util.spec_from_file_location(name, f".github/scripts/{name}.py")
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        return mod
+    news, done = load("fetch_news"), load("record_done")
+
+    rss = """<rss><channel>
+      <item><title>Haaland doubt for Chelsea</title><description>&lt;p&gt;Erling Haaland missed training.&lt;/p&gt;</description>
+        <link>https://example.org/a</link><pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate></item>
+      <item><title>Fulham lose King for several weeks</title><description>Ankle injury.</description>
+        <link>https://example.org/b</link><pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate></item>
+      <item><title>Haaland doubt for Chelsea</title><description>repeat</description>
+        <link>https://example.org/c</link><pubDate>Fri, 11 Dec 2026 13:00:00 GMT</pubDate></item>
+      <item><title>Haaland injury from last season</title><description>old</description>
+        <link>https://example.org/d</link><pubDate>Sat, 13 Dec 2025 12:00:00 GMT</pubDate></item>
+      <item><title>Club unveils new kit</title><description>Shirts.</description>
+        <link>https://example.org/e</link><pubDate>Fri, 11 Dec 2026 10:00:00 GMT</pubDate></item>
+      <item><title>Undated injury story</title><description>no date</description><link>https://example.org/f</link></item>
+    </channel></rss>"""
+    items = news.parse_feed(rss, "BBC Sport, Premier League")
+    assert len(items) == 6 and items[0]["text"] == "Erling Haaland missed training.", "parsed, tags stripped"
+    brief = {"squad": [{"name": "Haaland"}, {"name": "B.Fernandes"}, {"name": "Saka"}],
+             "recommendation": {"transfers": [{"in": {"name": "Bogle"}, "out": {"name": "Gvardiol"}}]}}
+    names = news.names_to_watch(brief)
+    assert names == {"haaland", "fernandes", "bogle", "gvardiol", "saka"}, f"names {names}"
+    now = datetime(2026, 12, 12, 12, tzinfo=timezone.utc)
+    kept = news.select(items, names, now)
+    assert [i["link"][-1] for i in kept] == ["a", "b"], "player first, then team news; no repeat, old, undated or kit"
+    assert kept[0]["players"] == ["haaland"]
+    other = news.select(news.parse_feed(rss, "BBC Sport, football"), names, now)
+    assert [i["link"][-1] for i in other] == ["a"], "a general feed keeps only items naming your players"
+    text = news.render(kept, ["The Guardian (URLError)"], now)
+    assert "Fri 11 Dec 12:00" in text and "[haaland]" in text and "could not be read" in text, "rendered with dates"
+
+    assert done.parse("/done") == ([], None, None)
+    assert done.parse("/done Calafiori>Hill") == (["Calafiori>Hill"], None, None)
+    assert done.parse("/done Dasilva > Bogle, N.Jackson→Calvert-Lewin ft=0 bank=£0.3m") == (
+        ["Dasilva>Bogle", "N.Jackson>Calvert-Lewin"], 0, 0.3), "two swaps, arrows, numbers"
+    assert done.parse("/done ft=1 bank=0.4") == ([], 1, 0.4), "numbers only"
+    print("  news_and_done: OK")
 
 
 

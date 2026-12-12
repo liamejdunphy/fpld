@@ -1,10 +1,9 @@
 # Tutorial: your first brief in ten minutes
 
 This walks you from a fresh clone to reading your first daily brief. By the
-end you'll have the brief running, your league connected, and the transfer
-planner open in your browser.
+end you'll have the brief running and your league connected.
 
-**You need:** Python 3.9+, a browser, and your FPL account logged in.
+**You need:** Python 3.9+ and your FPL account logged in.
 
 ---
 
@@ -114,20 +113,7 @@ takes a minute or two (it's fetching one page per rival per gameweek at
 
 The report lands in `~/.fpld/reports/league-YYYY-MM-DD.md`.
 
-## 7. Open the transfer planner
-
-```bash
-cd planner && npm install && npm run dev
-```
-
-Open `http://localhost:5173/fpld/` in your browser. You'll see your squad
-preloaded, the risk dial, and five gameweek cards where you can plan
-transfers, set captains, and track chips.
-
-Edit the squad details to match your actual team. Everything saves
-automatically to your browser.
-
-## 8. The daily loop
+## 7. The daily loop
 
 That's the setup. From here, the intended daily cycle is:
 

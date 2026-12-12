@@ -45,6 +45,8 @@ jobs:
           # Same layout the agents' role files describe for local use
           cp config.json data/config.json
           ln -sfn "$PWD/data" "$HOME/.fpld"
+          # Dated news from RSS feeds, because web search has returned old seasons
+          python3 .github/scripts/fetch_news.py || true
           python3 .github/scripts/build_prompt.py scout
 
       - uses: anthropics/claude-code-action@v1

@@ -1593,7 +1593,9 @@ def render_availability(av, show_flagged=12):
         L += ["", "Players in the call and the top options:", "",
               "| Player | FPL status | Minutes, recent matches | Starts | Plays |", "|---|---|---|---|---|"]
         L += [line(r) for r in av["others"]]
-    risky = [r for r in av["squad"] if r["matches"] >= 4 and r["starts"] <= r["matches"] / 2]
+    # A second keeper who never plays is by design, not a risk worth naming.
+    risky = [r for r in av["squad"] if r["matches"] >= 4 and r["starts"] <= r["matches"] / 2
+             and not (r["pos"] == "GK" and r["starts"] == 0)]
     if risky:
         L += ["", "**Minutes risk in your squad:** " + ", ".join(
             f"{r['name']} ({r['starts']} starts in {r['matches']})" for r in risky) + "."]
@@ -2544,7 +2546,7 @@ def main():
     ap.add_argument("--init", action="store_true", help="write a starter config.json")
     ap.add_argument("--print", dest="show", action="store_true", help="print the brief")
     ap.add_argument("--find", metavar="NAME", help="look up how FPL spells a player")
-    ap.add_argument("--json", action="store_true", help="write structured brief.json for the planner")
+    ap.add_argument("--json", action="store_true", help="write structured brief.json for the agents")
     ap.add_argument("--fixtures", action="store_true", help="full-season fixture difficulty grid")
     ap.add_argument("--review", action="store_true", help="post-GW review: captain, bench, transfers")
     ap.add_argument("--price-alert", action="store_true", help="evening price-change alert")
@@ -2800,6 +2802,7 @@ def main():
 
         brief_json = {
             "date": datetime.now().strftime("%Y-%m-%d"),
+            "written": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "gw": gw,
             "deadline": model.get("deadline", ""),
             "dial": {"mode": mode, "behind": behind, "left": left, "gloss": gloss},

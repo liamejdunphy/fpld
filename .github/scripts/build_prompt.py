@@ -100,6 +100,12 @@ def build(role, task=None, catch_all=False):
 
     if role in NEEDS_LEAGUE:
         parts.append("# Latest league report\n\n" + latest_report())
+    news = Path("context/news.md")
+    if role == "scout" and news.exists():
+        parts.append("# Dated news, fetched just now\n\n"
+                     "From news feeds, not a search engine, so the dates are reliable. Use these before "
+                     "searching, and quote the date with anything you take from them.\n\n"
+                     + news.read_text(encoding="utf-8")[:12000])
     if task:
         parts.append("# Your task\n\n" + task)
     if comment:
