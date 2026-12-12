@@ -57,6 +57,10 @@ jobs:
           cp -f data/scorecard.json ~/.fpld/scorecard.json 2>/dev/null || true
           cp -f data/purchase_prices.json ~/.fpld/purchase_prices.json 2>/dev/null || true
           cp -f data/title_race.json ~/.fpld/title_race.json 2>/dev/null || true
+          cp -f data/agent_picks.json ~/.fpld/agent_picks.json 2>/dev/null || true
+          # Bookmakers' odds and set-piece takers, and what was known before each deadline
+          cp -f data/odds.json ~/.fpld/odds.json 2>/dev/null || true
+          cp -f data/odds_history.json ~/.fpld/odds_history.json 2>/dev/null || true
 
       # League sync and xPts come first so the brief is written from
       # today's predictions, not yesterday's.
@@ -73,6 +77,14 @@ jobs:
           else
             python3 fpld_xpts.py --pull-if-stale --predict --league
           fi
+
+      # Match odds need no key. Goalscorer odds are fetched only when the
+      # ODDS_API_KEY secret exists, and only near a deadline (500 free
+      # credits a month). Never fatal: the brief runs without them.
+      - name: Bookmakers' odds and set-piece takers
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python3 fpld_odds.py --pull || true
 
       - name: Run daily brief
         run: python3 fpld_brief.py --print --json
@@ -103,6 +115,13 @@ jobs:
               print(f'Deadline check skipped: {e}')
           "
 
+      # The coach and manager leave a machine-readable pick in their comments;
+      # gather them so the review can grade the staff as well as the brief.
+      - name: Collect agent picks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/collect_picks.py || true
+
       - name: Post-GW review
         run: python3 fpld_brief.py --review || true
 
@@ -128,6 +147,9 @@ jobs:
           cp -f ~/.fpld/scorecard.json data/scorecard.json 2>/dev/null || true
           cp -f ~/.fpld/purchase_prices.json data/purchase_prices.json 2>/dev/null || true
           cp -f ~/.fpld/title_race.json data/title_race.json 2>/dev/null || true
+          cp -f ~/.fpld/agent_picks.json data/agent_picks.json 2>/dev/null || true
+          cp -f ~/.fpld/odds.json data/odds.json 2>/dev/null || true
+          cp -f ~/.fpld/odds_history.json data/odds_history.json 2>/dev/null || true
 
           git add data/
           git diff --cached --quiet || git commit -m "Daily brief $(date +%Y-%m-%d)"

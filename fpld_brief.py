@@ -36,6 +36,8 @@ DECISIONS = HOME / "decisions.json"
 SCORECARD = HOME / "scorecard.json"
 PURCHASES = HOME / "purchase_prices.json"
 TITLE_LOG = HOME / "title_race.json"
+AGENT_PICKS = HOME / "agent_picks.json"
+ODDS = HOME / "odds.json"
 BRIEFS = HOME / "briefs"
 FIXTURES = HOME / "fixtures.md"
 UA = "Mozilla/5.0 fpld (personal use)"
@@ -212,6 +214,8 @@ def build(boot, fixtures, horizon):
             "chance": e.get("chance_of_playing_next_round"),
             "xgi90": num(e.get("expected_goal_involvements_per_90")),
             "defcon": num(e.get("defensive_contribution")),
+            "duty": {k: e.get(f) for k, f in (("pens", "penalties_order"), ("free kicks", "direct_freekicks_order"),
+                                              ("corners", "corners_and_indirect_freekicks_order")) if e.get(f)},
             "net_transfers": num(e.get("transfers_in_event")) - num(e.get("transfers_out_event")),
             "run": run,
             "fdr": mean(fdrs) if fdrs else 3.0,
@@ -909,7 +913,13 @@ def pick_captain(candidates, mode, value, rival_caps, using_xpts):
     return pick, vice, why
 
 
-def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
+# xPts a move must add to the best XI over the horizon before it is made:
+# with one free transfer, with two or three, with four or five, and for a
+# -4 hit. These are the playbook's rules; change the two together.
+TRANSFER_BARS = {"one": 2.0, "few": 1.0, "many": 0.3, "hit": 6.0}
+
+
+def recommend_transfers(squad, model, state, mode, xp, using_xpts, H, bars=None):
     """The transfer call for this week, or the case for rolling.
 
     A move is judged by what it adds to your best XI over the horizon, so
@@ -924,6 +934,7 @@ def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
     bank = (state or {}).get("bank")
     ft_known = ft is not None
     ft = 1 if ft is None else ft
+    bars = bars or TRANSFER_BARS
 
     def worth(sq):
         xi, bench = best_xi(sq, xp)
@@ -957,9 +968,9 @@ def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
             break
         free = n < ft
         if free:
-            need = 2.0 if ft == 1 else 1.0 if ft <= 3 else 0.3
+            need = bars["one"] if ft == 1 else bars["few"] if ft <= 3 else bars["many"]
         elif mode in ("AGGRESSIVE", "SWING"):
-            need = 6.0                          # the 4-point hit plus a margin for noise
+            need = bars["hit"]                  # the 4-point hit plus a margin for noise
         else:
             if n == 0:
                 notes.append(f"No free transfer and {mode or 'this mode'} rules out hits. Best "
@@ -1408,6 +1419,95 @@ def title_race_json(race):
 
 # ---------------------------------------------------------------- output
 
+# ------------------------------------------------- bookmakers and set pieces
+
+def load_odds(gw):
+    """odds.json from fpld_odds.py, if it is for this gameweek."""
+    try:
+        data = json.loads(ODDS.read_text())
+    except Exception:
+        return {}
+    return data if data.get("gw") == gw else {}
+
+
+def duty_str(p):
+    """'pens 1, corners 2': where FPL lists him in his club's set-piece order."""
+    return ", ".join(f"{k} {v}" for k, v in p.get("duty", {}).items())
+
+
+def outside_view(p, gw, odds):
+    """What the bookmakers say about one player's next match: his side's
+    expected goals, its clean-sheet chance and his own chance of scoring.
+    None for anything not priced. A double gameweek shows the first match."""
+    fx = next((x for x in p.get("run", []) if x["gw"] == gw), None)
+    out = {"goals": None, "cs": None, "score": None}
+    if fx:
+        key = f"{p['club']}-{fx['opp']}" if fx["home"] else f"{fx['opp']}-{p['club']}"
+        m = odds.get("matches", {}).get(key)
+        if m:
+            side = "home" if fx["home"] else "away"
+            out["goals"], out["cs"] = m[f"{side}_goals"], m[f"{side}_cs"]
+    s = odds.get("scorers", {}).get(str(p["id"]))
+    if s:
+        out["score"] = s["p"]
+    return out
+
+
+def render_outside(model, squad, odds):
+    """Bookmakers' view of the gameweek and set-piece duty in your squad.
+    Information for the reader and the agents; the call does not use it."""
+    gw = model["gw"]
+    matches, scorers = odds.get("matches", {}), odds.get("scorers", {})
+    takers = [p for p in squad if p.get("duty")]
+    if not matches and not scorers and not takers:
+        return []
+    L = [f"## Bookmakers and set pieces, GW{gw}", "",
+         "_For information: the call above does not use these. Match odds are from football-data.co.uk; "
+         "in testing they forecast clean sheets better than the model's own fixture terms._", ""]
+    if matches:
+        L += ["| Match | Expected goals | Clean sheet, home | Clean sheet, away |", "|---|---|---|---|"]
+        for m in matches.values():
+            L.append(f"| {m['home']} v {m['away']} | {m['home_goals']:.1f} – {m['away_goals']:.1f} | "
+                     f"{m['home_cs']:.0%} | {m['away_cs']:.0%} |")
+        L.append("")
+    if squad:
+        pct = lambda v: f"{v:.0%}" if v is not None else "–"
+        L += ["| Your player | Pos | Team goals | Clean sheet | To score | Set pieces |", "|---|---|---|---|---|---|"]
+        for p in sorted(squad, key=lambda x: (["GK", "DEF", "MID", "FWD"].index(x["pos"]), -x["price"])):
+            v = outside_view(p, gw, odds)
+            goals = f"{v['goals']:.1f}" if v["goals"] is not None else "–"
+            L.append(f"| {p['name']} | {p['pos']} | {goals} | {pct(v['cs'])} | {pct(v['score'])} | "
+                     f"{duty_str(p) or '–'} |")
+        L.append("")
+    if scorers:
+        mine = {p["id"] for p in squad}
+        top = sorted(((v["p"], model["players"][int(k)]) for k, v in scorers.items()
+                      if int(k) in model["players"]), key=lambda x: -x[0])[:8]
+        L += ["**Most likely to score:** " + ", ".join(
+            f"{p['name']} {pr:.0%}{' (yours)' if p['id'] in mine else ''}" for pr, p in top), "",
+              "_Scoring chances are the bookmakers' prices with their margin left in, so they run high. "
+              "Use them to rank players, not as true probabilities._", ""]
+    else:
+        L += ["_Goalscorer odds: none for this gameweek yet. They are fetched within four days of a "
+              "deadline, and need the ODDS_API_KEY secret._", ""]
+    return L
+
+
+def outside_json(model, squad, odds):
+    gw = model["gw"]
+    players = []
+    for p in squad:
+        v = outside_view(p, gw, odds)
+        players.append({"id": p["id"], "name": p["name"], "team_goals": v["goals"],
+                        "clean_sheet": v["cs"], "to_score": v["score"], "set_pieces": p.get("duty", {})})
+    top = sorted(((v["p"], int(k)) for k, v in odds.get("scorers", {}).items()
+                  if int(k) in model["players"]), reverse=True)[:15]
+    return {"matches": list(odds.get("matches", {}).values()), "squad": players,
+            "top_scorers": [{"id": i, "name": model["players"][i]["name"],
+                             "club": model["players"][i]["club"], "to_score": pr} for pr, i in top],
+            "matches_pulled": odds.get("matches_pulled"), "scorers_pulled": odds.get("scorers_pulled")}
+
+
 def run_str(p, n=5):
     if not p["run"]:
         return "no fixtures in window"
@@ -1600,6 +1700,8 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
         if rec.get("free_hit"):
             L += render_free_hit(rec["free_hit"])
 
+    L += render_outside(model, squad, model.get("odds") or {})
+
     L += ["## Transfer options — nothing is applied", ""]
     if using_xpts:
         if use_diff:
@@ -1740,16 +1842,67 @@ def grade_decision(dec, picks, entry_history, pts):
     return out
 
 
-def scorecard_lines(gw, picks, entry_history, pts, name):
+def agent_pick_for(gw, deadline=None):
+    """The staff's last recorded pick for a gameweek before its deadline
+    (collected from issue comments by .github/scripts/collect_picks.py)."""
+    picks = [p for p in _load(AGENT_PICKS).values()
+             if p.get("gw") == gw and p.get("at") and (not deadline or p["at"] < deadline)]
+    return max(picks, key=lambda p: p["at"]) if picks else None
+
+
+def resolve_name(raw, elements, teams, prefer=()):
+    """Element id for a name as an agent wrote it ("Barnes" or "Barnes (NEW)"),
+    or None when it matches nobody or can't be told apart."""
+    m = re.match(r"\s*(.*?)\s*(?:\(([A-Za-z]{2,4})\))?\s*$", raw or "")
+    k, club = norm(m.group(1)), (m.group(2) or "").upper()
+    if not k:
+        return None
+    full = lambda e: norm(f"{e.get('first_name', '')} {e.get('second_name', '')}")
+    hits = [e for e in elements.values() if norm(e.get("web_name", "")) == k] \
+        or [e for e in elements.values() if k in full(e)]
+    if club:
+        hits = [e for e in hits if teams.get(e.get("team")) == club]
+    if len(hits) > 1:
+        hits = [e for e in hits if e["id"] in prefer] or hits
+    return hits[0]["id"] if len(hits) == 1 else None
+
+
+def grade_agent(pick, dec, final, pts, resolve):
+    """Score an agent's recorded pick the same way as the brief's call."""
+    cap = resolve(pick.get("captain"))
+    brief_cap = (dec.get("captain") or {}).get("id")
+    out = {"agent": pick.get("agent"), "at": pick.get("at"), "chip": pick.get("chip"),
+           "captain": cap, "captain_pts": pts(cap) if cap else None,
+           "overruled_captain": bool(cap and brief_cap and cap != brief_cap),
+           "unmatched": [] if cap else [pick.get("captain")]}
+    moves = []
+    for m in pick.get("transfers", []):
+        o, i = resolve(m.get("out")), resolve(m.get("in"))
+        if o and i:
+            moves.append({"out": o, "in": i, "delta": pts(i) - pts(o),
+                          "followed": i in final and o not in final})
+        else:
+            out["unmatched"].append(f"{m.get('out')} → {m.get('in')}")
+    brief_moves = {(m["out"]["id"], m["in"]["id"]) for m in dec.get("transfers", [])}
+    out["transfers"] = moves
+    out["overruled_transfers"] = {(m["out"], m["in"]) for m in moves} != brief_moves
+    return out
+
+
+def scorecard_lines(gw, picks, entry_history, pts, name, agent_pick=None, resolve=None, made=()):
     """Grade this gameweek's call, save it, and report the season so far."""
     dec = _load(DECISIONS).get(str(gw))
     if not dec:
         return []
     card = _load(SCORECARD)
     card[str(gw)] = g = grade_decision(dec, picks, entry_history, pts)
+    final = {p["element"] for p in picks}
+    if agent_pick and resolve:
+        g["coach"] = grade_agent(agent_pick, dec, final, pts, resolve)
+    g["your_moves"] = {"n": len(made), "delta": sum(pts(i) - pts(o) for o, i in made) - g["hits_taken"]}
     SCORECARD.write_text(json.dumps(card, indent=1))
 
-    L = ["### How the brief's call did", ""]
+    L = ["### How the brief's call did" + (", and the staff's" if g.get("coach") else ""), ""]
     c = g.get("captain")
     if c:
         if c["same"]:
@@ -1769,6 +1922,25 @@ def scorecard_lines(gw, picks, entry_history, pts, name):
     if g["rolled"]:
         L.append("- Transfer: brief said roll."
                  + (f" You took a {g['hits_taken']}pt hit." if g["hits_taken"] else ""))
+    k = g.get("coach")
+    if k:
+        who = k.get("agent") or "the coach"
+        if k["captain"]:
+            brief_pts = c["brief_pts"] if c else None
+            verdict = ("agreed with the brief" if not k["overruled_captain"] or brief_pts is None
+                       else f"overruled the brief, {2 * (k['captain_pts'] - brief_pts):+d}")
+            L.append(f"- Staff ({who}): captain {name(k['captain'])} ({k['captain_pts']}pts) — {verdict}.")
+        if k["transfers"]:
+            for m in k["transfers"]:
+                L.append(f"- Staff transfer: {name(m['out'])} → {name(m['in'])}, worth {m['delta']:+d} "
+                         f"this week before any hit; {'you made it' if m['followed'] else 'you did not make it'}.")
+        elif not any("→" in str(u) for u in k["unmatched"]):
+            L.append("- Staff transfer: roll.")
+        if k["unmatched"]:
+            L.append(f"- Staff pick not graded, name not recognised: {', '.join(str(u) for u in k['unmatched'])}.")
+    if g["your_moves"]["n"]:
+        L.append(f"- Your {g['your_moves']['n']} transfer(s) were worth {g['your_moves']['delta']:+d} "
+                 f"this week after hits.")
 
     # Season to date
     weeks = [card[k] for k in sorted(card, key=int)]
@@ -1787,6 +1959,25 @@ def scorecard_lines(gw, picks, entry_history, pts, name):
         if trs:
             L.append(f"- Recommended transfers: {len(trs)}, worth {sum(m['delta'] for m in trs):+d} "
                      f"in their first week; you made {sum(m['followed'] for m in trs)}.")
+        mine = [w["your_moves"] for w in weeks if w.get("your_moves")]
+        if any(m["n"] for m in mine):
+            L.append(f"- Your transfers: {sum(m['n'] for m in mine)}, worth "
+                     f"{sum(m['delta'] for m in mine):+d} in their first week after hits.")
+        staff = [w for w in weeks if (w.get("coach") or {}).get("captain") and w.get("captain")]
+        if staff:
+            over = [w for w in staff if w["coach"]["overruled_captain"]]
+            L.append(f"- Staff captain over {len(staff)} graded week(s): staff "
+                     f"{sum(w['coach']['captain_pts'] for w in staff)}, brief "
+                     f"{sum(w['captain']['brief_pts'] for w in staff)}, you "
+                     f"{sum(w['captain']['your_pts'] for w in staff)}.")
+            if over:
+                L.append(f"- When the staff overruled the brief's captain ({len(over)} week(s)): staff "
+                         f"{sum(w['coach']['captain_pts'] for w in over)}, brief "
+                         f"{sum(w['captain']['brief_pts'] for w in over)}.")
+        smoves = [m for w in weeks for m in (w.get("coach") or {}).get("transfers", [])]
+        if smoves:
+            L.append(f"- Staff transfers: {len(smoves)}, worth {sum(m['delta'] for m in smoves):+d} "
+                     f"in their first week before hits.")
     L.append("")
     return L
 
@@ -1885,6 +2076,7 @@ def review(cfg, boot, fixtures):
         L.append("")
 
     # Transfers review
+    gw_transfers = []
     if transfers_made > 0:
         transfers_data = get(f"entry/{tid}/transfers/", optional=True) or []
         gw_transfers = [t for t in transfers_data if t.get("event") == gw]
@@ -1903,8 +2095,12 @@ def review(cfg, boot, fixtures):
             L.append("")
 
     # Grade the brief's own call for this gameweek and keep the running score.
+    squad_now = {p["element"] for p in picks}
     L += scorecard_lines(gw, picks, entry_history, player_gw_points,
-                         lambda i: elements.get(i, {}).get("web_name", "?"))
+                         lambda i: elements.get(i, {}).get("web_name", "?"),
+                         agent_pick=agent_pick_for(gw, cur.get("deadline_time")),
+                         resolve=lambda raw: resolve_name(raw, elements, teams, squad_now),
+                         made=[(t["element_out"], t["element_in"]) for t in gw_transfers])
 
     return "\n".join(L)
 
@@ -2264,13 +2460,14 @@ def main():
     ap.add_argument("--note", help="free-text note stored with the recorded squad")
     a = ap.parse_args()
 
-    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG
+    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG, AGENT_PICKS, ODDS
     if a.home:
         HOME = Path(a.home); CONFIG = HOME / "config.json"; STATE = HOME / "state.json"
         PLAYERS = HOME / "players.json"; BRIEFS = HOME / "briefs"; FIXTURES = HOME / "fixtures.md"
         OVERRIDE = HOME / "squad_override.json"
         DECISIONS = HOME / "decisions.json"; SCORECARD = HOME / "scorecard.json"
         PURCHASES = HOME / "purchase_prices.json"; TITLE_LOG = HOME / "title_race.json"
+        AGENT_PICKS = HOME / "agent_picks.json"; ODDS = HOME / "odds.json"
     HOME.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(exist_ok=True)
 
@@ -2441,6 +2638,7 @@ def main():
         rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts)
         log_title_race(rec["title_race"])
 
+    model["odds"] = load_odds(model["gw"])
     log_decision(rec, squad, source)
     text = brief(cfg, model, squad, source, d, standings, state, rec)
     out = BRIEFS / f"{datetime.now():%Y-%m-%d}.md"
@@ -2505,6 +2703,7 @@ def main():
             "recommendation": rec_json(rec),
             "free_hit": free_hit_json(rec.get("free_hit")) if rec else None,
             "title_race": title_race_json(rec.get("title_race")) if rec else None,
+            "outside": outside_json(model, squad, model.get("odds") or {}),
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,

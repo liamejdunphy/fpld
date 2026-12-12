@@ -45,8 +45,8 @@ WHERE d.gw = {gw} AND d.minutes > 0 ORDER BY d.points DESC
 ### Improve the model
 Suggest, but don't modify code without permission. Any change must be judged on walk-forward RMSE and top-20 picks, not in-sample fit, and nine or ten test weeks can't separate small differences:
 - **Minutes:** predicted minutes rather than a yes/no appearance; press-conference news from the scout
-- **Set pieces and penalties:** not in the data yet
-- **Bookmaker odds** for clean sheets and goalscorers, when a source is available
+- **Set pieces and penalties:** FPL's order is saved before each deadline in `~/.fpld/odds_history.json`. It has no past to test on yet; test it walk-forward once six or more gameweeks are stored.
+- **Bookmaker odds:** match odds (clean sheets, team goals) were tested over GW6–14 and did not improve player predictions, though they forecast clean sheets better than the model's fixture terms. Goalscorer odds are stored in the same history file from the first gameweek they were fetched; test them the same way before letting them rank anything.
 - **Variance:** a ceiling estimate for captaincy in AGGRESSIVE/SWING modes
 
 ## Output format

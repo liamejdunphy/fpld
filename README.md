@@ -75,6 +75,7 @@ The daily pipeline fires automatically via GitHub Actions:
 5. **Plan generation** — three 5-GW transfer sequences at different aggression levels
 6. **Title race** — your chance of winning the mini-league, from a simulation of the rest of the season
 7. **Free Hit planner** — while the chip is unused: what it is worth in each remaining gameweek, and the squad to play
+8. **Bookmakers and set pieces** — each match's expected goals and clean-sheet chances from bookmakers' odds, goalscorer prices near a deadline (needs a free `ODDS_API_KEY` secret from the-odds-api.com), and who is on penalties, free kicks and corners
 
 A GitHub Issue appears on your phone with the full brief. Claude reads it and scouts any flagged players autonomously.
 

@@ -34,6 +34,12 @@ python3 fpld_xpts.py --predict --league
 
 # Full-season fixture difficulty grid
 python3 fpld_brief.py --fixtures
+
+# Replay the season under different transfer thresholds (~1 min, read-only)
+python3 fpld_replay.py
+
+# Bookmakers' odds and set-piece takers for the brief (run before the brief)
+python3 fpld_odds.py --pull --print
 ```
 
 Override the data directory with `FPLD_HOME` env var or `--home` flag. Default is `~/.fpld/`.
@@ -56,6 +62,7 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - `title_race()` simulates the rest of the season for the mini-league and reports each manager's chance of finishing first ("Title race" in the brief, `title_race` in `brief.json`). Gameweeks inside the horizon are drawn player by player from `by_gw` xPts (gamma, variance = `dispersion` × mean, where `dispersion` is measured in `walk_forward()`), so shared players cancel. Later gameweeks use each manager's season form against the league from `league_state()`, shrunk by how much of the spread between managers exceeds luck. Weekly scores are rebuilt from `picks` × `player_gw` less hits; the `standings.event_total` column is not reliable. Chips and future transfers are not modelled. It informs the reader; `dial()` still sets the mode.
 - `log_decision()` writes each gameweek's call to `decisions.json`; `--review` grades it against what you did (`grade_decision()`), stores it in `scorecard.json` and prints the season scorecard.
 - `--review` writes the board report once a gameweek's matches are all played: `board_report_lines()` adds the league's week, the gap to the leader split by `gap_parts()` into players only one side fielded, captaincy and hits (the parts sum to the gap exactly), and the title chance now against a week ago from `title_race.json`. It reads `league.db`, so the league sync must run first.
+- The scorecard is three-way. The coach and manager end a gameweek decision with a hidden `<!-- fpld-pick {...} -->` line (rule 8 in `docs/agent-rules.md`); `.github/scripts/collect_picks.py` gathers those from bot comments into `agent_picks.json`; `agent_pick_for()` takes the last one before the deadline and `grade_agent()` scores its captain and transfers next to the brief's call and what you did, including the weeks the staff overruled the brief.
 - `diff()` compares today's model against `state.json` to detect overnight price changes and flag changes
 - `dial()` computes the risk mode (SHIELD/SAFE/BALANCED/AGGRESSIVE/SWING) from points-behind and gameweeks-left
 
@@ -75,6 +82,10 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - `predict_all()` produces xPts per player for next GW and 5-GW horizon, scaled by `availability()` for flagged players. Saved to `xpts_predictions.json` (with `_maturity` metadata, including the validation numbers). The brief ranks by xPts only when the file says the model is validated; otherwise heuristic scores rank proposals and xPts appear as a reference column.
 - `differential_xpts()` adjusts predictions using league EO: high-EO players are worth less (everyone benefits), low-EO players are where you gain ground.
 - Data stored in `~/.fpld/xpts.db` (SQLite): `player_gw_detail` (one row per player per fixture), `player_meta`, `player_history` (past seasons; no longer used for training).
+
+**`fpld_replay.py`** — replays past gameweeks for every squad in the league under `recommend_transfers()` with different `TRANSFER_BARS`, refitting the model walk-forward each week. Use it before changing the thresholds; it also reports whether moves delivered the gain the rule saw.
+
+**`fpld_odds.py`** — outside information, written to `odds.json` and shown in the brief as "Bookmakers and set pieces" (`outside` in `brief.json`). Match odds come from football-data.co.uk (no key); `implied_goals()` turns win/draw/win and over/under 2.5 prices into each side's expected goals and clean-sheet chance. Anytime-goalscorer odds come from The Odds API when `ODDS_API_KEY` is set, and `scorers_due()` limits them to a few pulls per gameweek because the free plan has 500 credits a month. Set-piece duty is FPL's own order from bootstrap. None of it feeds the xPts model or the call: match odds were tested walk-forward and did not improve player predictions, and the other two have no history yet. The last snapshot before each deadline is kept in `odds_history.json` so they can be tested later. The key travels in the request URL, so never print a URL from this file.
 
 **`.github/`** — `daily.yml` runs league sync, xPts, then the brief (in that order, so the brief reads today's predictions), opens the issue, and runs the scout and coach. `claude-*.yml` answer slash commands on the issue; each first runs `.github/scripts/thread_context.py`, which writes the whole comment thread and its images to `context/thread.md`, and ends with `post_reply.py`, which posts the answer or a failure notice. Agents may write only `data/squad_override.json`; a workflow step commits it. Prompts are not written in the workflows: `.github/scripts/build_prompt.py` assembles them from the role file in `.claude/agents/fpl-<role>.md` and the shared rules in `docs/agent-rules.md`, so local agents and GitHub agents get the same instructions. Edit those files, not the YAML. In CI `~/.fpld` is a symlink to `data/`, so the paths in the role files hold in both places.
 

@@ -243,6 +243,7 @@ def test_xpts():
 # ---------------------------------------------------------------- the call
 from fpld_brief import best_xi, pick_captain, recommend_transfers, grade_decision
 from fpld_brief import free_hit_squad, free_hit_plan, xi_points, sell_price, purchase_prices, title_race, gap_parts, week_points, board_report_lines
+from fpld_brief import resolve_name, grade_agent, agent_pick_for
 
 def _squad():
     spec = [("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)]
@@ -432,6 +433,51 @@ def test_board_report():
         fb.HOME, fb.TITLE_LOG = old_home, old_log
 
 
+def test_staff_scorecard():
+    import tempfile, pathlib, json as _json
+    import fpld_brief as fb
+    sys.path.insert(0, str(pathlib.Path(__file__).parent / ".github" / "scripts"))
+    import collect_picks
+    line = ('<!-- fpld-pick {"gw": 16, "captain": "Haaland", "vice": "Wirtz", '
+            '"transfers": [{"out": "N.Jackson", "in": "Calvert-Lewin"}], "chip": null} -->')
+    got = collect_picks.parse("Team sheet\n" + line + "\n<!-- fpld-pick {not json} -->")
+    assert len(got) == 1 and got[0]["gw"] == 16 and got[0]["transfers"] == [{"out": "N.Jackson", "in": "Calvert-Lewin"}]
+    assert collect_picks.parse('<!-- fpld-pick {"gw": "16", "captain": "X"} -->') == [], "gw must be a number"
+
+    teams = {1: "NEW", 2: "AVL"}
+    el = {1: {"id": 1, "web_name": "Barnes", "first_name": "Harvey", "second_name": "Barnes", "team": 1},
+          2: {"id": 2, "web_name": "Barnes", "first_name": "Ashley", "second_name": "Barnes", "team": 2},
+          3: {"id": 3, "web_name": "Ødegaard", "first_name": "Martin", "second_name": "Ødegaard", "team": 2},
+          4: {"id": 4, "web_name": "Haaland", "first_name": "Erling", "second_name": "Haaland", "team": 1}}
+    assert resolve_name("Odegaard", el, teams) == 3, "accents don't matter"
+    assert resolve_name("Barnes", el, teams) is None, "two players, no way to choose"
+    assert resolve_name("Barnes (AVL)", el, teams) == 2 and resolve_name("Barnes", el, teams, prefer={1}) == 1
+    assert resolve_name("Erling Haaland", el, teams) == 4 and resolve_name("Nobody", el, teams) is None
+
+    pts = {1: 2, 2: 0, 3: 9, 4: 6}.get
+    dec = {"captain": {"id": 4}, "transfers": []}
+    resolve = lambda raw: resolve_name(raw, el, teams, {1, 4})
+    g = grade_agent({"agent": "coach", "captain": "Odegaard", "transfers": [{"out": "Barnes", "in": "Odegaard"}]},
+                    dec, {3, 4}, pts, resolve)
+    assert g["captain"] == 3 and g["captain_pts"] == 9 and g["overruled_captain"]
+    assert g["transfers"] == [{"out": 1, "in": 3, "delta": 7, "followed": True}] and g["overruled_transfers"]
+    g = grade_agent({"captain": "Haaland", "transfers": [{"out": "Ghost", "in": "Barnes"}]}, dec, {4}, pts, resolve)
+    assert not g["overruled_captain"] and not g["transfers"] and g["unmatched"] == ["Ghost → Barnes"]
+
+    old = fb.AGENT_PICKS
+    fb.AGENT_PICKS = pathlib.Path(tempfile.mkdtemp()) / "agent_picks.json"
+    try:
+        fb.AGENT_PICKS.write_text(_json.dumps({
+            "a": {"gw": 16, "captain": "Early", "at": "2026-12-17T09:00:00Z"},
+            "b": {"gw": 16, "captain": "Late", "at": "2026-12-18T20:00:00Z"},
+            "c": {"gw": 16, "captain": "After", "at": "2026-12-19T12:00:00Z"},
+            "d": {"gw": 17, "captain": "Next", "at": "2026-12-18T21:00:00Z"}}))
+        assert agent_pick_for(16, "2026-12-19T11:00:00Z")["captain"] == "Late", "last pick before the deadline"
+        assert agent_pick_for(15, "2026-12-19T11:00:00Z") is None
+    finally:
+        fb.AGENT_PICKS = old
+
+
 def test_call():
     sq = _squad()
     val = {p["id"]: float(p["id"]) for p in sq}          # later ids rate higher
@@ -501,7 +547,8 @@ def main():
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
                      ("call", test_call), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
-                     ("board_report", test_board_report)]:
+                     ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
+                     ("odds", test_odds)]:
         try:
             fn()
             passed += 1
@@ -514,6 +561,105 @@ def main():
 
     print(f"\n{passed} passed, {failed} failed.")
     sys.exit(1 if failed else 0)
+
+
+# ---------------------------------------------------------------- odds
+
+def test_odds():
+    import math
+    from datetime import datetime, timedelta, timezone
+    import fpld_odds as O
+    import fpld_brief as B
+
+    # Fair odds built from known goals come back as those goals.
+    for hg, ag in ((1.9, 0.9), (1.0, 1.7), (1.4, 1.4)):
+        h, a, o = O.outcome_probs(hg, ag)
+        got = O.implied_goals(1 / h, 1 / (1 - h - a), 1 / a, 1 / o, 1 / (1 - o))
+        assert abs(got[0] - hg) < 0.02 and abs(got[1] - ag) < 0.02, f"implied goals {got} for {hg}, {ag}"
+    # A margin on every price does not move the answer much.
+    h, a, o = O.outcome_probs(1.9, 0.9)
+    got = O.implied_goals(0.95 / h, 0.95 / (1 - h - a), 0.95 / a, 0.95 / o, 0.95 / (1 - o))
+    assert abs(got[0] - 1.9) < 0.05 and abs(got[1] - 0.9) < 0.05, "margin removed"
+
+    boot = {"teams": [{"id": 1, "name": "Arsenal", "short_name": "ARS"},
+                      {"id": 2, "name": "Man Utd", "short_name": "MUN"},
+                      {"id": 3, "name": "Nott'm Forest", "short_name": "NFO"},
+                      {"id": 4, "name": "Spurs", "short_name": "TOT"}],
+            "elements": [
+                {"id": 10, "team": 1, "web_name": "Saka", "first_name": "Bukayo", "second_name": "Saka",
+                 "penalties_order": 1, "corners_and_indirect_freekicks_order": 2},
+                {"id": 11, "team": 1, "web_name": "Gabriel", "first_name": "Gabriel",
+                 "second_name": "dos Santos Magalhães"},
+                {"id": 12, "team": 2, "web_name": "B.Fernandes", "first_name": "Bruno",
+                 "second_name": "Borges Fernandes", "penalties_order": 1},
+                {"id": 13, "team": 2, "web_name": "Mount", "first_name": "Mason", "second_name": "Mount"}]}
+    look = O.club_lookup(boot)
+    for theirs, short in (("Man United", "MUN"), ("Manchester United", "MUN"), ("Tottenham", "TOT"),
+                          ("Tottenham Hotspur", "TOT"), ("Nott'm Forest", "NFO"),
+                          ("Nottingham Forest", "NFO"), ("Arsenal", "ARS")):
+        assert O.club_of(theirs, look) == short, f"club {theirs}"
+    assert O.club_of("Real Madrid", look) is None, "unknown club"
+
+    csv_text = ("Div,Date,HomeTeam,AwayTeam,AvgH,AvgD,AvgA,Avg>2.5,Avg<2.5\n"
+                "E0,13/12/2026,Arsenal,Man United,1.57,3.9,6,1.8,2.0\n"
+                "B1,13/12/2026,Genk,Leuven,1.6,4.1,5,1.6,2.3\n"
+                "E0,13/12/2026,Tottenham,Nott'm Forest,,,,,\n")
+    matches, unknown = O.parse_match_odds(csv_text, look)
+    assert list(matches) == ["ARS-MUN"] and not unknown, "one priced Premier League match"
+    m = matches["ARS-MUN"]
+    assert m["home_goals"] > m["away_goals"], "favourite expected to score more"
+    assert abs(m["home_cs"] - math.exp(-m["away_goals"])) < 0.01, "clean sheet from the other side's goals"
+
+    cands = boot["elements"]
+    assert O.match_player("Bukayo Saka", cands) == 10
+    assert O.match_player("Bruno Fernandes", cands) == 12, "middle names ignored"
+    assert O.match_player("Gabriel Magalhaes", cands) == 11, "accents ignored"
+    assert O.match_player("Someone Else", cands) is None
+    payload = {"bookmakers": [
+        {"key": "a", "markets": [{"key": O.SCORER_MARKET, "outcomes": [
+            {"name": "Yes", "description": "Bukayo Saka", "price": 2.5},
+            {"name": "Yes", "description": "Mason Mount", "price": 5.0},
+            {"name": "No", "description": "Bukayo Saka", "price": 1.5},
+            {"name": "Yes", "description": "Nobody Known", "price": 9.0}]}]},
+        {"key": "b", "markets": [{"key": O.SCORER_MARKET, "outcomes": [
+            {"name": "Bukayo Saka", "price": 2.0}]},
+            {"key": "h2h", "outcomes": [{"name": "Arsenal", "price": 1.5}]}]}]}
+    found, unmatched = O.parse_scorers(payload, cands)
+    assert abs(found[10]["p"] - 0.45) < 0.001 and found[10]["books"] == 2, f"median of two books {found[10]}"
+    assert found[13]["p"] == 0.2 and unmatched == {"Nobody Known"}, "one book, one unmatched name"
+
+    assert O.set_pieces(boot) == {10: {"pen": 1, "corner": 2}, 12: {"pen": 1}}, "set-piece duty"
+
+    # Credits: only near a deadline, and not every day.
+    now = datetime(2026, 12, 10, 12, tzinfo=timezone.utc)
+    ago = lambda h: {"scorers_pulled": (now - timedelta(hours=h)).isoformat()}
+    assert not O.scorers_due({}, now + timedelta(days=6), now), "too far from the deadline"
+    assert not O.scorers_due({}, now - timedelta(hours=1), now), "deadline passed"
+    assert O.scorers_due({}, now + timedelta(days=3), now), "first pull inside the window"
+    assert not O.scorers_due(ago(20), now + timedelta(days=3), now), "pulled yesterday"
+    assert O.scorers_due(ago(50), now + timedelta(days=1.5), now), "two days old"
+    assert O.scorers_due(ago(20), now + timedelta(hours=20), now), "deadline day refresh"
+    assert not O.scorers_due(ago(5), now + timedelta(hours=20), now), "already fresh on deadline day"
+
+    # The brief's section.
+    def pl(i, name, pos, club, opp, home, duty=None):
+        return {"id": i, "name": name, "pos": pos, "club": club, "price": 5.0, "duty": duty or {},
+                "run": [{"gw": 16, "opp": opp, "home": home, "fdr": 3}]}
+    saka, mount = pl(10, "Saka", "MID", "ARS", "MUN", True, {"pens": 1}), pl(13, "Mount", "MID", "MUN", "ARS", False)
+    model = {"gw": 16, "players": {10: saka, 13: mount}}
+    odds = {"matches": matches, "scorers": {"10": {"p": 0.45, "books": 2}}}
+    v = B.outside_view(saka, 16, odds)
+    assert v["goals"] == m["home_goals"] and v["cs"] == m["home_cs"] and v["score"] == 0.45, "home side view"
+    v = B.outside_view(mount, 16, odds)
+    assert v["goals"] == m["away_goals"] and v["cs"] == m["away_cs"] and v["score"] is None, "away side view"
+    text = "\n".join(B.render_outside(model, [saka, mount], odds))
+    assert "ARS v MUN" in text and "pens 1" in text and "Saka 45% (yours)" in text, "section content"
+    assert B.render_outside(model, [mount], {}) == [], "nothing known, no section"
+    assert "ODDS_API_KEY" in "\n".join(B.render_outside(model, [saka], {"matches": matches})), "says why no scorers"
+    j = B.outside_json(model, [saka], odds)
+    assert j["squad"][0]["set_pieces"] == {"pens": 1} and j["top_scorers"][0]["name"] == "Saka", "json"
+    print("  odds: OK")
+
 
 
 if __name__ == "__main__":
