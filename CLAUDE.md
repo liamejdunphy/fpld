@@ -37,6 +37,9 @@ python3 fpld_brief.py --fixtures
 
 # Replay the season under different transfer thresholds (~1 min, read-only)
 python3 fpld_replay.py
+
+# Bookmakers' odds and set-piece takers for the brief (run before the brief)
+python3 fpld_odds.py --pull --print
 ```
 
 Override the data directory with `FPLD_HOME` env var or `--home` flag. Default is `~/.fpld/`.
@@ -81,6 +84,8 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - Data stored in `~/.fpld/xpts.db` (SQLite): `player_gw_detail` (one row per player per fixture), `player_meta`, `player_history` (past seasons; no longer used for training).
 
 **`fpld_replay.py`** — replays past gameweeks for every squad in the league under `recommend_transfers()` with different `TRANSFER_BARS`, refitting the model walk-forward each week. Use it before changing the thresholds; it also reports whether moves delivered the gain the rule saw.
+
+**`fpld_odds.py`** — outside information, written to `odds.json` and shown in the brief as "Bookmakers and set pieces" (`outside` in `brief.json`). Match odds come from football-data.co.uk (no key); `implied_goals()` turns win/draw/win and over/under 2.5 prices into each side's expected goals and clean-sheet chance. Anytime-goalscorer odds come from The Odds API when `ODDS_API_KEY` is set, and `scorers_due()` limits them to a few pulls per gameweek because the free plan has 500 credits a month. Set-piece duty is FPL's own order from bootstrap. None of it feeds the xPts model or the call: match odds were tested walk-forward and did not improve player predictions, and the other two have no history yet. The last snapshot before each deadline is kept in `odds_history.json` so they can be tested later. The key travels in the request URL, so never print a URL from this file.
 
 **`.github/`** — `daily.yml` runs league sync, xPts, then the brief (in that order, so the brief reads today's predictions), opens the issue, and runs the scout and coach. `claude-*.yml` answer slash commands on the issue; each first runs `.github/scripts/thread_context.py`, which writes the whole comment thread and its images to `context/thread.md`, and ends with `post_reply.py`, which posts the answer or a failure notice. Agents may write only `data/squad_override.json`; a workflow step commits it. Prompts are not written in the workflows: `.github/scripts/build_prompt.py` assembles them from the role file in `.claude/agents/fpl-<role>.md` and the shared rules in `docs/agent-rules.md`, so local agents and GitHub agents get the same instructions. Edit those files, not the YAML. In CI `~/.fpld` is a symlink to `data/`, so the paths in the role files hold in both places.
 

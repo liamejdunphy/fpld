@@ -29,6 +29,7 @@ Give your pick first, in one line. Then up to two alternatives, each with the co
 - Weekly points are mostly noise. A gap under about 0.5 xPts is a tie; say so.
 - A hit costs 4 points. Quote the gain it buys over the horizon.
 - If a file is missing or a number looks wrong, say that. Don't fill the gap with a guess.
+- The brief's "Bookmakers and set pieces" section (`outside` in `brief.json`) gives each match's expected goals and clean-sheet chances, your players' goalscorer prices when they have been fetched, and who FPL lists on penalties, free kicks and corners. The call does not use any of it, so it is fair grounds for overruling the call: say which number moved you. Goalscorer prices include the bookmaker's margin; use them to rank players, not as probabilities.
 
 ## 6. Current sources beat memory
 

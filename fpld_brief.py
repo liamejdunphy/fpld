@@ -37,6 +37,7 @@ SCORECARD = HOME / "scorecard.json"
 PURCHASES = HOME / "purchase_prices.json"
 TITLE_LOG = HOME / "title_race.json"
 AGENT_PICKS = HOME / "agent_picks.json"
+ODDS = HOME / "odds.json"
 BRIEFS = HOME / "briefs"
 FIXTURES = HOME / "fixtures.md"
 UA = "Mozilla/5.0 fpld (personal use)"
@@ -213,6 +214,8 @@ def build(boot, fixtures, horizon):
             "chance": e.get("chance_of_playing_next_round"),
             "xgi90": num(e.get("expected_goal_involvements_per_90")),
             "defcon": num(e.get("defensive_contribution")),
+            "duty": {k: e.get(f) for k, f in (("pens", "penalties_order"), ("free kicks", "direct_freekicks_order"),
+                                              ("corners", "corners_and_indirect_freekicks_order")) if e.get(f)},
             "net_transfers": num(e.get("transfers_in_event")) - num(e.get("transfers_out_event")),
             "run": run,
             "fdr": mean(fdrs) if fdrs else 3.0,
@@ -1416,6 +1419,95 @@ def title_race_json(race):
 
 # ---------------------------------------------------------------- output
 
+# ------------------------------------------------- bookmakers and set pieces
+
+def load_odds(gw):
+    """odds.json from fpld_odds.py, if it is for this gameweek."""
+    try:
+        data = json.loads(ODDS.read_text())
+    except Exception:
+        return {}
+    return data if data.get("gw") == gw else {}
+
+
+def duty_str(p):
+    """'pens 1, corners 2': where FPL lists him in his club's set-piece order."""
+    return ", ".join(f"{k} {v}" for k, v in p.get("duty", {}).items())
+
+
+def outside_view(p, gw, odds):
+    """What the bookmakers say about one player's next match: his side's
+    expected goals, its clean-sheet chance and his own chance of scoring.
+    None for anything not priced. A double gameweek shows the first match."""
+    fx = next((x for x in p.get("run", []) if x["gw"] == gw), None)
+    out = {"goals": None, "cs": None, "score": None}
+    if fx:
+        key = f"{p['club']}-{fx['opp']}" if fx["home"] else f"{fx['opp']}-{p['club']}"
+        m = odds.get("matches", {}).get(key)
+        if m:
+            side = "home" if fx["home"] else "away"
+            out["goals"], out["cs"] = m[f"{side}_goals"], m[f"{side}_cs"]
+    s = odds.get("scorers", {}).get(str(p["id"]))
+    if s:
+        out["score"] = s["p"]
+    return out
+
+
+def render_outside(model, squad, odds):
+    """Bookmakers' view of the gameweek and set-piece duty in your squad.
+    Information for the reader and the agents; the call does not use it."""
+    gw = model["gw"]
+    matches, scorers = odds.get("matches", {}), odds.get("scorers", {})
+    takers = [p for p in squad if p.get("duty")]
+    if not matches and not scorers and not takers:
+        return []
+    L = [f"## Bookmakers and set pieces, GW{gw}", "",
+         "_For information: the call above does not use these. Match odds are from football-data.co.uk; "
+         "in testing they forecast clean sheets better than the model's own fixture terms._", ""]
+    if matches:
+        L += ["| Match | Expected goals | Clean sheet, home | Clean sheet, away |", "|---|---|---|---|"]
+        for m in matches.values():
+            L.append(f"| {m['home']} v {m['away']} | {m['home_goals']:.1f} – {m['away_goals']:.1f} | "
+                     f"{m['home_cs']:.0%} | {m['away_cs']:.0%} |")
+        L.append("")
+    if squad:
+        pct = lambda v: f"{v:.0%}" if v is not None else "–"
+        L += ["| Your player | Pos | Team goals | Clean sheet | To score | Set pieces |", "|---|---|---|---|---|---|"]
+        for p in sorted(squad, key=lambda x: (["GK", "DEF", "MID", "FWD"].index(x["pos"]), -x["price"])):
+            v = outside_view(p, gw, odds)
+            goals = f"{v['goals']:.1f}" if v["goals"] is not None else "–"
+            L.append(f"| {p['name']} | {p['pos']} | {goals} | {pct(v['cs'])} | {pct(v['score'])} | "
+                     f"{duty_str(p) or '–'} |")
+        L.append("")
+    if scorers:
+        mine = {p["id"] for p in squad}
+        top = sorted(((v["p"], model["players"][int(k)]) for k, v in scorers.items()
+                      if int(k) in model["players"]), key=lambda x: -x[0])[:8]
+        L += ["**Most likely to score:** " + ", ".join(
+            f"{p['name']} {pr:.0%}{' (yours)' if p['id'] in mine else ''}" for pr, p in top), "",
+              "_Scoring chances are the bookmakers' prices with their margin left in, so they run high. "
+              "Use them to rank players, not as true probabilities._", ""]
+    else:
+        L += ["_Goalscorer odds: none for this gameweek yet. They are fetched within four days of a "
+              "deadline, and need the ODDS_API_KEY secret._", ""]
+    return L
+
+
+def outside_json(model, squad, odds):
+    gw = model["gw"]
+    players = []
+    for p in squad:
+        v = outside_view(p, gw, odds)
+        players.append({"id": p["id"], "name": p["name"], "team_goals": v["goals"],
+                        "clean_sheet": v["cs"], "to_score": v["score"], "set_pieces": p.get("duty", {})})
+    top = sorted(((v["p"], int(k)) for k, v in odds.get("scorers", {}).items()
+                  if int(k) in model["players"]), reverse=True)[:15]
+    return {"matches": list(odds.get("matches", {}).values()), "squad": players,
+            "top_scorers": [{"id": i, "name": model["players"][i]["name"],
+                             "club": model["players"][i]["club"], "to_score": pr} for pr, i in top],
+            "matches_pulled": odds.get("matches_pulled"), "scorers_pulled": odds.get("scorers_pulled")}
+
+
 def run_str(p, n=5):
     if not p["run"]:
         return "no fixtures in window"
@@ -1607,6 +1699,8 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
         L += render_call(rec, H)
         if rec.get("free_hit"):
             L += render_free_hit(rec["free_hit"])
+
+    L += render_outside(model, squad, model.get("odds") or {})
 
     L += ["## Transfer options — nothing is applied", ""]
     if using_xpts:
@@ -2366,14 +2460,14 @@ def main():
     ap.add_argument("--note", help="free-text note stored with the recorded squad")
     a = ap.parse_args()
 
-    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG, AGENT_PICKS
+    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG, AGENT_PICKS, ODDS
     if a.home:
         HOME = Path(a.home); CONFIG = HOME / "config.json"; STATE = HOME / "state.json"
         PLAYERS = HOME / "players.json"; BRIEFS = HOME / "briefs"; FIXTURES = HOME / "fixtures.md"
         OVERRIDE = HOME / "squad_override.json"
         DECISIONS = HOME / "decisions.json"; SCORECARD = HOME / "scorecard.json"
         PURCHASES = HOME / "purchase_prices.json"; TITLE_LOG = HOME / "title_race.json"
-        AGENT_PICKS = HOME / "agent_picks.json"
+        AGENT_PICKS = HOME / "agent_picks.json"; ODDS = HOME / "odds.json"
     HOME.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(exist_ok=True)
 
@@ -2544,6 +2638,7 @@ def main():
         rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts)
         log_title_race(rec["title_race"])
 
+    model["odds"] = load_odds(model["gw"])
     log_decision(rec, squad, source)
     text = brief(cfg, model, squad, source, d, standings, state, rec)
     out = BRIEFS / f"{datetime.now():%Y-%m-%d}.md"
@@ -2608,6 +2703,7 @@ def main():
             "recommendation": rec_json(rec),
             "free_hit": free_hit_json(rec.get("free_hit")) if rec else None,
             "title_race": title_race_json(rec.get("title_race")) if rec else None,
+            "outside": outside_json(model, squad, model.get("odds") or {}),
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,
