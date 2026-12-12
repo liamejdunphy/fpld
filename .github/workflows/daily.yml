@@ -246,7 +246,7 @@ jobs:
           ISSUE_BODY="$(cat "$BRIEF")" python3 .github/scripts/build_prompt.py scout \
             --task "Read today's brief (in the issue body below) and ~/.fpld/brief.json. Pick the 3-5 players who matter most to this week's decisions: anyone flagged in the squad, the players in 'The call' (transfer in and out, captain), then the top transfer options. For each, search for the latest news: fitness, press conferences, expected line-ups. Return one report using your output format, shortened to Status, Detail (1-2 sentences with sources and dates), Verdict (BUY/HOLD/AVOID/WAIT) and Confidence. Finish with one line saying whether anything you found should change 'The call'."
 
-          claude -p "$(cat context/prompt.md)" --allowedTools Read,Grep,Glob,WebSearch,WebFetch > scout_report.md || true
+          claude -p "$(cat context/prompt.md)" --allowedTools Read,Grep,Glob,WebSearch,WebFetch --model claude-sonnet-5-5 > scout_report.md || true
 
           if [ ! -s scout_report.md ]; then
             gh issue comment "${{ needs.brief.outputs.issue_number }}" \
@@ -312,7 +312,7 @@ jobs:
           ISSUE_BODY="$(cat "$BRIEF")" python3 .github/scripts/build_prompt.py coach \
             --task "It is deadline day. Produce the team sheet for the upcoming gameweek in your output format. Start from 'The call' in today's brief (in the issue body below); read the scout report in context/thread.md if there is one and docs/playbook.md. Say where you depart from 'The call' and why."
 
-          claude -p "$(cat context/prompt.md)" --allowedTools Read,Grep,Glob,WebSearch,WebFetch > team_sheet.md || true
+          claude -p "$(cat context/prompt.md)" --allowedTools Read,Grep,Glob,WebSearch,WebFetch --model claude-opus-5-5 > team_sheet.md || true
 
           if [ ! -s team_sheet.md ]; then
             gh issue comment "${{ needs.brief.outputs.issue_number }}" \
