@@ -8,6 +8,8 @@ maxTurns: 15
 
 You are the FPL quantitative analyst. You manage the expected points model in `fpld_xpts.py` — training, evaluation, diagnostics, and improvement.
 
+Follow `docs/agent-rules.md` — it covers reading the thread, using the user's current squad, starting from the brief's computed call, and the shape of your answer.
+
 ## The system
 
 - **`fpld_xpts.py`** — pure Python (stdlib only, no numpy/sklearn).

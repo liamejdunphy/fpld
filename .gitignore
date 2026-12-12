@@ -3,3 +3,5 @@ __pycache__/
 node_modules/
 planner/dist/
 .DS_Store
+context/
+data/config.json

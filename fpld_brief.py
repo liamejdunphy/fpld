@@ -32,6 +32,8 @@ CONFIG = HOME / "config.json"
 STATE = HOME / "state.json"
 PLAYERS = HOME / "players.json"
 OVERRIDE = HOME / "squad_override.json"
+DECISIONS = HOME / "decisions.json"
+SCORECARD = HOME / "scorecard.json"
 BRIEFS = HOME / "briefs"
 FIXTURES = HOME / "fixtures.md"
 UA = "Mozilla/5.0 fpld (personal use)"
@@ -703,6 +705,270 @@ def generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode, free_transfe
     }
 
 
+# ---------------------------------------------------------------- the week's call
+
+def make_scorers(mode, xpts_data, using_xpts, H):
+    """Value functions for the horizon and for the next gameweek, bent by
+    the risk dial: AGGRESSIVE/SWING favour low league EO, SHIELD favours
+    high. Returns (xp, xp_next, label, use_diff, use_shield, has_diff)."""
+    has_diff = using_xpts and any(
+        "diff_xpts_horizon" in v for v in xpts_data.values() if isinstance(v, dict))
+    use_diff = has_diff and mode in ("AGGRESSIVE", "SWING")
+    use_shield = has_diff and mode == "SHIELD"
+
+    if not using_xpts:
+        return (lambda p: score(p, H)), captain_score, "score", False, False, False
+
+    def value(key, diff_key):
+        def f(p):
+            pred = xpts_data.get(p["id"])
+            if not pred:
+                return 0.0
+            if use_diff:
+                return pred.get(diff_key, pred[key])
+            if use_shield:   # high-EO picks are worth more to a leader
+                return pred[key] * (1.0 + pred.get("league_eo", 0.0) / 200.0)
+            return pred[key]
+        return f
+    return (value("xpts_horizon", "diff_xpts_horizon"), value("xpts", "diff_xpts"),
+            "xPts", use_diff, use_shield, has_diff)
+
+
+XI_MIN = {"GK": 1, "DEF": 3, "MID": 2, "FWD": 1}
+XI_MAX = {"GK": 1, "DEF": 5, "MID": 5, "FWD": 3}
+
+
+def best_xi(squad, value):
+    """Highest-valued legal XI. Returns (xi, bench); the bench is ordered
+    as FPL wants it: outfield substitutes best first, spare keeper last."""
+    ranked = sorted(squad, key=lambda p: -value(p))
+    xi, count = [], {k: 0 for k in XI_MIN}
+    for pos, need in XI_MIN.items():                 # formation minimums first
+        for p in [q for q in ranked if q["pos"] == pos][:need]:
+            xi.append(p)
+            count[pos] += 1
+    for p in ranked:                                 # then the best of the rest
+        if len(xi) == 11:
+            break
+        if p not in xi and count[p["pos"]] < XI_MAX[p["pos"]]:
+            xi.append(p)
+            count[p["pos"]] += 1
+    bench = [p for p in ranked if p not in xi]
+    bench.sort(key=lambda p: p["pos"] == "GK")       # stable: keeper to the back
+    order = ["GK", "DEF", "MID", "FWD"]
+    xi.sort(key=lambda p: (order.index(p["pos"]), -value(p)))
+    return xi, bench
+
+
+def league_captains(team_id):
+    """{element: number of rivals who captained him last gameweek}."""
+    db = HOME / "league.db"
+    if not db.exists():
+        return {}
+    try:
+        import sqlite3
+        conn = sqlite3.connect(db)
+        gw = conn.execute("SELECT MAX(gw) FROM picks").fetchone()[0]
+        rows = conn.execute("SELECT element, COUNT(*) FROM picks WHERE gw = ? AND is_captain = 1 "
+                            "AND entry_id != ? GROUP BY element", (gw, team_id)).fetchall()
+        conn.close()
+        return dict(rows)
+    except Exception:
+        return {}
+
+
+CLOSE = 0.5   # playbook: "within ~0.5 xPts" is close enough to call a tie
+
+
+def pick_captain(candidates, mode, value, rival_caps, using_xpts):
+    """Apply the playbook's dial to the armband. Returns (captain, vice, why).
+
+    template = the player most of your rivals captain. SHIELD and SAFE take
+    him. BALANCED takes the highest xPts. AGGRESSIVE goes off-template when
+    it costs under half a point. SWING goes contrarian within 1.5."""
+    if not candidates:
+        return None, None, "no available players"
+    ranked = sorted(candidates, key=lambda p: -value(p))
+    top = ranked[0]
+    capped = [p for p in candidates if rival_caps.get(p["id"])]
+    template = (max(capped, key=lambda p: (rival_caps[p["id"]], value(p))) if capped
+                else max(candidates, key=lambda p: (p["owned"], value(p))))
+    unit = "xPts" if using_xpts else "ceiling score"
+    n = rival_caps.get(template["id"], 0)
+    who = (f"{n} rival{'s' if n != 1 else ''} captained him last week" if n
+           else f"the most-owned option at {template['owned']:.0f}%")
+    gap = value(top) - value(template)
+
+    def others():
+        return [p for p in ranked if p["id"] != template["id"]]
+
+    if mode in ("SHIELD", "SAFE") or mode is None:
+        pick = template
+        why = f"{mode or 'No league data'}: template captain — {who}."
+        if top["id"] != template["id"] and using_xpts and gap > CLOSE:
+            why += (f" The model rates {top['name']} {gap:.1f} {unit} higher; the mode says "
+                    f"don't take that bet.")
+    elif mode == "BALANCED":
+        pick = top
+        why = (f"BALANCED: highest {unit}" +
+               (f", and also the template ({who})." if top["id"] == template["id"]
+                else f". {template['name']} is the template ({who}) and rates {gap:.1f} lower."))
+    else:  # AGGRESSIVE / SWING
+        limit = CLOSE if mode == "AGGRESSIVE" else 1.5
+        alts = [p for p in others() if not using_xpts or value(template) - value(p) <= limit]
+        if alts:
+            pick = alts[0]
+            why = (f"{mode}: off-template. {template['name']} is the template ({who}); "
+                   f"{pick['name']} is within {limit} {unit} and gains ground if he hauls.")
+        else:
+            pick = template
+            why = (f"{mode}: no alternative is within {limit} {unit} of {template['name']}, "
+                   f"so the armband stays on the template.")
+    vice = next((p for p in ranked if p["id"] != pick["id"]), None)
+    return pick, vice, why
+
+
+def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
+    """The transfer call for this week, or the case for rolling.
+
+    A move is judged by what it adds to your best XI over the horizon, so
+    upgrading a fourth substitute scores next to nothing. Thresholds follow
+    the playbook: one free transfer is worth keeping unless the gain is
+    real, rolling past three rarely is, and a hit must clear its 4 points
+    with room to spare and only in AGGRESSIVE or SWING."""
+    if not using_xpts:
+        return {"moves": [], "note": "No validated xPts model, so no automatic transfer call. "
+                                     "The options below are ranked by the heuristic."}
+    ft = (state or {}).get("free_transfers")
+    bank = (state or {}).get("bank")
+    ft_known = ft is not None
+    ft = 1 if ft is None else ft
+
+    def worth(sq):
+        xi, bench = best_xi(sq, xp)
+        return sum(xp(p) for p in xi) + 0.15 * sum(xp(p) for p in bench)
+
+    pool = [p for p in model["players"].values() if p["status"] == "a"]
+    by_pos = {pos: sorted([p for p in pool if p["pos"] == pos], key=lambda p: -xp(p))[:40]
+              for pos in POS_QUOTA}
+
+    def best_move(sq, money):
+        base, owned = worth(sq), {p["id"] for p in sq}
+        clubs = {}
+        for p in sq:
+            clubs[p["club"]] = clubs.get(p["club"], 0) + 1
+        best = None
+        for out in sq:
+            for cand in by_pos[out["pos"]]:
+                if cand["id"] in owned or cand["price"] > out["price"] + money + 1e-9:
+                    continue
+                if cand["club"] != out["club"] and clubs.get(cand["club"], 0) >= 3:
+                    continue
+                gain = worth([cand if p["id"] == out["id"] else p for p in sq]) - base
+                if best is None or gain > best["gain"]:
+                    best = {"out": out, "in": cand, "gain": gain}
+        return best
+
+    moves, sq, money, notes = [], list(squad), bank or 0.0, []
+    for n in range(2):                         # at most two moves a week
+        m = best_move(sq, money)
+        if not m:
+            break
+        free = n < ft
+        if free:
+            need = 2.0 if ft == 1 else 1.0 if ft <= 3 else 0.3
+        elif mode in ("AGGRESSIVE", "SWING"):
+            need = 6.0                          # the 4-point hit plus a margin for noise
+        else:
+            if n == 0:
+                notes.append(f"No free transfer and {mode or 'this mode'} rules out hits. Best "
+                             f"move would be {m['out']['name']} → {m['in']['name']} "
+                             f"({m['gain']:+.1f}), not worth −4.")
+            break
+        if m["gain"] < need:
+            if n == 0:
+                why = ("rolling gives you two next week" if ft == 1 else
+                       "nothing clears the bar" if free else "it doesn't cover the hit")
+                notes.append(f"Roll. The best move is {m['out']['name']} → {m['in']['name']} "
+                             f"({m['gain']:+.1f} xPts to your best XI over {H} gameweeks); "
+                             f"the bar with {ft} free transfer{'s' if ft != 1 else ''} is "
+                             f"{need:+.1f}, and {why}.")
+            break
+        money += m["out"]["price"] - m["in"]["price"]
+        sq = [m["in"] if p["id"] == m["out"]["id"] else p for p in sq]
+        moves.append({**m, "hit": not free, "bank_after": round(money, 1)})
+    if not ft_known:
+        notes.append("Free transfers are unknown, so this assumes one. Check before acting.")
+    if bank is None:
+        notes.append("Bank is unknown, so targets are limited to the outgoing player's price.")
+    if ft >= 4 and not moves:
+        notes.append("You are at or near the five-transfer cap; a rolled transfer is wasted at five.")
+    return {"moves": moves, "note": " ".join(notes), "squad_after": sq}
+
+
+def recommend(cfg, model, squad, state, mode, xpts_data, using_xpts):
+    """One computed call per gameweek: transfers (or roll), XI, bench, captain.
+    The agents explain and challenge this; they don't start from nothing."""
+    H = cfg["horizon"]
+    xp, xp_next, label, _, _, _ = make_scorers(mode, xpts_data, using_xpts, H)
+    plain_next = (lambda p: (xpts_data.get(p["id"]) or {}).get("xpts", 0.0)) if using_xpts else captain_score
+    tr = recommend_transfers(squad, model, state, mode, xp, using_xpts, H)
+    after = tr.pop("squad_after", squad)
+    xi, bench = best_xi(after, plain_next)
+    rivals = league_captains(cfg["team_id"])
+    cap, vice, why = pick_captain([p for p in xi if p["status"] == "a" and p["run"]],
+                                  mode, plain_next, rivals, using_xpts)
+    return {"gw": model["gw"], "mode": mode, "using_xpts": using_xpts,
+            "transfers": tr["moves"], "transfer_note": tr["note"],
+            "xi": xi, "bench": bench, "captain": cap, "vice": vice, "captain_why": why,
+            "value_next": plain_next}
+
+
+def rec_json(rec):
+    """The call as plain data, for brief.json and the decision log."""
+    if not rec:
+        return None
+    slim = lambda p: {"id": p["id"], "name": p["name"]} if p else None
+    return {"gw": rec["gw"], "mode": rec["mode"], "using_xpts": rec["using_xpts"],
+            "captain": slim(rec["captain"]), "vice": slim(rec["vice"]),
+            "captain_why": rec["captain_why"],
+            "xi": [slim(p) for p in rec["xi"]], "bench": [slim(p) for p in rec["bench"]],
+            "transfers": [{"out": slim(m["out"]), "in": slim(m["in"]),
+                           "gain": round(m["gain"], 2), "hit": m["hit"]} for m in rec["transfers"]],
+            "transfer_note": rec["transfer_note"]}
+
+
+def render_call(rec, H):
+    gw = rec["gw"]
+    v = rec["value_next"]
+    unit = "xPts" if rec["using_xpts"] else "score"
+    L = [f"## The call, GW{gw}", "",
+         "_Computed from the risk dial, your free transfers and the model. Nothing is applied._", ""]
+    if rec["transfers"]:
+        for m in rec["transfers"]:
+            cost = " for a −4 hit" if m["hit"] else ""
+            L.append(f"- **Transfer{cost}: {m['out']['name']} → {m['in']['name']}** "
+                     f"({m['in']['club']}, £{m['in']['price']:.1f}m) — {m['gain']:+.1f} xPts to your "
+                     f"best XI over {H} gameweeks, bank after £{m['bank_after']:.1f}m")
+        if rec["transfer_note"]:
+            L.append(f"- {rec['transfer_note']}")
+    else:
+        L.append(f"- **Transfer:** {rec['transfer_note'] or 'none'}")
+    if rec["captain"]:
+        vice = f", vice **{rec['vice']['name']}**" if rec["vice"] else ""
+        L.append(f"- **Captain: {rec['captain']['name']}**{vice} — {rec['captain_why']}")
+    rows = {}
+    for p in rec["xi"]:
+        rows.setdefault(p["pos"], []).append(f"{p['name']} {v(p):.1f}")
+    shape = "-".join(str(len(rows.get(pos, []))) for pos in ("DEF", "MID", "FWD"))
+    L.append(f"- **XI ({shape}), next-gameweek {unit} after each name:** "
+             + " | ".join(", ".join(rows.get(pos, [])) for pos in ("GK", "DEF", "MID", "FWD")))
+    L.append("- **Bench, in order:** "
+             + ", ".join(f"{i}. {p['name']} {v(p):.1f}" for i, p in enumerate(rec["bench"], 1)))
+    L.append("")
+    return L
+
+
 # ---------------------------------------------------------------- output
 
 def run_str(p, n=5):
@@ -711,7 +977,7 @@ def run_str(p, n=5):
     return " ".join(f"{x['opp'].upper() if x['home'] else x['opp'].lower()}({x['fdr']})" for x in p["run"][:n])
 
 
-def brief(cfg, model, squad, source, d, standings, state=None):
+def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
     gw, H = model["gw"], cfg["horizon"]
     L = [f"# fpld — {datetime.now().strftime('%A %-d %B %Y')}", ""]
 
@@ -877,50 +1143,13 @@ def brief(cfg, model, squad, source, d, standings, state=None):
     using_xpts = xpts_data is not None and xpts_mature
     xpts_available = xpts_data is not None  # immature model exists but not primary
 
-    # EO-aware scoring: use differential xPts when mode demands it
-    # AGGRESSIVE/SWING → favour low-EO (diff_xpts), SHIELD → favour high-EO (template)
-    has_diff = using_xpts and any(
-        "diff_xpts_horizon" in v for v in xpts_data.values() if isinstance(v, dict))
-    use_diff = has_diff and mode in ("AGGRESSIVE", "SWING")
-    use_shield = has_diff and mode == "SHIELD"
+    xp, xp_next, scoring_label, use_diff, use_shield, has_diff = make_scorers(
+        mode, xpts_data, using_xpts, H)
 
-    if using_xpts:
-        if use_diff:
-            def xp(p):
-                pred = xpts_data.get(p["id"])
-                return pred.get("diff_xpts_horizon", pred["xpts_horizon"]) if pred else 0.0
-            def xp_next(p):
-                pred = xpts_data.get(p["id"])
-                return pred.get("diff_xpts", pred["xpts"]) if pred else 0.0
-        elif use_shield:
-            # SHIELD: penalise low-EO picks — invert the differential
-            # eo_boost = xpts * (1 + league_eo/200) — high-EO picks score higher
-            def xp(p):
-                pred = xpts_data.get(p["id"])
-                if not pred: return 0.0
-                eo = pred.get("league_eo", 0.0)
-                return pred["xpts_horizon"] * (1.0 + eo / 200.0)
-            def xp_next(p):
-                pred = xpts_data.get(p["id"])
-                if not pred: return 0.0
-                eo = pred.get("league_eo", 0.0)
-                return pred["xpts"] * (1.0 + eo / 200.0)
-        else:
-            def xp(p):
-                pred = xpts_data.get(p["id"])
-                return pred["xpts_horizon"] if pred else 0.0
-            def xp_next(p):
-                pred = xpts_data.get(p["id"])
-                return pred["xpts"] if pred else 0.0
-        scoring_label = "xPts"
-    else:
-        def xp(p):
-            return score(p, H)
-        def xp_next(p):
-            return captain_score(p)
-        scoring_label = "score"
+    if rec and squad and not (squad and all(p["form"] == 0 for p in squad)):
+        L += render_call(rec, H)
 
-    L += ["## Proposed moves — nothing is applied", ""]
+    L += ["## Transfer options — nothing is applied", ""]
     if using_xpts:
         if use_diff:
             L.append("_Ranked by differential xPts — low league EO, high ceiling._")
@@ -1007,6 +1236,109 @@ def brief(cfg, model, squad, source, d, standings, state=None):
     return "\n".join(L)
 
 
+# ---------------------------------------------------------------- scorecard
+
+def _load(path):
+    try:
+        return json.loads(path.read_text()) if path.exists() else {}
+    except Exception:
+        return {}
+
+
+def log_decision(rec, squad, source):
+    """Remember what the brief called for this gameweek. Rewritten on every
+    run until the deadline, so the last one before it is what gets graded."""
+    if not rec:
+        return
+    log = _load(DECISIONS)
+    log[str(rec["gw"])] = {**rec_json(rec), "date": datetime.now().strftime("%Y-%m-%d"),
+                           "squad": [p["id"] for p in squad], "squad_source": source}
+    DECISIONS.write_text(json.dumps(log, ensure_ascii=False, indent=1))
+
+
+def grade_decision(dec, picks, entry_history, pts):
+    """Score one gameweek's call against what you did. Pure function of its
+    inputs so it can be tested without the API."""
+    final = {p["element"] for p in picks}
+    cap = next((p["element"] for p in picks if p.get("is_captain")), None)
+    out = {"mode": dec.get("mode"), "using_xpts": dec.get("using_xpts")}
+
+    rec_cap = (dec.get("captain") or {}).get("id")
+    if rec_cap and cap:
+        out["captain"] = {"brief": rec_cap, "brief_pts": pts(rec_cap),
+                          "yours": cap, "your_pts": pts(cap), "same": rec_cap == cap}
+
+    # The XI can only be compared when the brief was looking at the squad
+    # you ended up with.
+    rec_xi = [p["id"] for p in dec.get("xi", [])]
+    rec_15 = set(rec_xi) | {p["id"] for p in dec.get("bench", [])}
+    if rec_xi and rec_15 == final and rec_cap:
+        yours = sum(pts(p["element"]) * p.get("multiplier", 0) for p in picks)
+        out["xi"] = {"brief_pts": sum(pts(i) for i in rec_xi) + pts(rec_cap), "your_pts": yours}
+
+    moves = []
+    for m in dec.get("transfers", []):
+        i, o = m["in"]["id"], m["out"]["id"]
+        moves.append({"out": o, "in": i, "hit": m.get("hit", False),
+                      "followed": i in final and o not in final,
+                      "delta": pts(i) - pts(o) - (4 if m.get("hit") else 0)})
+    out["transfers"] = moves
+    out["rolled"] = not moves
+    out["hits_taken"] = int(num(entry_history.get("event_transfers_cost")))
+    return out
+
+
+def scorecard_lines(gw, picks, entry_history, pts, name):
+    """Grade this gameweek's call, save it, and report the season so far."""
+    dec = _load(DECISIONS).get(str(gw))
+    if not dec:
+        return []
+    card = _load(SCORECARD)
+    card[str(gw)] = g = grade_decision(dec, picks, entry_history, pts)
+    SCORECARD.write_text(json.dumps(card, indent=1))
+
+    L = ["### How the brief's call did", ""]
+    c = g.get("captain")
+    if c:
+        if c["same"]:
+            L.append(f"- Captain: you and the brief both had {name(c['yours'])} ({c['your_pts']}pts).")
+        else:
+            L.append(f"- Captain: brief said {name(c['brief'])} ({c['brief_pts']}pts), you went "
+                     f"{name(c['yours'])} ({c['your_pts']}pts) — "
+                     f"{2 * (c['your_pts'] - c['brief_pts']):+d} to you.")
+    x = g.get("xi")
+    if x:
+        L.append(f"- XI: the brief's eleven and captain would have scored {x['brief_pts']}, "
+                 f"yours scored {x['your_pts']} (the brief's figure has no auto-subs).")
+    for m in g["transfers"]:
+        did = "you made it" if m["followed"] else "you didn't make it"
+        L.append(f"- Transfer: brief said {name(m['out'])} → {name(m['in'])}; {did}. "
+                 f"This week it was worth {m['delta']:+d}.")
+    if g["rolled"]:
+        L.append("- Transfer: brief said roll."
+                 + (f" You took a {g['hits_taken']}pt hit." if g["hits_taken"] else ""))
+
+    # Season to date
+    weeks = [card[k] for k in sorted(card, key=int)]
+    caps = [w["captain"] for w in weeks if w.get("captain")]
+    xis = [w["xi"] for w in weeks if w.get("xi")]
+    trs = [m for w in weeks for m in w.get("transfers", [])]
+    if len(weeks) > 1:
+        L += ["", f"**Season scorecard ({len(weeks)} gameweeks graded)**", ""]
+        if caps:
+            L.append(f"- Captain points (before doubling): brief {sum(c['brief_pts'] for c in caps)}, "
+                     f"you {sum(c['your_pts'] for c in caps)}; "
+                     f"same pick in {sum(c['same'] for c in caps)} of {len(caps)} weeks.")
+        if xis:
+            L.append(f"- XI on the same squad: brief {sum(x['brief_pts'] for x in xis)}, "
+                     f"you {sum(x['your_pts'] for x in xis)} over {len(xis)} weeks.")
+        if trs:
+            L.append(f"- Recommended transfers: {len(trs)}, worth {sum(m['delta'] for m in trs):+d} "
+                     f"in their first week; you made {sum(m['followed'] for m in trs)}.")
+    L.append("")
+    return L
+
+
 # ---------------------------------------------------------------- post-GW review
 
 def review(cfg, boot, fixtures):
@@ -1076,10 +1408,12 @@ def review(cfg, boot, fixtures):
                  f"{player_gw_points(vice_id)}pts")
 
     # Best captain among squad
-    squad_pts = [(p["element"], player_gw_points(p["element"])) for p in picks]
+    # A keeper is never a real captaincy option, so don't count him as a miss.
+    squad_pts = [(p["element"], player_gw_points(p["element"])) for p in picks
+                 if elements.get(p["element"], {}).get("element_type") != 1]
     best_cap = max(squad_pts, key=lambda x: x[1])
     best_el = elements.get(best_cap[0], {})
-    if best_cap[0] != captain_id:
+    if best_cap[0] != captain_id and best_cap[1] > player_gw_points(captain_id):
         L.append(f"**Best captain would have been:** {best_el.get('web_name', '?')} "
                  f"({best_cap[1]}pts, +{best_cap[1] * 2 - captain_pts}pts swing)")
     else:
@@ -1114,17 +1448,9 @@ def review(cfg, boot, fixtures):
                          f"{'📈' if delta > 0 else '📉' if delta < 0 else '➡️'} {delta:+d}pts")
             L.append("")
 
-    # Compare against planned captain from previous brief
-    if prev_brief and prev_brief.get("gw") == gw:
-        caps = prev_brief.get("captain_shortlist", [])
-        if caps:
-            rec = caps[0]  # top recommendation
-            rec_id = rec.get("id")
-            if rec_id and rec_id != captain_id:
-                rec_pts = player_gw_points(rec_id)
-                L.append(f"**Brief recommended:** {rec['name']} as captain "
-                         f"({rec_pts}pts vs your {player_gw_points(captain_id)}pts)")
-                L.append("")
+    # Grade the brief's own call for this gameweek and keep the running score.
+    L += scorecard_lines(gw, picks, entry_history, player_gw_points,
+                         lambda i: elements.get(i, {}).get("web_name", "?"))
 
     return "\n".join(L)
 
@@ -1359,11 +1685,12 @@ def main():
     ap.add_argument("--note", help="free-text note stored with the recorded squad")
     a = ap.parse_args()
 
-    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE
+    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD
     if a.home:
         HOME = Path(a.home); CONFIG = HOME / "config.json"; STATE = HOME / "state.json"
         PLAYERS = HOME / "players.json"; BRIEFS = HOME / "briefs"; FIXTURES = HOME / "fixtures.md"
         OVERRIDE = HOME / "squad_override.json"
+        DECISIONS = HOME / "decisions.json"; SCORECARD = HOME / "scorecard.json"
     HOME.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(exist_ok=True)
 
@@ -1520,7 +1847,18 @@ def main():
     prev = json.loads(STATE.read_text()) if STATE.exists() else None
     d = diff(model, prev)
 
-    text = brief(cfg, model, squad, source, d, standings, state)
+    # One dial reading and one computed call, shared by the brief, brief.json
+    # and the decision log.
+    xpts_data, xpts_mature = load_xpts()
+    using_xpts = xpts_data is not None and xpts_mature
+    mode = None
+    me = next((r for r in standings if r.get("entry") == cfg["team_id"]), None)
+    if me and standings:
+        mode, _ = dial(standings[0]["total"] - me["total"], 38 - model["finished"], gw=model["gw"])
+    rec = recommend(cfg, model, squad, state, mode, xpts_data, using_xpts) if squad else None
+
+    log_decision(rec, squad, source)
+    text = brief(cfg, model, squad, source, d, standings, state, rec)
     out = BRIEFS / f"{datetime.now():%Y-%m-%d}.md"
     out.write_text(text)
 
@@ -1580,6 +1918,7 @@ def main():
             "xpts_mature": xpts_mature,
             "squad_source": source,
             "squad_state": state,
+            "recommendation": rec_json(rec),
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,
