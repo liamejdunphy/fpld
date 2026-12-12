@@ -55,6 +55,7 @@ jobs:
           # What the brief called each gameweek, and how those calls scored
           cp -f data/decisions.json ~/.fpld/decisions.json 2>/dev/null || true
           cp -f data/scorecard.json ~/.fpld/scorecard.json 2>/dev/null || true
+          cp -f data/purchase_prices.json ~/.fpld/purchase_prices.json 2>/dev/null || true
 
       # League sync and xPts come first so the brief is written from
       # today's predictions, not yesterday's.
@@ -124,6 +125,7 @@ jobs:
           cp -f ~/.fpld/brief.json data/brief.json 2>/dev/null || true
           cp -f ~/.fpld/decisions.json data/decisions.json 2>/dev/null || true
           cp -f ~/.fpld/scorecard.json data/scorecard.json 2>/dev/null || true
+          cp -f ~/.fpld/purchase_prices.json data/purchase_prices.json 2>/dev/null || true
 
           git add data/
           git diff --cached --quiet || git commit -m "Daily brief $(date +%Y-%m-%d)"

@@ -84,6 +84,6 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 
 - The FPL API is undocumented and field names change between seasons. If a stat reads zero across the board, a field was likely renamed.
 - `norm()` handles accent-insensitive matching (Ødegaard → Odegaard, Dúbravka → Dubravka) using Unicode decomposition plus a manual transliteration table for Nordic/special characters.
-- Selling price isn't exposed by the API, so budget math uses current price and drifts once players rise.
+- Selling price isn't exposed by the API, so `purchase_prices()` rebuilds what you paid: the latest transfer in from `entry/{id}/transfers/` (Free Hit weeks skipped), or the first-gameweek value from `element-summary` for original picks (cached in `purchase_prices.json`). `sell_price()` applies FPL's rule (half of any rise, rounded down). Every budget uses `sell(p)`: transfers, plans, options and the Free Hit planner. A player recorded with `--squad-swap` since the last deadline is taken at today's price.
 - Price-change pressure uses net transfers as a proxy — FPL's real formula is private.
 - The playbook (`docs/playbook.md`) defines the risk-dial mechanic and chip strategy that the scripts implement. The dial logic in code must stay consistent with the playbook thresholds.
