@@ -76,9 +76,8 @@ Two workflows are included:
 
 - **`daily.yml`** — wakes hourly; `.github/scripts/gate.py` decides which wake-ups write a brief. Brief + league sync + xPts. Creates a
   GitHub Issue labelled `daily-brief`.
-- **`deadline.yml`** — runs 6 hours before typical deadlines (Fri 12:30 UTC,
-  Sat 05:00 UTC). Creates a combined brief + league report Issue labelled
-  `deadline-pack`.
+- **`deadline.yml`** — manual only. It starts `daily.yml` with the issue labelled
+  `deadline-pack`, for when you want a team sheet outside the automatic deadline run.
 
 All databases are persisted in `data/` between runs — league history, xPts
 training data, and model weights accumulate automatically.
