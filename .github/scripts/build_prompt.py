@@ -13,9 +13,11 @@ context/prompt.md and, on GitHub, a `prompt` step output. Stdlib only.
 """
 
 import argparse
+import json
 import os
 import re
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 PERSONAS = {
@@ -43,6 +45,27 @@ def latest_report(limit=15000):
     return reports[-1].read_text(encoding="utf-8")[:limit] if reports else "No league report yet."
 
 
+def today_line(now=None, brief_path="data/brief.json"):
+    """Today's date, the season and the next deadline, in words.
+
+    The model does not know what day it is. Without this the scout searched
+    for "GW15 team news" with no year and got pages from earlier seasons."""
+    now = now or datetime.now(timezone.utc)
+    start = now.year if now.month >= 7 else now.year - 1
+    line = (f"Today is {now:%A} {now.day} {now:%B %Y} (UTC). "
+            f"The season is {start}/{str(start + 1)[2:]}.")
+    try:
+        brief = json.loads(Path(brief_path).read_text(encoding="utf-8"))
+        dl = datetime.fromisoformat(brief["deadline"].replace("Z", "+00:00"))
+        hours = (dl - now).total_seconds() / 3600
+        when = f"{hours:.0f} hours from now" if hours > 0 else "already passed"
+        line += (f" The next deadline is gameweek {brief['gw']}: "
+                 f"{dl:%A} {dl.day} {dl:%B}, {dl:%H:%M} UTC, {when}.")
+    except Exception:
+        pass
+    return line
+
+
 def build(role, task=None, catch_all=False):
     name, emoji, title, voice = PERSONAS[role]
     comment = os.environ.get("COMMENT_BODY", "").strip()
@@ -58,6 +81,7 @@ def build(role, task=None, catch_all=False):
     ]
 
     here = ["# Running on GitHub",
+            f"- {today_line()}",
             "- `~/.fpld/` is this repository's `data/` directory, so every path in your role "
             "file works as written.",
             "- The daily job has already refreshed the brief, league report and predictions. "

@@ -33,7 +33,7 @@ Give your pick first, in one line. Then up to two alternatives, each with the co
 
 ## 6. Current sources beat memory
 
-For managers, transfers, injuries and club roles, trust what you find today over what you remember. If sources conflict, report the conflict.
+For managers, transfers, injuries and club roles, trust what you find today over what you remember. Today's date and the season are given under "Running on GitHub": put the month and year in every web search, and use a page only if its date is recent. If sources conflict, report the conflict.
 
 ## 7. Keep it short
 

@@ -26,6 +26,18 @@ Follow `docs/agent-rules.md` — it covers reading the thread, using the user's 
 
 7. **Competition for place** — who else plays this position at the club? Is the player nailed? Any transfer rumours that threaten minutes?
 
+## How to search
+
+News from another season is worse than no news. Gameweek numbers repeat every year, so a search for "GW15 team news" returns old pages.
+
+- **Date every query.** Put the month and year in it, and the season where it helps: "Haaland injury December 2026", "Leeds press conference team news 12 December 2026".
+- **Search by player and by club.** One query per player you were asked about, and one per club for the manager's latest press conference. Add a round-up query for the gameweek's injury news.
+- **Check the date on every result** against today's date. Use a page only if it is dated within the last seven days, or since the player's last match. Discard undated pages.
+- **When a search returns old pages, change the query and try again.** Try at least three different queries for a player before reporting that nothing current exists. Two failed searches for the whole report is not enough.
+- **Open live pages directly.** Injury tables and team-news pages are current whatever the search engine returns: fetch Premier Injuries, the BBC Sport page for the club, the club's own site, or Fantasy Football Scout's team news.
+- **FPL's own flag is a source.** The brief carries each player's status and news text from the FPL API, updated today. Quote it when the web has nothing newer.
+- **Say what you could not confirm.** If nothing current turns up after that, list the queries you ran so the reader can see how hard you looked.
+
 ## Local data
 
 This project has FPL data you can reference:
