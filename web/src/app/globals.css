@@ -15,7 +15,8 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .cols { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
 .col { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-.stack { display: flex; flex-direction: column; gap: 14px; }
+.key { margin-top: 8px; }
+.vstack { display: flex; flex-direction: column; gap: 14px; }
 .side { flex: 1 1 230px; display: flex; flex-direction: column; gap: 8px; }
 .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .pnl { background: var(--panel); border: 3px solid; border-color: var(--edge-light) var(--edge-dark) var(--edge-dark) var(--edge-light); padding: 14px 16px; }
@@ -55,7 +56,7 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .shirt { background: none; border: 0; padding: 2px; margin: 0; cursor: pointer; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; min-height: 44px; }
 .portrait { display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--ground); border: 3px solid; box-sizing: border-box; }
 .portrait img { display: block; image-rendering: pixelated; }
-.who { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.who { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
 .swap { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; padding: 10px 0; border-bottom: 2px solid var(--edge-dark); }
 .swap:last-child { border-bottom: 0; }
 .swap .from { flex: 0 0 200px; display: flex; gap: 10px; align-items: center; }
@@ -66,7 +67,24 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .shirt[aria-pressed="true"] { background: rgba(255, 255, 255, 0.16); outline: 2px solid #FFFFFF; }
 .lnk { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; min-height: 30px; }
 .empty { color: var(--ink-soft); }
-pre.report { margin: 0; font: inherit; white-space: pre-wrap; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: stretch; }
+.foot { margin-top: 8px; } .small { font-size: 0.86em; }
+.t.tight th, .t.tight td { white-space: normal; }
+.cells > .go { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.report { display: flex; flex-direction: column; gap: 8px; }
+.report ul { margin: 0; padding-left: 1.1em; } .report li { margin-bottom: 2px; }
+.lead { font-size: 1.25em; }
+.leadrow { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; } .leadrow .hd { margin: 0; }
+.status { min-height: 1.2em; margin: 6px 0 8px; }
+.subs .label { margin-bottom: 4px; }
+.t.tight .nw { white-space: nowrap; }
+.tabs { display: flex; flex-direction: column; gap: 10px; }
+.tabstrip { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { min-height: 36px; padding: 6px 10px; background: var(--button); border: 3px solid; border-color: var(--button-edge) var(--edge-dark) var(--edge-dark) var(--button-edge); color: var(--ink); font-family: var(--display); font-size: 10px; cursor: pointer; }
+.tab:hover { background: var(--button-hover); color: var(--accent); }
+.tab[aria-selected="true"], .tab[aria-pressed="true"] { background: var(--ink); color: var(--panel-deep); }
+.tab:disabled { color: var(--ink-soft); opacity: 0.5; cursor: default; }
+.pager { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 8px; }
 .shirt { flex: 1 1 0; min-width: 0; max-width: 130px; text-align: center; }
 .shirt .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; white-space: nowrap; }
 @media (max-width: 640px) {
@@ -95,3 +113,27 @@ pre.report { margin: 0; font: inherit; white-space: pre-wrap; }
   .t.stack .fx { margin-bottom: 3px; }
   .bar { width: 80px; }
 }
+
+/* On a desktop each screen is sized to fit without scrolling: slightly smaller type and tighter panels. */
+@media (min-width: 1000px) {
+  body { font-size: 20px; }
+  .page { padding: 12px 20px; }
+  .wrap, .main, .cols, .col, .grid3 { gap: 10px; }
+  .pnl { padding: 10px 14px; }
+  .hd { margin-bottom: 6px; }
+  .top { padding-top: 8px; padding-bottom: 8px; }
+  .side { flex: 0 0 210px; gap: 6px; }
+  .side .btn { min-height: 38px; padding: 9px 12px; }
+  .cols { flex-wrap: nowrap; }
+  .big { font-size: 26px; } .huge { font-size: 38px; }
+  .t th, .t td { padding-top: 1px; padding-bottom: 1px; }
+  .pitch { padding: 10px 6px; gap: 8px; font-size: 18px; margin-bottom: 8px; }
+  .subs { padding: 6px; font-size: 18px; }
+  .shirt svg { width: 48px; height: 45px; }
+  .swap { padding: 4px 0; } .swap .to { gap: 6px; }
+  .deskhide { display: none; }
+  .key { font-size: 17px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t .fx { font-size: 16px; line-height: 1.15; } .t .mins { font-size: 18px; }
+  .t.stack th, .t.stack td { padding-top: 0; padding-bottom: 0; line-height: 1.25; }
+}
+@media (max-width: 999px) { .deskonly { display: none; } }

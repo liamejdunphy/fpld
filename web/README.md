@@ -36,6 +36,12 @@ Set `FPLD_DATA` to read a data directory other than `../data`.
 - Transfer shortlists and the board report as data (the brief writes them as markdown only).
 - The teletext skin.
 
+## Layout rule
+
+On a desktop (1000 px wide and up) every tab is sized to fit a 1280 x 720 window without scrolling. When a screen has more than fits, it is split with sub-tabs (`Tabs` in `src/components/Tabs.tsx`) or shown a few rows at a time (`Paged`), not allowed to grow. On a phone the same content stacks and scrolls down; nothing scrolls sideways.
+
+The Board room reads the review markdown through `src/lib/report.ts`, which splits it into sections of tables, lists and lines; each section becomes a panel.
+
 ## Player portraits
 
 `npm run portraits` (also run before `dev` and `build`) draws a 16 x 16 portrait for every player the brief names: your squad, the transfer shortlists, the plans and the Free Hit squad. They appear in the player file on Team and in the shortlists on Transfers; the pitch keeps shirts.

@@ -12,7 +12,7 @@ export interface SquadPlayer {
 export interface Named { id: number; name: string }
 export interface Recommendation {
   gw: number; mode: string; captain: Named; vice: Named; captain_why: string;
-  xi: Named[]; bench: Named[]; transfers: { out: Named; in: Named }[]; transfer_note: string;
+  xi: Named[]; bench: Named[]; transfers: { out: Named; in: Named; gain?: number; hit?: boolean }[]; transfer_note: string;
 }
 export interface Availability {
   id: number; name: string; club: string; pos: Pos; status: string; chance: number | null;

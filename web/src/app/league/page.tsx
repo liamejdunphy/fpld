@@ -10,7 +10,7 @@ export default function League() {
   const rows = standings(race?.table ?? [], teamId());
   return (
     <Shell title="LEAGUE">
-      <Panel title="FROM THE STAFF" tone="note"><StaffNotes notes={loadStaffNotes()} about="league" fallback="analyst" /></Panel>
+      <StaffNotes notes={loadStaffNotes()} about="league" />
       <Panel title={`LEAGUE TABLE · BEFORE GAMEWEEK ${brief.gw}`}>
         {rows.length ? (
           <div className="scroll"><table className="t stack">

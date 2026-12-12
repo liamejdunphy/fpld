@@ -43,9 +43,14 @@ export function StaffLine({ who, when, text }: { who: Who; when: string; text: s
   );
 }
 
-/** What the staff said about one subject, or an honest empty state. */
-export function StaffNotes({ notes, about, fallback }: { notes: StaffNote[]; about: string; fallback: Who }) {
+/** What the staff said about one subject, as a panel. Nothing at all when they have said nothing: the Office inbox says so once. */
+export function StaffNotes({ notes, about }: { notes: StaffNote[]; about: string }) {
   const mine = notes.filter((n) => n.about === about);
-  if (!mine.length) return <StaffLine who={fallback} when="nothing on file" text="No report for this gameweek yet." />;
-  return <div className="stack">{mine.map((n, i) => <StaffLine key={i} who={n.who} when={n.when} text={n.text} />)}</div>;
+  if (!mine.length) return null;
+  return (
+    <section className="pnl note">
+      <h2 className="hd">FROM THE STAFF</h2>
+      <div className="vstack">{mine.map((n, i) => <StaffLine key={i} who={n.who} when={n.when} text={n.text} />)}</div>
+    </section>
+  );
 }
