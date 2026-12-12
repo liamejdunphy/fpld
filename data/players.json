@@ -74,7 +74,7 @@
   "full_name": "Cristhian Mosquera",
   "club": "ARS",
   "pos": "DEF",
-  "price": 5.1
+  "price": 5.0
  },
  "12": {
   "web_name": "Saka",
@@ -186,7 +186,7 @@
   "full_name": "Ezri Konsa Ngoyo",
   "club": "ARS",
   "pos": "DEF",
-  "price": 4.8
+  "price": 4.7
  },
  "452": {
   "web_name": "Bruno G.",
@@ -333,7 +333,7 @@
   "full_name": "George Hemmings",
   "club": "AVL",
   "pos": "MID",
-  "price": 4.3
+  "price": 4.2
  },
  "52": {
   "web_name": "Alysson",
@@ -872,14 +872,14 @@
   "full_name": "Bart Verbruggen",
   "club": "BHA",
   "pos": "GK",
-  "price": 4.8
+  "price": 4.9
  },
  "111": {
   "web_name": "Steele",
   "full_name": "Jason Steele",
   "club": "BHA",
   "pos": "GK",
-  "price": 3.9
+  "price": 3.8
  },
  "113": {
   "web_name": "F.Kadıoğlu",
@@ -963,7 +963,7 @@
   "full_name": "Pascal Groß",
   "club": "BHA",
   "pos": "MID",
-  "price": 6.4
+  "price": 6.3
  },
  "125": {
   "web_name": "Georginio",
@@ -1047,7 +1047,7 @@
   "full_name": "Charalampos Kostoulas",
   "club": "BHA",
   "pos": "FWD",
-  "price": 5.5
+  "price": 5.4
  },
  "139": {
   "web_name": "Ferguson",
@@ -1068,7 +1068,7 @@
   "full_name": "Luka Vušković",
   "club": "BHA",
   "pos": "DEF",
-  "price": 5.4
+  "price": 5.5
  },
  "594": {
   "web_name": "David",
@@ -2034,7 +2034,7 @@
   "full_name": "Hayden Hackney",
   "club": "EVE",
   "pos": "MID",
-  "price": 5.3
+  "price": 5.2
  },
  "248": {
   "web_name": "Beto",
@@ -2482,7 +2482,7 @@
   "full_name": "Matt Targett",
   "club": "HUL",
   "pos": "DEF",
-  "price": 3.9
+  "price": 3.8
  },
  "563": {
   "web_name": "Morita",
@@ -2734,7 +2734,7 @@
   "full_name": "Chuba Akpom",
   "club": "IPS",
   "pos": "FWD",
-  "price": 5.0
+  "price": 4.9
  },
  "321": {
   "web_name": "Walle Egeli",
@@ -2776,7 +2776,7 @@
   "full_name": "Daizen Maeda",
   "club": "IPS",
   "pos": "MID",
-  "price": 5.2
+  "price": 5.1
  },
  "564": {
   "web_name": "Scherpen",
@@ -3294,7 +3294,7 @@
   "full_name": "Bradley Barcola",
   "club": "LIV",
   "pos": "MID",
-  "price": 8.1
+  "price": 8.0
  },
  "678": {
   "web_name": "Chambers",
@@ -3315,7 +3315,7 @@
   "full_name": "Iliman Ndiaye",
   "club": "MCI",
   "pos": "MID",
-  "price": 5.7
+  "price": 5.6
  },
  "384": {
   "web_name": "Donnarumma",
@@ -3427,7 +3427,7 @@
   "full_name": "Jérémy Doku",
   "club": "MCI",
   "pos": "MID",
-  "price": 7.5
+  "price": 7.4
  },
  "402": {
   "web_name": "Rodrigo",
@@ -3672,14 +3672,14 @@
   "full_name": "Bryan Mbeumo",
   "club": "MUN",
   "pos": "MID",
-  "price": 7.7
+  "price": 7.6
  },
  "428": {
   "web_name": "Cunha",
   "full_name": "Matheus Santos Carneiro da Cunha",
   "club": "MUN",
   "pos": "MID",
-  "price": 7.7
+  "price": 7.8
  },
  "429": {
   "web_name": "Rashford",

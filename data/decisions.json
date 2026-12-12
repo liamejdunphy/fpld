@@ -1,0 +1,114 @@
+{
+ "15": {
+  "gw": 15,
+  "mode": "SAFE",
+  "using_xpts": true,
+  "captain": {
+   "id": 411,
+   "name": "Haaland"
+  },
+  "vice": {
+   "id": 115,
+   "name": "De Cuyper"
+  },
+  "captain_why": "SAFE: template captain — 3 rivals captained him last week.",
+  "xi": [
+   {
+    "id": 109,
+    "name": "Verbruggen"
+   },
+   {
+    "id": 115,
+    "name": "De Cuyper"
+   },
+   {
+    "id": 330,
+    "name": "Bogle"
+   },
+   {
+    "id": 112,
+    "name": "Van Hecke"
+   },
+   {
+    "id": 453,
+    "name": "Barnes"
+   },
+   {
+    "id": 124,
+    "name": "Groß"
+   },
+   {
+    "id": 480,
+    "name": "Gibbs-White"
+   },
+   {
+    "id": 366,
+    "name": "Wirtz"
+   },
+   {
+    "id": 411,
+    "name": "Haaland"
+   },
+   {
+    "id": 379,
+    "name": "Isak"
+   },
+   {
+    "id": 166,
+    "name": "N.Jackson"
+   }
+  ],
+  "bench": [
+   {
+    "id": 8,
+    "name": "Calafiori"
+   },
+   {
+    "id": 68,
+    "name": "Tavernier"
+   },
+   {
+    "id": 176,
+    "name": "Dasilva"
+   },
+   {
+    "id": 58,
+    "name": "Forster"
+   }
+  ],
+  "transfers": [
+   {
+    "out": {
+     "id": 391,
+     "name": "Gvardiol"
+    },
+    "in": {
+     "id": 330,
+     "name": "Bogle"
+    },
+    "gain": 4.06,
+    "hit": false
+   }
+  ],
+  "transfer_note": "",
+  "date": "2026-12-12",
+  "squad": [
+   109,
+   8,
+   391,
+   115,
+   480,
+   366,
+   453,
+   68,
+   411,
+   166,
+   379,
+   58,
+   124,
+   112,
+   176
+  ],
+  "squad_source": "API (GW14 picks) — transfers made since that deadline are not visible; record them with --squad-swap"
+ }
+}
