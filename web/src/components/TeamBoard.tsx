@@ -1,20 +1,22 @@
 "use client";
 import { useState } from "react";
 import type { Pos } from "@/lib/brief";
+import { kitFor, numberOutline } from "@/lib/kits";
 import { armband, expected, formation, swap, type Lineup } from "@/lib/lineup";
 import { money, pct, type PlayerView } from "@/lib/view";
 import { Fixtures } from "./Fixtures";
 
 const LINES: Pos[] = ["FWD", "MID", "DEF", "GK"];
 
-function Shirt({ p, n, sub, on, tag, onPick }: { p: PlayerView; n: number; sub: boolean; on: boolean; tag: string; onPick: () => void }) {
-  const gk = p.pos === "GK";
-  const fill = gk ? "#FFD83D" : sub ? "#C9D6F5" : "#061233";
+function Shirt({ p, n, on, tag, onPick }: { p: PlayerView; n: number; on: boolean; tag: string; onPick: () => void }) {
+  const kit = kitFor(p.club, p.pos === "GK");
+  const outline = numberOutline(kit);
   return (
-    <button type="button" className="shirt" onClick={onPick} aria-pressed={on} aria-label={p.name}>
+    <button type="button" className="shirt" onClick={onPick} aria-pressed={on} aria-label={`${p.name}, ${p.club}`}>
       <svg width="60" height="56" viewBox="0 0 30 28" aria-hidden="true" shapeRendering="crispEdges">
-        <path d="M9 2h4l2 2 2-2h4l7 4-3 6-3-2v16H8V10l-3 2-3-6z" fill={fill} stroke={on ? "#FFFFFF" : gk ? "#061233" : "#FFD83D"} strokeWidth="2" />
-        <text x="15" y="19" textAnchor="middle" fontSize={n > 9 ? 6 : 8} fontFamily="'Press Start 2P', monospace" fill={gk || sub ? "#061233" : "#FFD83D"}>{n}</text>
+        <path d="M9 2h4l2 2 2-2h4l7 4-3 6-3-2v16H8V10l-3 2-3-6z" fill={kit.body} stroke={kit.trim} strokeWidth="2" />
+        {kit.stripe && <g fill={kit.stripe}><rect x="10" y="4" width="2" height="21" /><rect x="14" y="6" width="2" height="19" /><rect x="18" y="4" width="2" height="21" /></g>}
+        <text x="15" y="19" textAnchor="middle" fontSize={n > 9 ? 6 : 8} fontFamily="'Press Start 2P', monospace" fill={kit.ink} stroke={outline} strokeWidth={outline ? 2 : undefined} paintOrder="stroke">{n}</text>
       </svg>
       <span>{p.name} <span className="accent">{tag}</span></span>
       <span className="soft meta"><span>{p.fixture}</span><span>{p.xpts.toFixed(1)}</span></span>
@@ -43,7 +45,7 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
     if (r.ok) setLineup(r.lineup);
     setMessage(r.message);
   };
-  const shirt = (n: string) => <Shirt key={n} p={players[n]} n={all.indexOf(n) + 1} sub={lineup.bench.includes(n)} on={n === selected} tag={tag(n)} onPick={() => pick(n)} />;
+  const shirt = (n: string) => <Shirt key={n} p={players[n]} n={all.indexOf(n) + 1} on={n === selected} tag={tag(n)} onPick={() => pick(n)} />;
   const row = (n: string) => {
     const p = players[n];
     return (

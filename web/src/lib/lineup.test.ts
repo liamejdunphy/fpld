@@ -83,3 +83,17 @@ describe("view helpers", () => {
     expect(rows[1]).toMatchObject({ rank: 2, gap: -10, mine: true });
   });
 });
+
+import { kitFor, numberOutline, FALLBACK } from "./kits";
+describe("kits", () => {
+  it("gives every club in the brief its own colours", () => {
+    for (const c of ["ARS","AVL","BHA","BOU","BRE","CHE","COV","CRY","EVE","FUL","HUL","IPS","LEE","LIV","MCI","MUN","NEW","NFO","SUN","TOT"]) expect(kitFor(c)).not.toBe(FALLBACK);
+    expect(kitFor("XXX")).toBe(FALLBACK);
+  });
+  it("puts keepers in yellow with club trim and outlines numbers on stripes", () => {
+    expect(kitFor("BHA", true)).toMatchObject({ body: "#FFD83D", trim: "#0057B8" });
+    expect(kitFor("TOT", true).trim).toBe("#132257");
+    expect(numberOutline(kitFor("NEW"))).toBe("#000000");
+    expect(numberOutline(kitFor("MCI"))).toBeUndefined();
+  });
+});
