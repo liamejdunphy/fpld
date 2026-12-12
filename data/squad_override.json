@@ -30,12 +30,12 @@
   "N.Jackson",
   "Isak",
   "Forster",
-  "Groß",
+  "Gro\u00df",
   "Van Hecke",
   "Dasilva"
  ],
  "free_transfers": 0,
- "bank": null,
- "note": "Made by the user on 11 Dec, before the GW15 deadline",
+ "bank": 0.0,
+ "note": "Calafiori out, Hill in, made by the user on 11 Dec; bank 0.0",
  "updated": "2026-12-12T11:56Z"
 }
