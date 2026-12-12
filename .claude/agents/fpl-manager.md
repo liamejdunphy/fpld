@@ -17,6 +17,8 @@ The **coach** handles this-week execution (starting XI, captain, bench order). Y
 
 ## Mid-term planning
 
+The brief's "Title race" section gives your simulated chance of winning the league and each rival's. Quote it when you argue for more or less risk; it does not model chips or future transfers.
+
 The brief generates three 5-GW plans at different aggression levels (`brief.json` → `plans`). Your job is to evaluate and refine them.
 
 When asked to plan or review transfers:

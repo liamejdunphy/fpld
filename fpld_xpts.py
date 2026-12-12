@@ -512,7 +512,12 @@ def walk_forward(rows, by_gw=None, verbose=False):
         ids = sorted(actual)
         y = [actual[i] for i in ids]
         m, b = _score([pred[i] for i in ids], y), _score([base[i] for i in ids], y)
-        per_gw.append({"gw": g, "n": len(ids), "model": m, "baseline": b})
+        # Spread of real scores around a prediction, for simulating seasons:
+        # variance grows with the prediction, so keep the two sums.
+        likely = [i for i in ids if pred[i] >= 1.0]
+        per_gw.append({"gw": g, "n": len(ids), "model": m, "baseline": b,
+                       "sq_err": sum((actual[i] - pred[i]) ** 2 for i in likely),
+                       "pred_sum": sum(pred[i] for i in likely)})
         if verbose:
             print(f"    GW{g}: RMSE {m['rmse']:.2f} vs {b['rmse']:.2f} baseline · "
                   f"top-20 picks averaged {m['top20_actual']:.1f} vs {b['top20_actual']:.1f}")
@@ -523,6 +528,8 @@ def walk_forward(rows, by_gw=None, verbose=False):
         return {k: round(mean(w[side][k] for w in per_gw), 3) for k in per_gw[0][side]}
     return {"gws": [w["gw"] for w in per_gw], "model": avg("model"), "baseline": avg("baseline"),
             "weeks_better": sum(1 for w in per_gw if w["model"]["rmse"] < w["baseline"]["rmse"]),
+            "dispersion": round(sum(w["sq_err"] for w in per_gw)
+                                / max(sum(w["pred_sum"] for w in per_gw), 1e-9), 3),
             "per_gw": [{"gw": w["gw"], "n": w["n"],
                         "model_rmse": round(w["model"]["rmse"], 3),
                         "baseline_rmse": round(w["baseline"]["rmse"], 3)} for w in per_gw]}
@@ -601,7 +608,8 @@ def load_model():
     maturity = dict(data["maturity"])
     if data.get("validation"):
         maturity["validation"] = {k: data["validation"][k]
-                                  for k in ("gws", "model", "baseline", "weeks_better")}
+                                  for k in ("gws", "model", "baseline", "weeks_better", "dispersion")
+                                  if k in data["validation"]}
     return data, maturity
 
 

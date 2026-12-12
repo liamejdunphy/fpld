@@ -487,6 +487,7 @@ def captain_score(p):
 # ---------------------------------------------------------------- diffing
 
 XPTS_NOTE = ""   # why the xPts model is, or isn't, trusted — shown in the brief
+XPTS_DISPERSION = 3.0   # variance of a real score ≈ this × its prediction; measured in validation
 
 
 def load_xpts():
@@ -494,7 +495,7 @@ def load_xpts():
     Returns (predictions_dict, mature_bool).  When the model is immature
     (trained mostly on historical averages, not real per-GW data),
     mature=False and the caller should fall back to the heuristic."""
-    global XPTS_NOTE
+    global XPTS_NOTE, XPTS_DISPERSION
     xpts_file = HOME / "xpts_predictions.json"
     if not xpts_file.exists():
         return None, False
@@ -506,6 +507,7 @@ def load_xpts():
         # and are treated as reference only.
         mature = bool(maturity.get("mature")) and bool(maturity.get("validation"))
         XPTS_NOTE = maturity.get("reason") or "no out-of-sample validation on record"
+        XPTS_DISPERSION = (maturity.get("validation") or {}).get("dispersion") or XPTS_DISPERSION
         # Convert string keys to int
         return {int(k): v for k, v in raw.items() if not k.startswith("_")}, mature
     except Exception:
@@ -1234,6 +1236,175 @@ def free_hit_json(plan):
             "captain": slim(play["captain"]), "cost": round(play["cost"], 1)}
 
 
+# ---------------------------------------------------------------- title race
+
+SIMS = 4000
+SHRINK_GWS = 10   # a manager's season form counts fully only after many more weeks than this
+
+
+def league_state(team_id):
+    """Totals, weekly scores and latest squads for the mini-league, from league.db."""
+    db = HOME / "league.db"
+    if not db.exists():
+        return None
+    try:
+        import sqlite3
+        conn = sqlite3.connect(db)
+        gw = conn.execute("SELECT MAX(gw) FROM standings").fetchone()[0]
+        names = dict(conn.execute("SELECT entry_id, team_name FROM managers"))
+        totals = dict(conn.execute("SELECT entry_id, total FROM standings WHERE gw = ?", (gw,)))
+        # Weekly scores are rebuilt from picks and player points less hits:
+        # the standings table's own weekly column is whatever it was at sync time.
+        weekly = {}
+        for e, g, pts in conn.execute(
+                "SELECT p.entry_id, p.gw, SUM(p.multiplier * g.points) FROM picks p "
+                "JOIN player_gw g ON g.gw = p.gw AND g.element = p.element "
+                "WHERE p.gw <= ? GROUP BY p.entry_id, p.gw", (gw,)):
+            weekly.setdefault(e, {})[g] = pts or 0
+        for e, g, cost in conn.execute("SELECT entry_id, gw, transfer_cost FROM entry_gw"):
+            if g in weekly.get(e, {}):
+                weekly[e][g] -= cost or 0
+        pgw = conn.execute("SELECT MAX(gw) FROM picks").fetchone()[0]
+        squads = {}
+        for e, el in conn.execute("SELECT entry_id, element FROM picks WHERE gw = ?", (pgw,)):
+            squads.setdefault(e, []).append(el)
+        conn.close()
+    except Exception:
+        return None
+    if not gw or len(totals) < 2 or team_id not in totals:
+        return None
+    return {"gw": gw, "names": names, "totals": totals, "weekly": weekly, "squads": squads}
+
+
+def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None):
+    """Chance of each manager finishing first, by simulating the rest of the season.
+
+    The weeks the model can see are played out player by player, so two
+    managers who own the same player rise and fall together and only the
+    differences between squads move the table. Each manager fields the best
+    XI of their last known squad with the top pick captained. Weeks beyond
+    the horizon can't be predicted from squads that will have changed, so
+    each manager's edge there is their season form against the league
+    average, shrunk towards zero, with the week-to-week spread the league
+    has actually shown. Chips are not modelled."""
+    if not using_xpts or not squad:
+        return None
+    lg = league_state(cfg["team_id"])
+    if not lg:
+        return None
+    import random
+    me, gw = cfg["team_id"], model["gw"]
+    left = 38 - model["finished"]
+    weeks = [g for g in range(gw, min(38, gw + cfg["horizon"] - 1) + 1)
+             if any(str(g) in (v.get("by_gw") or {}) for v in xpts_data.values() if isinstance(v, dict))]
+    if not weeks or left <= 0:
+        return None
+    rest = max(0, left - len(weeks))
+    squads = {e: [model["players"][i] for i in ids if i in model["players"]]
+              for e, ids in lg["squads"].items()}
+    squads[me] = squad
+    entries = [e for e in lg["totals"] if len(squads.get(e, [])) >= 11]
+    if me not in entries or len(entries) < 2:
+        return None
+
+    # Line-ups for the weeks in view: {week: {entry: [(player id, weight)]}}
+    lineups, means = {}, {}
+    for g in weeks:
+        v = lambda p, g=g: ((xpts_data.get(p["id"]) or {}).get("by_gw") or {}).get(str(g), 0.0)
+        lineups[g] = {}
+        for e in entries:
+            xi, _ = best_xi(squads[e], v)
+            cap = max(xi, key=v)
+            lineups[g][e] = [(p["id"], 2 if p is cap else 1) for p in xi if v(p) > 0]
+        means[g] = {pid: v(model["players"][pid]) for e in entries for pid, _ in lineups[g][e]}
+
+    # Beyond the horizon: season form relative to the league, shrunk, plus its spread.
+    played = sorted({g for e in entries for g in lg["weekly"].get(e, {})})
+    rel = {e: [] for e in entries}
+    for g in played:
+        scores = [lg["weekly"][e][g] for e in entries if g in lg["weekly"].get(e, {})]
+        if len(scores) == len(entries):
+            avg = mean(scores)
+            for e in entries:
+                rel[e].append(lg["weekly"][e][g] - avg)
+    n = len(next(iter(rel.values())))
+    form = {e: mean(rel[e]) if rel[e] else 0.0 for e in entries}
+    devs = [d - form[e] for e in entries for d in rel[e]]
+    spread = (sum(d * d for d in devs) / (len(devs) - len(entries))) ** 0.5 if len(devs) > len(entries) else 11.0
+    # How much of a lead is skill: the spread between managers beyond what
+    # luck alone would produce, never more generous than n / (n + SHRINK_GWS).
+    noise = spread ** 2 / max(n, 1)
+    between = sum(f * f for f in form.values()) / max(len(entries) - 1, 1)
+    keep = min(max(between - noise, 0.0) / between if between else 0.0, n / (n + SHRINK_GWS))
+    edge = {e: form[e] * keep for e in entries}
+    typical = mean(s for e in entries for s in lg["weekly"].get(e, {}).values()) if n else 50.0
+
+    rng = random.Random(seed if seed is not None else gw * 100003 + lg["gw"])
+    k = XPTS_DISPERSION
+    wins = {e: 0 for e in entries}
+    top2 = {e: 0 for e in entries}
+    finals = {e: [] for e in entries}
+    gaps = []
+    for _ in range(sims):
+        tot = {e: float(lg["totals"][e]) for e in entries}
+        for g in weeks:
+            draw = {pid: rng.gammavariate(mu / k, k) for pid, mu in means[g].items() if mu > 0}
+            for e in entries:
+                tot[e] += sum(w * draw.get(pid, 0.0) for pid, w in lineups[g][e])
+        if rest:
+            for e in entries:
+                tot[e] += rng.gauss((typical + edge[e]) * rest, spread * rest ** 0.5)
+        order = sorted(entries, key=lambda e: -tot[e])
+        wins[order[0]] += 1
+        for e in order[:2]:
+            top2[e] += 1
+        for e in entries:
+            finals[e].append(tot[e])
+        gaps.append(tot[me] - max(tot[e] for e in entries if e != me))
+    gaps.sort()
+    horizon_pts = {e: sum(w * means[g][pid] for g in weeks for pid, w in lineups[g][e]) for e in entries}
+    rows = [{"entry": e, "name": lg["names"].get(e, str(e)), "me": e == me, "total": lg["totals"][e],
+             "win": wins[e] / sims, "top2": top2[e] / sims, "final": mean(finals[e]),
+             "horizon": horizon_pts[e], "edge": edge[e]} for e in entries]
+    rows.sort(key=lambda r: (-r["win"], -r["total"]))
+    return {"rows": rows, "me": next(r for r in rows if r["me"]), "weeks": weeks, "rest": rest,
+            "gap_lo": gaps[int(0.1 * sims)], "gap_mid": gaps[sims // 2], "gap_hi": gaps[int(0.9 * sims)],
+            "spread": spread, "keep": keep, "sims": sims, "as_of": lg["gw"]}
+
+
+def render_title_race(race):
+    me = race["me"]
+    wk = race["weeks"]
+    span = f"GW{wk[0]}–{wk[-1]}" if len(wk) > 1 else f"GW{wk[0]}"
+    L = ["## Title race", "",
+         f"**You win the league in {me['win'] * 100:.0f}% of {race['sims']:,} simulated seasons** "
+         f"(top two in {me['top2'] * 100:.0f}%). Final margin over the best rival: "
+         f"{race['gap_mid']:+.0f} in the middle case, {race['gap_lo']:+.0f} to {race['gap_hi']:+.0f} "
+         f"in four seasons out of five.", "",
+         f"| Team | Now | Win | Top 2 | Projected | Squad xPts {span} | Form vs league |",
+         "|---|---|---|---|---|---|---|"]
+    for r in race["rows"]:
+        name = f"**{r['name']}**" if r["me"] else r["name"]
+        L.append(f"| {name} | {r['total']} | {r['win'] * 100:.0f}% | {r['top2'] * 100:.0f}% | "
+                 f"{r['final']:.0f} | {r['horizon']:.0f} | {r['edge']:+.1f}/GW |")
+    L += ["", f"_Standings after GW{race['as_of']}. {span} are simulated player by player from xPts, so shared "
+              f"players cancel out; the other {race['rest']} gameweeks use each manager's season form against "
+              f"the league, of which {race['keep'] * 100:.0f}% is assumed to last. Chips and future transfers are not modelled, and the "
+              f"percentages move a few points from day to day._", ""]
+    return L
+
+
+def title_race_json(race):
+    if not race:
+        return None
+    return {"win": round(race["me"]["win"], 3), "top2": round(race["me"]["top2"], 3),
+            "margin": {"p10": round(race["gap_lo"]), "p50": round(race["gap_mid"]), "p90": round(race["gap_hi"])},
+            "as_of_gw": race["as_of"], "simulated_gws": race["weeks"], "sims": race["sims"],
+            "table": [{"entry": r["entry"], "name": r["name"], "total": r["total"],
+                       "win": round(r["win"], 3), "top2": round(r["top2"], 3),
+                       "projected": round(r["final"]), "edge_per_gw": round(r["edge"], 1)} for r in race["rows"]]}
+
+
 # ---------------------------------------------------------------- output
 
 def run_str(p, n=5):
@@ -1268,6 +1439,9 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
                   f"- Mini-league: **{me['rank']} of {len(standings)}**, {behind} behind {top['entry_name']}",
                   f"- Gameweeks left: {left}",
                   f"- **Mode: {mode}** — {gloss}", ""]
+
+    if rec and rec.get("title_race"):
+        L += render_title_race(rec["title_race"])
 
     # Squad state — what every transfer decision depends on
     if state and squad:
@@ -2136,6 +2310,7 @@ def main():
     rec = recommend(cfg, model, squad, state, mode, xpts_data, using_xpts) if squad else None
     if rec:
         rec["free_hit"] = free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"])
+        rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts)
 
     log_decision(rec, squad, source)
     text = brief(cfg, model, squad, source, d, standings, state, rec)
@@ -2200,6 +2375,7 @@ def main():
             "squad_state": state,
             "recommendation": rec_json(rec),
             "free_hit": free_hit_json(rec.get("free_hit")) if rec else None,
+            "title_race": title_race_json(rec.get("title_race")) if rec else None,
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,

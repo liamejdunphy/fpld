@@ -242,7 +242,7 @@ def test_xpts():
 
 # ---------------------------------------------------------------- the call
 from fpld_brief import best_xi, pick_captain, recommend_transfers, grade_decision
-from fpld_brief import free_hit_squad, free_hit_plan, xi_points, sell_price, purchase_prices
+from fpld_brief import free_hit_squad, free_hit_plan, xi_points, sell_price, purchase_prices, title_race
 
 def _squad():
     spec = [("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)]
@@ -337,6 +337,58 @@ def test_selling_prices():
         fb.get, fb.PURCHASES = old_get, old_path
 
 
+def test_title_race():
+    import sqlite3, tempfile, pathlib
+    import fpld_brief as fb
+    home = pathlib.Path(tempfile.mkdtemp())
+    old_home, fb.HOME = fb.HOME, home
+    try:
+        cfg = {"team_id": 1, "horizon": 3}
+        def squad(start, club):
+            out, i = [], start
+            for pos, n in (("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)):
+                for _ in range(n):
+                    out.append(_make_player(id=i, name=f"P{i}", pos=pos, club=club, price=5.0))
+                    i += 1
+            return out
+        mine, theirs = squad(1, "A"), squad(101, "B")
+        model = {"gw": 36, "finished": 35, "players": {p["id"]: p for p in mine + theirs}}
+        xp = {p["id"]: {"by_gw": {"36": 4.0, "37": 4.0, "38": 4.0}} for p in mine + theirs}
+        assert title_race(cfg, model, mine, xp, True) is None, "no league.db, no table"
+
+        def league(my_total, their_total, their_ids):
+            db = home / "league.db"
+            db.unlink(missing_ok=True)
+            c = sqlite3.connect(db)
+            c.executescript("""CREATE TABLE managers(entry_id, player_name, team_name);
+                CREATE TABLE standings(gw, entry_id, rank, total, event_total);
+                CREATE TABLE picks(gw, entry_id, element, position, multiplier, is_captain, is_vice);
+                CREATE TABLE player_gw(gw, element, points, minutes);
+                CREATE TABLE entry_gw(gw, entry_id, chip, transfers, transfer_cost, bank, value, bench_points);""")
+            c.executemany("INSERT INTO managers VALUES (?,?,?)", [(1, "me", "Mine"), (2, "them", "Theirs")])
+            c.executemany("INSERT INTO standings VALUES (35,?,?,?,0)", [(1, 1, my_total), (2, 2, their_total)])
+            for e, ids in ((1, [p["id"] for p in mine]), (2, their_ids)):
+                c.executemany("INSERT INTO picks VALUES (35,?,?,0,1,0,0)", [(e, i) for i in ids])
+            c.executemany("INSERT INTO player_gw VALUES (35,?,4,90)", [(p["id"],) for p in mine + theirs])
+            c.commit(); c.close()
+
+        league(2000, 1700, [p["id"] for p in theirs])
+        race = title_race(cfg, model, mine, xp, True, sims=300)
+        assert race and race["me"]["win"] == 1.0, "300 points clear with three weeks left is won"
+        assert abs(sum(r["win"] for r in race["rows"]) - 1.0) < 1e-9 and race["rest"] == 0
+
+        league(2000, 2000, [p["id"] for p in theirs])
+        race = title_race(cfg, model, mine, xp, True, sims=1500)
+        assert 0.4 < race["me"]["win"] < 0.6, "level on points with equal squads is a coin toss"
+
+        league(2001, 2000, [p["id"] for p in mine])
+        race = title_race(cfg, model, mine, xp, True, sims=300)
+        assert race["me"]["win"] == 1.0, "identical squads cancel out, so a one-point lead holds"
+        assert title_race(cfg, model, mine, xp, False) is None, "needs a trusted model"
+    finally:
+        fb.HOME = old_home
+
+
 def test_call():
     sq = _squad()
     val = {p["id"]: float(p["id"]) for p in sq}          # later ids rate higher
@@ -405,7 +457,7 @@ def main():
                      ("score", test_score), ("captain_score", test_captain_score),
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
                      ("call", test_call), ("free_hit", test_free_hit),
-                     ("selling_prices", test_selling_prices)]:
+                     ("selling_prices", test_selling_prices), ("title_race", test_title_race)]:
         try:
             fn()
             passed += 1
