@@ -242,7 +242,7 @@ def test_xpts():
 
 # ---------------------------------------------------------------- the call
 from fpld_brief import best_xi, pick_captain, recommend_transfers, grade_decision
-from fpld_brief import free_hit_squad, free_hit_plan, xi_points
+from fpld_brief import free_hit_squad, free_hit_plan, xi_points, sell_price, purchase_prices
 
 def _squad():
     spec = [("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)]
@@ -295,6 +295,46 @@ def test_free_hit():
     assert plan["play_now"] and [r["gw"] for r in plan["rows"]] == [19], "GW19 is the last chance"
     assert free_hit_plan(own, model, {"chips": ["Wildcard"]}, "BALANCED", preds({17: 1.0}), True, 5) is None
     assert free_hit_plan(own, model, state, "BALANCED", preds({17: 1.0}), False, 5) is None, "needs a trusted model"
+
+
+def test_selling_prices():
+    import tempfile, pathlib
+    import fpld_brief as fb
+    assert sell_price(5.0, 5.0) == 5.0
+    assert sell_price(5.0, 5.1) == 5.0, "a 0.1 rise is not yours yet"
+    assert sell_price(5.0, 5.2) == 5.1 and sell_price(5.0, 5.3) == 5.1, "half the rise, rounded down"
+    assert sell_price(5.0, 4.7) == 4.7, "a fall is all yours"
+    assert sell_price(12.5, 14.4) == 13.4
+
+    model = {"players": {i: _make_player(id=i, name=f"P{i}", pos="MID", club="C", price=6.0) for i in range(1, 7)}}
+    history = {"current": [{"event": 1}, {"event": 2}, {"event": 3}],
+               "chips": [{"name": "freehit", "event": 2}]}
+    transfers = [
+        {"event": 3, "time": "b", "element_in": 2, "element_in_cost": 58, "element_out": 9, "element_out_cost": 50},
+        {"event": 1, "time": "a", "element_in": 2, "element_in_cost": 52, "element_out": 8, "element_out_cost": 50},
+        {"event": 2, "time": "a", "element_in": 3, "element_in_cost": 70, "element_out": 7, "element_out_cost": 50},
+    ]
+    calls = []
+    def fake_get(path, optional=False):
+        calls.append(path)
+        if path.startswith("element-summary/4"):
+            return {"history": [{"round": 2, "value": 57}, {"round": 1, "value": 55}]}
+        return {"history": []}
+    old_get, old_path = fb.get, fb.PURCHASES
+    fb.get, fb.PURCHASES = fake_get, pathlib.Path(tempfile.mkdtemp()) / "purchase_prices.json"
+    try:
+        cfg = {"team_id": 1}
+        got = purchase_prices(cfg, model, [1, 2, 3, 4, 5], [1, 2, 3, 4], history, transfers)
+        assert got[2] == (5.8, "bought GW3"), "the latest purchase counts"
+        assert got[3][1] != "bought GW2", "a Free Hit purchase is handed back"
+        assert got[4] == (5.5, "held since GW1"), "an original pick is priced at the first gameweek"
+        assert got[5] == (6.0, "bought since the last deadline")
+        assert got[1] == (6.0, None), "no history: today's price, flagged unknown"
+        n = len(calls)
+        purchase_prices(cfg, model, [4], [4], history, transfers)
+        assert len(calls) == n, "the first-gameweek price is cached"
+    finally:
+        fb.get, fb.PURCHASES = old_get, old_path
 
 
 def test_call():
@@ -364,7 +404,8 @@ def main():
     for name, fn in [("norm", test_norm), ("dial", test_dial),
                      ("score", test_score), ("captain_score", test_captain_score),
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
-                     ("call", test_call), ("free_hit", test_free_hit)]:
+                     ("call", test_call), ("free_hit", test_free_hit),
+                     ("selling_prices", test_selling_prices)]:
         try:
             fn()
             passed += 1

@@ -34,6 +34,7 @@ PLAYERS = HOME / "players.json"
 OVERRIDE = HOME / "squad_override.json"
 DECISIONS = HOME / "decisions.json"
 SCORECARD = HOME / "scorecard.json"
+PURCHASES = HOME / "purchase_prices.json"
 BRIEFS = HOME / "briefs"
 FIXTURES = HOME / "fixtures.md"
 UA = "Mozilla/5.0 fpld (personal use)"
@@ -305,6 +306,63 @@ def chips_left(history, upcoming):
     return [label for key, label in CHIP_NAMES.items() if key not in used]
 
 
+def sell_price(bought, now):
+    """FPL's rule: you keep half of any rise, rounded down to £0.1m, and
+    take all of any fall."""
+    b, n = round(bought * 10), round(now * 10)
+    return (b + (n - b) // 2) / 10 if n > b else n / 10
+
+
+def sell(p):
+    """What selling this player raises: his selling price when it is known
+    (your own players), otherwise his current price."""
+    return p.get("sell", p["price"])
+
+
+def purchase_prices(cfg, model, ids, api_ids, history, transfers):
+    """What you paid for each of your 15, from public data.
+
+    A player you bought is priced by his latest transfer in (Free Hit weeks
+    are skipped: that squad is handed back). A player you have held since
+    your first gameweek is priced at his value that week, read once from
+    his match history and cached. One who is in the recorded squad but in
+    neither place was bought since the last deadline, so today's price is
+    what you paid. Returns {id: (bought, how)}; how is None when unknown."""
+    free_hit = {c.get("event") for c in (history or {}).get("chips", []) if c.get("name") == "freehit"}
+    bought = {}
+    for t in sorted(transfers or [], key=lambda t: (t.get("event") or 0, str(t.get("time", "")))):
+        if t.get("event") in free_hit or t.get("element_in_cost") is None:
+            continue
+        bought[t["element_in"]] = (t["element_in_cost"] / 10, f"bought GW{t.get('event')}")
+    events = [c.get("event") for c in (history or {}).get("current", []) if c.get("event")]
+    first = min(events) if events else 1
+    cache = _load(PURCHASES)
+    if cache.get("team_id") != cfg["team_id"] or cache.get("first_gw") != first:
+        cache = {"team_id": cfg["team_id"], "first_gw": first, "prices": {}}
+    out, changed = {}, False
+    for i in ids:
+        p = model["players"].get(i)
+        if not p:
+            continue
+        if i in bought:
+            out[i] = bought[i]
+        elif api_ids and i not in api_ids:
+            out[i] = (p["price"], "bought since the last deadline")
+        else:
+            if str(i) not in cache["prices"]:
+                summary = get(f"element-summary/{i}/", optional=True) or {}
+                rows = [h for h in summary.get("history", []) if h.get("value")]
+                at = [h for h in rows if h.get("round") == first] or sorted(rows, key=lambda h: h.get("round", 99))[:1]
+                if at:
+                    cache["prices"][str(i)] = at[0]["value"] / 10
+                    changed = True
+            start = cache["prices"].get(str(i))
+            out[i] = (start, f"held since GW{first}") if start is not None else (p["price"], None)
+    if changed:
+        PURCHASES.write_text(json.dumps(cache, indent=1))
+    return out
+
+
 def squad_state(cfg, model, ids, api_ids):
     """Free transfers, bank and chips — the facts every transfer decision
     needs and the brief never used to state. The override wins where it
@@ -322,6 +380,26 @@ def squad_state(cfg, model, ids, api_ids):
             state["bank"] = num(cur[-1].get("bank")) / 10
             state["bank_source"] = f"at the GW{cur[-1].get('event')} deadline"
         state["chips"] = chips_left(history, gw)
+
+    # Selling prices, so every budget below is what the app would give you.
+    transfers = get(f"entry/{cfg['team_id']}/transfers/", optional=True) or []
+    unknown = 0
+    for i, (paid, how) in purchase_prices(cfg, model, ids, api_ids, history, transfers).items():
+        p = model["players"][i]
+        p["bought"], p["sell"] = paid, sell_price(paid, p["price"])
+        unknown += how is None
+    mine = [model["players"][i] for i in ids if i in model["players"]]
+    state["squad_sell"] = round(sum(sell(p) for p in mine), 1)
+    state["squad_now"] = round(sum(p["price"] for p in mine), 1)
+    state["sell_unknown"] = unknown
+    if made and state["bank"] is None and history:
+        # Transfers the API already shows for this gameweek say what they cost.
+        pending = [t for t in transfers if t.get("event") == gw]
+        cur = sorted(history.get("current", []), key=lambda x: x.get("event", 0))
+        if cur and len(pending) == made and all(t.get("element_out_cost") is not None for t in pending):
+            spent = sum(t["element_in_cost"] - t["element_out_cost"] for t in pending)
+            state["bank"] = (num(cur[-1].get("bank")) - spent) / 10
+            state["bank_source"] = f"GW{cur[-1].get('event')} bank less {made} transfer(s) made since"
     ov = load_override(gw)
     if ov:
         if ov.get("free_transfers") is not None:
@@ -523,7 +601,7 @@ def generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode, free_transfe
 
     def best_replacement(out_player, already_used):
         """Find the best available replacement."""
-        budget = out_player["price"] + 0.5  # allow slight stretch
+        budget = sell(out_player) + 0.5  # allow slight stretch
         candidates = [p for p in pool if p["pos"] == out_player["pos"]
                       and p["price"] <= budget and p["club"] != out_player["club"]
                       and p["id"] not in already_used]
@@ -860,7 +938,7 @@ def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
         best = None
         for out in sq:
             for cand in by_pos[out["pos"]]:
-                if cand["id"] in owned or cand["price"] > out["price"] + money + 1e-9:
+                if cand["id"] in owned or cand["price"] > sell(out) + money + 1e-9:
                     continue
                 if cand["club"] != out["club"] and clubs.get(cand["club"], 0) >= 3:
                     continue
@@ -894,7 +972,7 @@ def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
                              f"the bar with {ft} free transfer{'s' if ft != 1 else ''} is "
                              f"{need:+.1f}, and {why}.")
             break
-        money += m["out"]["price"] - m["in"]["price"]
+        money += sell(m["out"]) - m["in"]["price"]
         sq = [m["in"] if p["id"] == m["out"]["id"] else p for p in sq]
         moves.append({**m, "hit": not free, "bank_after": round(money, 1)})
     if not ft_known:
@@ -1069,7 +1147,7 @@ def free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, H):
     weeks = [g for g in range(gw, min(last, gw + H - 1) + 1) if g in have]
     if not weeks:
         return None
-    budget = sum(p["price"] for p in squad) + ((state or {}).get("bank") or 0.0)
+    budget = sum(sell(p) for p in squad) + ((state or {}).get("bank") or 0.0)
     swing, shield = mode in ("AGGRESSIVE", "SWING"), mode == "SHIELD"
 
     def plain(g):
@@ -1111,6 +1189,7 @@ def free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, H):
                + (f" against {now['gain']:+.1f} this week" if now else "")
                + ". Later weeks are less certain, so this is re-checked every day.")
     return {"rows": rows, "play": play, "play_now": play["gw"] == gw, "why": why,
+            "exact": (state or {}).get("sell_unknown") == 0 and (state or {}).get("bank") is not None,
             "budget": budget, "last": last, "mode": mode}
 
 
@@ -1135,6 +1214,8 @@ def render_free_hit(plan):
     L.append("- Bench: " + ", ".join(f"{p['name']} £{p['price']:.1f}m" for p in play["bench"]))
     L += ["", "_The budget uses current prices; selling prices are a little lower once players have "
               "risen, so check the total in the FPL app. On a Free Hit week make no other transfer._", ""]
+    if plan.get("exact"):
+        L[-2] = "_The budget is your selling prices plus bank. On a Free Hit week make no other transfer._"
     if plan["mode"] in ("AGGRESSIVE", "SWING", "SHIELD"):
         lean = "low" if plan["mode"] != "SHIELD" else "high"
         L[-1:-1] = [f"_{plan['mode']} mode: the squad leans towards {lean} league ownership._"]
@@ -1200,6 +1281,14 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
             L.append(f"- Bank: £{state['bank']:.1f}m ({state['bank_source']})")
         else:
             L.append("- Bank: unknown since your last transfers — record it with `--squad-swap ... --bank`")
+        if state.get("squad_sell") is not None:
+            gap = state["squad_now"] - state["squad_sell"]
+            note = (f"; {state['sell_unknown']} purchase price(s) unknown, taken at today's price"
+                    if state.get("sell_unknown") else "")
+            L.append(f"- Squad sells for **£{state['squad_sell']:.1f}m** (£{state['squad_now']:.1f}m at today's "
+                     f"prices, £{gap:.1f}m of rises you can't cash{note})")
+            if state.get("bank") is not None:
+                L.append(f"- To spend on a new 15: **£{state['squad_sell'] + state['bank']:.1f}m**")
         if state.get("chips") is not None:
             chips = ", ".join(state["chips"]) or "none"
             expiry = (" — unused first-set chips are lost after the GW19 deadline"
@@ -1302,7 +1391,7 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
     # Squad over the horizon
     L += [f"## Your squad, next {H} gameweeks", "",
           f"_Source: {source}. Uppercase = home, lowercase = away, (n) = difficulty._", "",
-          "| Player | Pos | £ | Form | Next fixtures | Avg FDR |", "|---|---|---|---|---|---|"]
+          "| Player | Pos | £ now | Paid | Sells | Form | Next fixtures | Avg FDR |", "|---|---|---|---|---|---|---|---|"]
     # Build sets of clubs with doubles/blanks for squad annotation
     dgw_clubs = set()
     for clubs in model.get("doubles", {}).values():
@@ -1318,7 +1407,8 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
             fixtures += " (DGW)"
         if p["club"] in blank_clubs:
             fixtures += " ⚠️ BLANK"
-        L.append(f"| {p['name']}{flag} | {p['pos']} | {p['price']:.1f} | {p['form']:.1f} | "
+        paid = f"{p['bought']:.1f}" if "bought" in p else "?"
+        L.append(f"| {p['name']}{flag} | {p['pos']} | {p['price']:.1f} | {paid} | {sell(p):.1f} | {p['form']:.1f} | "
                  f"{fixtures} | {p['fdr']:.1f} |")
     L.append("")
 
@@ -1361,7 +1451,8 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
     if not weakest and not preseason:
         L.append("_No squad data yet — seed `squad_fallback` in config.json, or wait for GW1 to finish._")
     for w in weakest:
-        budget = w["price"] + 0.3
+        bank = (state or {}).get("bank")
+        budget = sell(w) + (bank if bank is not None else 0.3)
         opts = [p for p in pool if p["pos"] == w["pos"] and p["id"] not in owned
                 and p["price"] <= budget and p["club"] != w["club"]
                 and xp(p) > xp(w)][:3]
@@ -1871,12 +1962,13 @@ def main():
     ap.add_argument("--note", help="free-text note stored with the recorded squad")
     a = ap.parse_args()
 
-    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD
+    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES
     if a.home:
         HOME = Path(a.home); CONFIG = HOME / "config.json"; STATE = HOME / "state.json"
         PLAYERS = HOME / "players.json"; BRIEFS = HOME / "briefs"; FIXTURES = HOME / "fixtures.md"
         OVERRIDE = HOME / "squad_override.json"
         DECISIONS = HOME / "decisions.json"; SCORECARD = HOME / "scorecard.json"
+        PURCHASES = HOME / "purchase_prices.json"
     HOME.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(exist_ok=True)
 
@@ -2066,7 +2158,7 @@ def main():
 
         def player_json(p):
             entry = {"id": p["id"], "name": p["name"], "pos": p["pos"],
-                     "club": p["club"], "price": p["price"], "form": p["form"],
+                     "club": p["club"], "price": p["price"], "sell": sell(p), "bought": p.get("bought"), "form": p["form"],
                      "ppg": p["ppg"], "xgi90": p["xgi90"], "owned": p["owned"],
                      "status": p["status"], "fdr": p["fdr"],
                      "fixtures": [{"gw": f["gw"], "opp": f["opp"], "home": f["home"],
