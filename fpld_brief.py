@@ -910,7 +910,13 @@ def pick_captain(candidates, mode, value, rival_caps, using_xpts):
     return pick, vice, why
 
 
-def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
+# xPts a move must add to the best XI over the horizon before it is made:
+# with one free transfer, with two or three, with four or five, and for a
+# -4 hit. These are the playbook's rules; change the two together.
+TRANSFER_BARS = {"one": 2.0, "few": 1.0, "many": 0.3, "hit": 6.0}
+
+
+def recommend_transfers(squad, model, state, mode, xp, using_xpts, H, bars=None):
     """The transfer call for this week, or the case for rolling.
 
     A move is judged by what it adds to your best XI over the horizon, so
@@ -925,6 +931,7 @@ def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
     bank = (state or {}).get("bank")
     ft_known = ft is not None
     ft = 1 if ft is None else ft
+    bars = bars or TRANSFER_BARS
 
     def worth(sq):
         xi, bench = best_xi(sq, xp)
@@ -958,9 +965,9 @@ def recommend_transfers(squad, model, state, mode, xp, using_xpts, H):
             break
         free = n < ft
         if free:
-            need = 2.0 if ft == 1 else 1.0 if ft <= 3 else 0.3
+            need = bars["one"] if ft == 1 else bars["few"] if ft <= 3 else bars["many"]
         elif mode in ("AGGRESSIVE", "SWING"):
-            need = 6.0                          # the 4-point hit plus a margin for noise
+            need = bars["hit"]                  # the 4-point hit plus a margin for noise
         else:
             if n == 0:
                 notes.append(f"No free transfer and {mode or 'this mode'} rules out hits. Best "

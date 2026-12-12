@@ -34,6 +34,9 @@ python3 fpld_xpts.py --predict --league
 
 # Full-season fixture difficulty grid
 python3 fpld_brief.py --fixtures
+
+# Replay the season under different transfer thresholds (~1 min, read-only)
+python3 fpld_replay.py
 ```
 
 Override the data directory with `FPLD_HOME` env var or `--home` flag. Default is `~/.fpld/`.
@@ -76,6 +79,8 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - `predict_all()` produces xPts per player for next GW and 5-GW horizon, scaled by `availability()` for flagged players. Saved to `xpts_predictions.json` (with `_maturity` metadata, including the validation numbers). The brief ranks by xPts only when the file says the model is validated; otherwise heuristic scores rank proposals and xPts appear as a reference column.
 - `differential_xpts()` adjusts predictions using league EO: high-EO players are worth less (everyone benefits), low-EO players are where you gain ground.
 - Data stored in `~/.fpld/xpts.db` (SQLite): `player_gw_detail` (one row per player per fixture), `player_meta`, `player_history` (past seasons; no longer used for training).
+
+**`fpld_replay.py`** — replays past gameweeks for every squad in the league under `recommend_transfers()` with different `TRANSFER_BARS`, refitting the model walk-forward each week. Use it before changing the thresholds; it also reports whether moves delivered the gain the rule saw.
 
 **`.github/`** — `daily.yml` runs league sync, xPts, then the brief (in that order, so the brief reads today's predictions), opens the issue, and runs the scout and coach. `claude-*.yml` answer slash commands on the issue; each first runs `.github/scripts/thread_context.py`, which writes the whole comment thread and its images to `context/thread.md`, and ends with `post_reply.py`, which posts the answer or a failure notice. Agents may write only `data/squad_override.json`; a workflow step commits it. Prompts are not written in the workflows: `.github/scripts/build_prompt.py` assembles them from the role file in `.claude/agents/fpl-<role>.md` and the shared rules in `docs/agent-rules.md`, so local agents and GitHub agents get the same instructions. Edit those files, not the YAML. In CI `~/.fpld` is a symlink to `data/`, so the paths in the role files hold in both places.
 
