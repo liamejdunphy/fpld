@@ -548,7 +548,7 @@ def main():
                      ("call", test_call), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
-                     ("odds", test_odds)]:
+                     ("odds", test_odds), ("availability", test_availability)]:
         try:
             fn()
             passed += 1
@@ -659,6 +659,53 @@ def test_odds():
     j = B.outside_json(model, [saka], odds)
     assert j["squad"][0]["set_pieces"] == {"pens": 1} and j["top_scorers"][0]["name"] == "Saka", "json"
     print("  odds: OK")
+
+
+
+# ---------------------------------------------------------------- availability
+
+def test_availability():
+    import sqlite3, tempfile
+    from pathlib import Path
+    import fpld_brief as B
+
+    home, old = Path(tempfile.mkdtemp()), B.HOME
+    B.HOME = home
+    try:
+        conn = sqlite3.connect(home / "xpts.db")
+        conn.execute("CREATE TABLE player_gw_detail (element INTEGER, gw INTEGER, season TEXT, minutes INTEGER)")
+        rows = [(1, g, "2026/2027", 90) for g in range(1, 9)]
+        rows += [(2, g, "2026/2027", m) for g, m in zip(range(1, 9), (29, 90, 78, 45, 12, 90, 90, 24))]
+        rows += [(1, 1, "2025/2026", 5)]
+        conn.executemany("INSERT INTO player_gw_detail VALUES (?,?,?,?)", rows)
+        conn.commit(); conn.close()
+
+        assert B.recent_minutes([1, 2])[2] == [78, 45, 12, 90, 90, 24], "last six, oldest first, this season"
+        assert B.recent_minutes([]) == {}, "no ids"
+
+        def pl(i, name, status="a", news="", chance=None, owned=1.0):
+            return {"id": i, "name": name, "club": "MCI", "pos": "DEF", "status": status, "news": news,
+                    "news_added": "2026-12-10T09:00:00Z" if news else None, "chance": chance, "owned": owned}
+        nailed, rotated = pl(1, "Nailed"), pl(2, "Rotated")
+        hurt = pl(3, "Hurt", "i", "Thigh injury", 0, owned=30.0)
+        doubt = pl(4, "Doubt", "d", "Knock", 75, owned=5.0)
+        fine = pl(5, "Fine")
+        model = {"players": {p["id"]: p for p in (nailed, rotated, hurt, doubt, fine)}}
+        av = B.availability(model, [nailed, rotated], {2: {"p_play": 0.86}}, extra_ids=[5, 1])
+        r = av["squad"][1]
+        assert (r["starts"], r["matches"], r["p_play"], r["status"]) == (3, 6, 0.86, "Available"), f"rotated row {r}"
+        assert [x["name"] for x in av["others"]] == ["Fine"], "extra players, squad not repeated"
+        assert [x["name"] for x in av["flagged"]] == ["Hurt", "Doubt"], "flagged elsewhere, most-owned first"
+        assert av["flagged"][0]["news_date"] == "10 Dec", "news date"
+
+        text = "\n".join(B.render_availability(av))
+        assert "| Rotated (MCI) | No flag | 78 45 12 90 90 24 | 3 of 6 | 86% |" in text, "minutes row"
+        assert "Minutes risk in your squad:** Rotated (3 starts in 6)" in text and "Nailed (" not in text.split("Minutes risk")[1].split("\n")[0], "risk line"
+        assert "Hurt (MCI): Injured, 0% chance. Thigh injury (10 Dec)" in text, "flagged line"
+        assert B.render_availability(None) == [] and B.render_availability({"squad": []}) == [], "nothing to show"
+    finally:
+        B.HOME = old
+    print("  availability: OK")
 
 
 
