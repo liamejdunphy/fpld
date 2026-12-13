@@ -82,6 +82,8 @@ jobs:
           cp -f data/purchase_prices.json ~/.fpld/purchase_prices.json 2>/dev/null || true
           cp -f data/title_race.json ~/.fpld/title_race.json 2>/dev/null || true
           cp -f data/agent_picks.json ~/.fpld/agent_picks.json 2>/dev/null || true
+          # What the scout has said about who starts; the brief feeds valid facts into the model
+          cp -f data/scout_facts.json ~/.fpld/scout_facts.json 2>/dev/null || true
           # Bookmakers' odds and set-piece takers, and what was known before each deadline
           cp -f data/odds.json ~/.fpld/odds.json 2>/dev/null || true
           cp -f data/odds_history.json ~/.fpld/odds_history.json 2>/dev/null || true
@@ -109,6 +111,13 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python3 fpld_odds.py --pull || true
+
+      # The scout ends a report with typed facts (chance a player starts, dated
+      # source). Gather the ones posted so far so the call is computed from them.
+      - name: Collect the scout's facts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/collect_facts.py || true
 
       - name: Run daily brief
         run: python3 fpld_brief.py --print --json
@@ -172,6 +181,7 @@ jobs:
           cp -f ~/.fpld/purchase_prices.json data/purchase_prices.json 2>/dev/null || true
           cp -f ~/.fpld/title_race.json data/title_race.json 2>/dev/null || true
           cp -f ~/.fpld/agent_picks.json data/agent_picks.json 2>/dev/null || true
+          cp -f ~/.fpld/scout_facts.json data/scout_facts.json 2>/dev/null || true
           cp -f ~/.fpld/odds.json data/odds.json 2>/dev/null || true
           cp -f ~/.fpld/odds_history.json data/odds_history.json 2>/dev/null || true
 
@@ -295,7 +305,7 @@ jobs:
           # Dated news from RSS feeds, because web search has returned old seasons
           python3 .github/scripts/fetch_news.py || true
           ISSUE_BODY="$(cat "$BRIEF")" python3 .github/scripts/build_prompt.py scout \
-            --task "Read today's brief (in the issue body below) and ~/.fpld/brief.json. Pick the 3-5 players who matter most to this week's decisions: anyone flagged in the squad, the players in 'The call' (transfer in and out, captain), then the top transfer options. For each, search for the latest news: fitness, press conferences, expected line-ups. Return one report using your output format, shortened to Status, Detail (1-2 sentences with sources and dates), Verdict (BUY/HOLD/AVOID/WAIT) and Confidence. Finish with one line saying whether anything you found should change 'The call'."
+            --task "Read today's brief (in the issue body below) and ~/.fpld/brief.json. Pick the 3-5 players who matter most to this week's decisions: anyone flagged in the squad, the players in 'The call' (transfer in and out, captain), then the top transfer options. For each, search for the latest news: fitness, press conferences, expected line-ups. Return one report using your output format, shortened to Status, Detail (1-2 sentences with sources and dates), Verdict (BUY/HOLD/AVOID/WAIT) and Confidence. Finish with one line saying whether anything you found should change 'The call', then the hidden facts line from rule 9."
 
           claude -p "$(cat context/prompt.md)" --allowedTools Read,Grep,Glob,WebSearch,WebFetch --model claude-sonnet-5-5 > scout_report.md || true
 
@@ -307,8 +317,48 @@ jobs:
           fi
           gh issue comment "${{ needs.brief.outputs.issue_number }}" --body-file scout_report.md
 
-  coach:
+  # The scout reports after the brief is written. Feed its facts into the
+  # model and recompute the call, so the coach and the web app start from it.
+  recall:
     needs: [brief, scout]
+    if: always() && needs.brief.outputs.issue_number != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Recompute the call from the scout's facts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp config.json data/config.json
+          ln -sfn "$PWD/data" "$HOME/.fpld"
+          rm -f data/call-after-facts.md
+          python3 .github/scripts/collect_facts.py || true
+          python3 fpld_brief.py --recall --json || true
+          if [ ! -s data/call-after-facts.md ]; then
+            echo "No valid facts from the scout: the call stands."
+            exit 0
+          fi
+          gh issue comment "${{ needs.brief.outputs.issue_number }}" --body-file data/call-after-facts.md
+          rm -f data/call-after-facts.md data/config.json
+          git config user.name "fpld-bot"
+          git config user.email "fpld-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "The call after the scout's facts $(date +%Y-%m-%d)"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+  coach:
+    needs: [brief, scout, recall]
     # always(): a failed scout must not cancel the team sheet
     if: always() && needs.brief.outputs.is_deadline == 'true' && needs.brief.outputs.issue_number != ''
     runs-on: ubuntu-latest

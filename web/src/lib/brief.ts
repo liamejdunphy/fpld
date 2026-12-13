@@ -31,6 +31,7 @@ export interface PlanMove { gw: number; out: { id: number; name: string; club: s
 export interface Brief {
   date: string; written: string; gw: number; deadline: string;
   dial: { mode: string; behind: number; left: number; gloss: string };
+  facts?: { applied: { player: string; start: number; model: number; before: number; after: number; source: string; date: string; skipped?: string }[]; ignored: string[] };
   squad_state: { free_transfers: number; bank: number; chips: string[]; squad_sell: number };
   recommendation: Recommendation;
   free_hit?: { play_gw: number; play_now: boolean; why: string; weeks: { gw: number; own: number; free_hit: number; gain: number }[] };

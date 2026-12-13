@@ -539,6 +539,68 @@ def test_call():
 
 # ---------------------------------------------------------------- run all
 
+# ---------------------------------------------------------------- scout's facts
+
+def test_scout_facts():
+    import importlib.util, tempfile
+    from datetime import date
+    spec = importlib.util.spec_from_file_location("collect_facts", ".github/scripts/collect_facts.py")
+    cf = importlib.util.module_from_spec(spec); spec.loader.exec_module(cf)
+    line = '<!-- fpld-facts {"gw": 16, "facts": [{"player": "Gvardiol", "start": 0.4, "source": "BBC", "date": "2026-12-11"}, {"start": 1}]} -->'
+    got = cf.parse("report text\n\n" + line)
+    assert got == [{"gw": 16, "facts": [{"player": "Gvardiol", "start": 0.4, "source": "BBC", "date": "2026-12-11"}]}], got
+    assert cf.parse("<!-- fpld-facts {broken -->") == [] and cf.parse('<!-- fpld-facts {"gw": "x", "facts": []} -->') == []
+    bot = lambda login, body="x", kind="Bot": {"user": {"login": login, "type": kind}, "body": body}
+    assert cf.is_scout(bot("fpld-radar[bot]")) and cf.is_scout(bot("other[bot]", "> 🔭 **Radar** · Scout\n"))
+    assert not cf.is_scout(bot("fpld-radar", kind="User")), "a person cannot state facts"
+    assert not cf.is_scout(bot("fpld-coach[bot]", "> 🎯 **Pep Talk** · Coach")), "only the scout states facts"
+
+    import json
+    from pathlib import Path
+    import fpld_brief as B
+    ids = {"gvardiol": 1, "haaland": 2, "forster": 3}
+    resolve = lambda raw: ids.get(raw.lower())
+    today = date(2026, 12, 13)
+    ok = {"player": "Gvardiol", "start": 0.4, "source": "BBC Sport", "date": "2026-12-11", "why": "minutes managed"}
+    f, why = B.check_fact(ok, 16, today, resolve)
+    assert why is None and f["id"] == 1 and f["start"] == 0.4 and f["weeks"] == 1, (f, why)
+    for bad, word in [({**ok, "player": "Nobody"}, "no FPL player"), ({**ok, "start": 1.4}, "between 0 and 1"),
+                      ({**ok, "start": None}, "no chance"), ({**ok, "source": ""}, "no source"),
+                      ({**ok, "date": "soon"}, "no date"), ({**ok, "date": "2026-11-20"}, "days old"),
+                      ({**ok, "date": "2026-12-20"}, "future")]:
+        f, why = B.check_fact(bad, 16, today, resolve)
+        assert f is None and word in why, (bad, why)
+    assert B.check_fact({**ok, "weeks": 99}, 16, today, resolve)[0]["weeks"] == 5
+
+    # The newest report wins for a player; other gameweeks are left out.
+    with tempfile.TemporaryDirectory() as d:
+        old, B.SCOUT_FACTS = B.SCOUT_FACTS, Path(d) / "scout_facts.json"
+        B.SCOUT_FACTS.write_text(json.dumps({
+            "a": {"gw": 16, "at": "2026-12-12T09:00:00Z", "facts": [{**ok, "start": 0.8}, {**ok, "player": "Nobody"}]},
+            "b": {"gw": 16, "at": "2026-12-13T09:00:00Z", "facts": [ok, {**ok, "player": "Forster", "start": 0.9}]},
+            "c": {"gw": 15, "at": "2026-12-13T10:00:00Z", "facts": [{**ok, "player": "Haaland", "start": 0.1}]}}))
+        try:
+            facts = B.load_facts(16, resolve, today)
+        finally:
+            B.SCOUT_FACTS = old
+    assert {f["id"]: f["start"] for f in facts["valid"]} == {1: 0.4, 3: 0.9}, facts["valid"]
+    assert len(facts["ignored"]) == 1 and "Nobody" in facts["ignored"][0]
+
+    # A fact scales the gameweeks it covers and nothing else.
+    data = {1: {"xpts": 4.0, "xpts_horizon": 20.0, "by_gw": {"16": 4.0, "17": 4.0, "18": 4.0, "19": 4.0, "20": 4.0},
+                "p_play": 0.8, "league_eo": 100.0, "diff_xpts": 2.0, "diff_xpts_horizon": 10.0},
+            3: {"xpts": 0.0, "xpts_horizon": 0.0, "by_gw": {"16": 0.0}, "p_play": 0.0}}
+    rows = B.apply_facts(data, [{**facts["valid"][0], "weeks": 2}, facts["valid"][1]])
+    g = data[1]
+    assert g["xpts"] == 2.0 and g["by_gw"] == {"16": 2.0, "17": 2.0, "18": 4.0, "19": 4.0, "20": 4.0}, g
+    assert g["xpts_horizon"] == 16.0 and g["p_play"] == 0.4 and g["diff_xpts"] == 1.0 and g["diff_xpts_horizon"] == 8.0, g
+    assert rows[0]["before"] == 4.0 and rows[0]["after"] == 2.0 and rows[0]["model"] == 0.8
+    assert rows[1].get("skipped") and data[3]["xpts"] == 0.0, "nothing to scale when the model gives no chance"
+    text = "\n".join(B.render_facts({"applied": rows, "ignored": ["Wirtz: no source"]}))
+    assert "4.0 → 2.0" in text and "40%" in text and "Ignored — Wirtz: no source" in text, text
+    assert B.render_facts({"applied": [], "ignored": []}) == []
+    B.FACTS.update(valid=[], ignored=[], applied=[])
+
 # ---------------------------------------------------------------- staff notes
 
 def test_staff_notes():
@@ -571,7 +633,8 @@ def main():
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),
-                     ("staff_notes", test_staff_notes)]:
+                     ("staff_notes", test_staff_notes),
+                     ("scout_facts", test_scout_facts)]:
         try:
             fn()
             passed += 1
