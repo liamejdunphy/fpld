@@ -42,7 +42,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
                 <span>Bank</span><span>{money(s.bank)}</span>
                 <span>Transfers</span><span>{s.free_transfers}</span>
                 <span>Sells for</span><span>{money(s.squad_sell)}</span>
-                <span>Chips</span><span>{s.chips.join(", ") || "None left"}</span>
+                <span>Chips</span><span>{s.chips.length > 2 ? `${s.chips.length} left` : s.chips.join(", ") || "None left"}</span>
                 {/* Chips come in two sets: the first must be used by GW19, the second unlocks at GW20. */}
                 <span>Use by</span><span>{brief.gw <= 19 ? "GW19" : "GW38"}</span>
                 {brief.gw <= 19 ? <><span>New set</span><span>GW20</span></> : null}

@@ -34,6 +34,7 @@ export interface Brief {
   facts?: { applied: { player: string; start: number; model: number; before: number; after: number; source: string; date: string; skipped?: string }[]; ignored: string[] };
   squad_state: { free_transfers: number; bank: number; chips: string[]; squad_sell: number };
   recommendation: Recommendation;
+  chips?: { weeks: number[]; expires_after: number; new_set: number | null; chips: { chip: string; play_gw: number | null; play_now: boolean; consider_gw: number | null; why: string; gains: Record<string, number> }[] } | null;
   free_hit?: { play_gw: number; play_now: boolean; why: string; weeks: { gw: number; own: number; free_hit: number; gain: number }[] };
   title_race?: { win: number; top2: number; margin: { p10: number; p50: number; p90: number }; sims: number; table: TitleRow[] };
   outside?: { matches: Match[]; squad: OutsidePlayer[]; top_scorers: { name: string; club: string; to_score: number }[] };

@@ -16,7 +16,7 @@ Nothing ever writes to FPL. Every move is yours to confirm.
 
 > "I see the big picture. While the coach worries about Saturday, I'm thinking about the next five gameweeks. When the scout brings me a name, my first question isn't *is he good?* — it's *when do we bring him in, and who makes way?* I sequence the transfers, time the chips, and make sure we're not scrambling at the deadline because we burned our free transfers on impulse buys in GW3."
 
-Runs the full pre-deadline operation. Chains the staff together, reviews the auto-generated 5-GW transfer plans (safe, balanced, aggressive), and delivers the final brief. Thinks in windows, not weeks.
+Runs the full pre-deadline operation. Chains the staff together, reviews the computed transfer plan and chip planner, and delivers the final brief. Thinks in windows, not weeks.
 
 `fpl-manager` · Opus · 30 turns
 
@@ -72,7 +72,7 @@ The daily pipeline fires automatically via GitHub Actions. The workflow wakes ev
 2. **League sync** — rival squads, transfers, chips, EO
 3. **xPts predict** — fresh predictions (data is pulled once each gameweek finishes; the model refits and re-validates on every run)
 4. **Board report** — after each gameweek: the league table, why you trail or lead, how your decisions did, and where your title chance moved
-5. **Plan generation** — three 5-GW transfer sequences at different aggression levels
+5. **Transfer plan and chip planner** — transfers planned together over the next five gameweeks, and what each unused chip is worth in each of them
 6. **Title race** — your chance of winning the mini-league, from a simulation of the rest of the season
 7. **Free Hit planner** — while the chip is unused: what it is worth in each remaining gameweek, and the squad to play
 8. **Bookmakers and set pieces** — each match's expected goals and clean-sheet chances from bookmakers' odds, goalscorer prices near a deadline (needs a free `ODDS_API_KEY` secret from the-odds-api.com), and who is on penalties, free kicks and corners

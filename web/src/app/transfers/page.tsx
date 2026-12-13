@@ -11,7 +11,7 @@ export default function Transfers() {
   if (!brief) return <Shell title="TRANSFERS">{null}</Shell>;
   const rec = brief.recommendation, fh = brief.free_hit, s = brief.squad_state;
   const move = rec.transfers[0];
-  const plans = Object.entries(brief.plans ?? {});
+  const plans = Object.entries(brief.plans ?? {}), chips = brief.chips;
   const faces = loadPortraits(), lists = brief.shortlists ?? [];
   return (
     <Shell title="TRANSFERS">
@@ -46,7 +46,7 @@ export default function Transfers() {
               </div>
             ) }))} />
           ) : <div className="empty">No shortlists in this brief.</div> },
-          { name: "FIVE-WEEK PLANS", body: <>
+          { name: "TRANSFER PLAN", body: <>
         {plans.length ? (
           <div className="scroll"><table className="t stack">
             <thead><tr><th scope="col">PLAN</th><th scope="col">MOVES</th><th scope="col">SUMMARY</th></tr></thead>
@@ -58,8 +58,21 @@ export default function Transfers() {
           </table></div>
         ) : <div className="empty">No plans on file.</div>}
           </> },
-          { name: "FREE HIT", body: <>
-            {fh ? (
+          { name: "CHIPS", body: <>
+            {chips ? (
+              <>
+                <div className="scroll"><table className="t stack">
+                  <thead><tr><th scope="col">CHIP</th>{chips.weeks.map((g) => <th scope="col" className="r" key={g}>GW{g}</th>)}<th scope="col">VERDICT</th></tr></thead>
+                  <tbody>{chips.chips.map((c) => (
+                    <tr key={c.chip}><th scope="row" className="wide accent">{c.chip.toUpperCase()}</th>
+                      {chips.weeks.map((g) => <td className={`r${g === c.play_gw ? " good" : ""}`} data-label={`GW${g}`} key={g}>{c.gains[g] === undefined ? "–" : signed(c.gains[g])}</td>)}
+                      <td className="wide">{c.play_now ? "PLAY IT THIS WEEK" : c.play_gw ? `HOLD FOR GW${c.play_gw}` : c.consider_gw ? `HOLD; CONSIDER GW${c.consider_gw}` : "HOLD"}</td></tr>
+                  ))}</tbody>
+                </table></div>
+                {chips.chips.map((c) => <div className="soft" style={{ marginTop: 6 }} key={c.chip}>{c.chip}: {c.why}</div>)}
+                <div className="soft" style={{ marginTop: 6 }}>xPts each chip adds in that gameweek. This set expires after GW{chips.expires_after}{chips.new_set ? `; a new set of four arrives at GW${chips.new_set}` : ""}.</div>
+              </>
+            ) : fh ? (
               <>
                 <div className="scroll"><table className="t">
                   <thead><tr><th scope="col">WEEK</th><th scope="col" className="r">YOUR XI</th><th scope="col" className="r">FREE HIT</th><th scope="col" className="r">GAIN</th></tr></thead>
@@ -67,7 +80,7 @@ export default function Transfers() {
                 </table></div>
                 <div className="soft" style={{ marginTop: 6 }}>{fh.why}</div>
               </>
-            ) : <div className="empty">The Free Hit has been played.</div>}
+            ) : <div className="empty">No chips left in this set.</div>}
           </> },
           { name: "LIKELY SCORERS", body: <>
             {brief.outside?.top_scorers.length ? (

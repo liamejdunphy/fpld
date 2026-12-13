@@ -698,7 +698,7 @@ def main():
     for name, fn in [("norm", test_norm), ("dial", test_dial),
                      ("score", test_score), ("captain_score", test_captain_score),
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
-                     ("call", test_call), ("free_hit", test_free_hit),
+                     ("call", test_call), ("plan", test_plan), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),
@@ -716,6 +716,87 @@ def main():
 
     print(f"\n{passed} passed, {failed} failed.")
     sys.exit(1 if failed else 0)
+
+
+# ---------------------------------------------------------------- transfer plan and chips
+
+def test_plan():
+    from fpld_brief import (plan_transfers, plan_json, chip_plan, chips_json, week_score,
+                            render_plan, render_chips, CHIPS)
+    sq = _squad()                                         # ids 1..15, forwards are 13, 14, 15
+    for p in sq:
+        p["team_id"] = p["id"]
+    star = _make_player(id=99, name="Star", pos="FWD", club="CX", price=5.0, team_id=99)
+    late = _make_player(id=98, name="Late", pos="MID", club="CY", price=5.0, team_id=98)
+    spare = [_make_player(id=200 + i, name=f"S{i}", pos=pos, club=f"D{i}", price=4.0, team_id=200 + i)
+             for i, pos in enumerate(["GK", "GK", "DEF", "DEF", "DEF", "DEF", "DEF",
+                                      "MID", "MID", "MID", "MID", "MID", "FWD", "FWD", "FWD"])]
+    model = {"gw": 10, "players": {p["id"]: p for p in sq + [star, late] + spare},
+             "doubles": {}, "blanks_by_gw": {}}
+    weeks = [10, 11, 12, 13, 14]
+
+    def data(star_by, late_by=None, base=3.0):
+        d = {p["id"]: {"by_gw": {str(g): base for g in weeks}} for p in sq}
+        d.update({p["id"]: {"by_gw": {str(g): 1.0 for g in weeks}} for p in spare})
+        d[99] = {"by_gw": {str(g): x for g, x in zip(weeks, star_by)}}
+        d[98] = {"by_gw": {str(g): x for g, x in zip(weeks, late_by or [0] * 5)}}
+        return d
+
+    pts, bench, keeper = week_score(sq, {p["id"]: float(p["id"]) for p in sq})
+    assert pts == 104 + 15 and bench == 8 + 4 + 3 and keeper == 1, "XI, captain, bench, spare keeper"
+
+    def plan(d, ft, mode="SAFE", bank=0.0):
+        return plan_transfers(sq, model, {"free_transfers": ft, "bank": bank}, mode, d, True, 5)
+    moved = lambda pl: [(x["gw"], m["in"]["id"], m["hit"]) for x in pl["steps"] for m in x["moves"]]
+
+    assert plan_transfers(sq, model, {}, "SAFE", data([9] * 5), False, 5) is None, "no plan without a validated model"
+    assert moved(plan(data([3.02] * 5), 1)) == [], "a gain under every bar is a roll in every week"
+    assert moved(plan(data([3.1] * 5), 1)) == [(13, 99, False)], "a small gain waits until four transfers are banked"
+    clear = plan(data([6.0] * 5), 1)
+    assert moved(clear) == [(10, 99, False)], "a clear gain is taken in the first week"
+    assert abs(clear["gain"] - 30.0) < 1e-6 and clear["roll_points"] == 5 * 36.0, "gain is counted against making no move"
+    assert [x["ft"] for x in clear["steps"]] == [1, 1, 2, 3, 4], "free transfers roll over after the move"
+    assert moved(plan(data([6.0] * 5), 0)) == [(11, 99, False)], "no free transfer in SAFE: wait a week"
+    assert moved(plan(data([6.0] * 5), 0, "AGGRESSIVE"))[0] == (10, 99, True), "AGGRESSIVE pays the hit when it clears 6"
+    assert moved(plan(data([3.5] * 5), 0, "AGGRESSIVE")) == [(11, 99, False)], "a hit that gains under 6 waits for the free transfer"
+    # One free transfer and two targets: the better one first, the other a week later.
+    both = moved(plan(data([7.0] * 5, [5.0] * 5), 1))
+    assert both == [(10, 99, False), (11, 98, False)], f"two moves in sequence, best first: {both}"
+    # A player who is only good later is bought when he becomes good, not before.
+    timed = moved(plan(data([0, 0, 9.0, 9.0, 9.0]), 1))
+    assert timed == [(12, 99, False)], f"the move is timed to the week it pays: {timed}"
+    assert moved(plan(data([6.0] * 5), 1, bank=0.0)) and not moved(
+        plan_transfers(sq, {**model, "players": {**model["players"], 99: dict(star, price=9.0)}},
+                       {"free_transfers": 1, "bank": 0.0}, "SAFE", data([6.0] * 5), True, 5)), "budget respected"
+    assert plan_json(plan(data([6.0] * 5), 1)) == plan_json(plan(data([6.0] * 5), 1)), "same inputs, same plan"
+    js = plan_json(clear)
+    assert js["plan"]["moves"][0]["gw"] == 10 and js["plan"]["ft_sequence"][0]["used"] == 1 and "summary" in js["plan"]
+    text = "\n".join(render_plan(clear, {"transfers": []}))
+    assert "Transfer plan, GW10–14" in text and "Star" in text and "differs from the call" in text
+
+    # Chips. A set that ends inside the visible weeks: each chip gets its best week, one a week.
+    d = data([3.0] * 5)
+    d[15]["by_gw"]["12"] = 11.0                             # one forward has a big gameweek 12
+    late_model = {**model, "gw": 16}
+    d16 = {k: {"by_gw": {str(int(g) + 6): x for g, x in v["by_gw"].items()}} for k, v in d.items()}
+    st = {"free_transfers": 1, "bank": 0.0, "chips": list(CHIPS)}
+    cp = chip_plan(sq, late_model, st, "SAFE", d16, True, 5)
+    by = {r["chip"]: r for r in cp["rows"]}
+    assert cp["weeks"] == [16, 17, 18, 19] and cp["last"] == 19 and cp["new_set"] == 20, "first set stops at GW19"
+    assert by["Triple Captain"]["play"] == 18 and by["Triple Captain"]["gains"][18] == 11.0, "triple captain on the big week"
+    assert by["Bench Boost"]["gains"][16] == 12.0, "bench boost is the bench's xPts, keeper included"
+    plays = [r["play"] for r in cp["rows"] if r["play"]]
+    assert len(plays) == len(set(plays)) == 4, f"one chip a gameweek: {plays}"
+    assert sum(r["play_now"] for r in cp["rows"]) == 1
+    assert "Chip planner" in "\n".join(render_chips(cp)) and chips_json(cp)["expires_after"] == 19
+    # A set with gameweeks still out of view is held; a double in view is pointed out, not played.
+    d20 = {k: {"by_gw": {str(int(g) + 10): x for g, x in v["by_gw"].items()}} for k, v in d.items()}
+    held = chip_plan(sq, {**model, "gw": 20, "doubles": {22: ["C15"]}}, st, "SAFE", d20, True, 5)
+    hb = {r["chip"]: r for r in held["rows"]}
+    assert all(r["play"] is None for r in held["rows"]), "nothing is played while later gameweeks are unseen"
+    assert hb["Triple Captain"]["consider"] == 22 and hb["Wildcard"]["consider"] is None and held["new_set"] is None
+    assert chip_plan(sq, late_model, {**st, "chips": []}, "SAFE", d16, True, 5) is None, "no chips, no planner"
+    print("  plan: OK")
 
 
 # ---------------------------------------------------------------- odds

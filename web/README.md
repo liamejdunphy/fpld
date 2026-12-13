@@ -16,7 +16,7 @@ npm run build
 | --- | --- | --- |
 | `/` | Office: the call, staff inbox, the wire (matches, injuries) | `brief.json`, `staff_notes.json` |
 | `/team` | Team: pitch or table, player file, captain and swaps | `brief.json` |
-| `/transfers` | Transfers: this week's verdict, five-gameweek plans, goalscorer odds, Free Hit planner | `brief.json` |
+| `/transfers` | Transfers: this week's verdict, shortlists, the transfer plan, the chip planner, goalscorer odds | `brief.json` |
 | `/league` | League: table and title race | `brief.json`, `../config.json` |
 | `/board` | Board room: the post-gameweek review | `briefs/review-latest.md` |
 

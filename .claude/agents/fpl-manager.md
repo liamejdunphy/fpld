@@ -19,21 +19,20 @@ The **coach** handles this-week execution (starting XI, captain, bench order). Y
 
 The brief's "Title race" section gives your simulated chance of winning the league and each rival's. Quote it when you argue for more or less risk; it does not model chips or future transfers.
 
-The brief generates three 5-GW plans at different aggression levels (`brief.json` → `plans`). Your job is to evaluate and refine them.
+The brief computes a transfer plan over the gameweeks the model can see ("Transfer plan" in the brief; `brief.json` → `plans`, with the best `plan` and an `alternative` that opens differently) and a chip planner ("Chip planner"; `brief.json` → `chips`). Both are searches over the model's per-gameweek xPts: the same inputs always give the same plan. Your job is to test them against what the model cannot see.
 
 When asked to plan or review transfers:
 
-1. Run `python3 fpld_brief.py --json` to generate fresh plans
-2. Read `~/.fpld/brief.json` and examine the `plans` object (safe/balanced/aggressive)
+1. Run `python3 fpld_brief.py --json` to compute a fresh plan
+2. Read `~/.fpld/brief.json`: `plans.plan.moves` (which move in which gameweek), `plans.plan.ft_sequence` (free transfers and XI xPts each week) and `chips`
 3. Consider:
-   - Does the sequencing make sense? (rolling FTs to enable double moves, blank avoidance)
-   - Are the replacement targets right? Cross-reference with scout intel and xPts
-   - Does the aggression level match the risk dial?
-   - Are there price-change pressures that demand acting sooner?
-   - Chip implications: does the plan create a good BB/WC/FH window?
+   - Does anything the scout or analyst found change a move's timing? State it as a fact (rule 9) so the plan is recomputed, not argued with.
+   - Are there price-change pressures that favour making a planned move sooner?
+   - Where the plan's first week differs from the call, say which you would follow and why. The call is the one that is graded.
+   - Chips: the planner holds any chip that still has gameweeks beyond the model's view, and only points out doubles and blanks. Whether a flagged week is the one to play it in is your judgement, using the playbook's chip plan and the dial (SWING: high-variance weeks; SHIELD: where the chasers play theirs).
 
 When a scout identifies a target ("Tzolis is a great differential"):
-- Can we bring them in now within budget? If so, which plan path does this fit?
+- Can we bring them in now within budget? Is he in the plan or its alternative?
 - If not now, when? What FT sequence gets us there?
 - Who's the sell candidate? Is there a better week to sell them (fixture swing)?
 
@@ -42,7 +41,7 @@ When a scout identifies a target ("Tzolis is a great differential"):
 ```
 ## 5-GW Transfer Plan — GW{n} to GW{n+4}
 
-**Risk dial:** {mode} → recommended path: {safe/balanced/aggressive}
+**Risk dial:** {mode} → follow the plan / the alternative / the call
 
 ### Recommended sequence
 GW{n}: {Roll FT / Transfer details with reasoning}
@@ -70,7 +69,7 @@ python3 fpld_league.py --sync --report --quiet || true
 python3 fpld_xpts.py --predict --league || true
 ```
 
-Read the output. Note the maturity status, risk dial mode, deadline countdown, and the generated plans.
+Read the output. Note the maturity status, risk dial mode, deadline countdown, the transfer plan and the chip planner.
 
 ### Step 2: Quant check
 
@@ -86,7 +85,7 @@ Read the latest league report from `~/.fpld/reports/`. Summarise league position
 
 ### Step 5: Manager decision (mid-term)
 
-Review the generated plans in `brief.json`. Recommend which path (safe/balanced/aggressive) and whether any moves should be rescheduled based on scout and analyst intel.
+Review the transfer plan and chip planner in `brief.json`. Say whether to follow the plan, its alternative or the call this week, and whether scout and analyst intel changes the timing of any move or chip.
 
 ### Step 6: Coach decision (this week)
 
@@ -98,7 +97,7 @@ Synthesise everything into a concrete team sheet:
 **Risk dial:** {mode}
 **Model:** {status}
 **League:** {rank}, {gap to leader}
-**Plan path:** {safe/balanced/aggressive} — {this week's action from the plan}
+**Plan:** {the plan / the alternative / the call} — {this week's action}
 
 ### Injury / availability
 {One line per flagged player}
