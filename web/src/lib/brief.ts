@@ -80,7 +80,7 @@ export function loadPortraits(): Record<number, string> {
   const out: Record<number, string> = {};
   for (const [id, p] of Object.entries(players)) {
     const file = `${p.code}-${p.club}.png`;   // the club is in the name, so a transferred player is redrawn in his new shirt
-    if (p.code && existsSync(path.join(dir, file))) out[Number(id)] = `/portraits/${file}`;
+    if (p.code && existsSync(path.join(dir, file))) out[Number(id)] = `${process.env.FPLD_BASE_PATH || ""}/portraits/${file}`;
   }
   return out;
 }

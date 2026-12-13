@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
+if (process.env.FPLD_PORTRAITS === "off") { console.log("portraits: switched off"); process.exit(0); }
 const DATA = process.env.FPLD_DATA ?? path.join(process.cwd(), "..", "data");
 const OUT = path.join(process.cwd(), "public", "portraits");
 const HOST = "https://resources.premierleague.com";
