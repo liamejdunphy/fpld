@@ -29,6 +29,9 @@ python3 fpld_league.py --peek
 # Expected points model — one-off pull + train (~5 min first time)
 python3 fpld_xpts.py --pull --train
 
+# Score the model over three past seasons (~4 min). Run before and after changing it.
+python3 fpld_xpts.py --backtest
+
 # Predict with league-differential context
 python3 fpld_xpts.py --predict --league
 
@@ -80,10 +83,12 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - `pull()` fetches `element-summary/{id}/` for every player and replaces that player's rows for the season (one row per fixture, so double gameweeks are kept). `--pull-if-stale` pulls only when a gameweek has finished since the last one.
 - The model is `xPts = P(plays) × E[points | plays]`. P(plays) is a logistic regression on recent starts and appearances. E[points | plays] is one ridge regression pooled across positions (position intercepts, plus clean-sheet and xGI terms that differ by position). Pure Python — no numpy/sklearn.
 - `Context(rows, gw)` builds every feature from rows before `gw` only. Do not add a feature that reads `player_meta` season totals or bootstrap form/PPG for a past gameweek: that is the leak the previous model had.
-- `walk_forward()` fits on gameweeks before g and predicts g, for each g, and compares with a last-four-gameweeks average. `train()` saves the result; the model is "mature" only if its walk-forward RMSE beats that baseline over at least three test gameweeks.
+- `pull_history()` downloads three past seasons (`HISTORY_SEASONS`) from Vaastav Anand's public FPL dataset on GitHub into `~/.fpld/history/` when the model trains; the files are not committed. `history_base()` reduces them to summed statistics (`summarise()`: a tally for the appearance model, moments for the ridge) that `fit(samples, base)` adds to this season's. Each past season builds its features from its own earlier weeks only, because player ids are reused between seasons. If the download fails the model trains on this season alone.
+- `walk_forward()` fits on gameweeks before g and predicts g, for each g, and compares with a last-four-gameweeks average. `train()` saves the result; the model is "mature" only if its walk-forward RMSE beats that baseline over at least three test gameweeks of this season. With past seasons in the fit the first test week is GW3, without them GW6.
+- `backtest()` (`--backtest`) walks forward through each past season as if it were the current one. About a hundred test gameweeks can tell two models apart where this season's handful cannot; use it before changing features.
 - `predict_all()` produces xPts per player for next GW and 5-GW horizon, scaled by `availability()` for flagged players. Saved to `xpts_predictions.json` (with `_maturity` metadata, including the validation numbers). The brief ranks by xPts only when the file says the model is validated; otherwise heuristic scores rank proposals and xPts appear as a reference column.
 - `differential_xpts()` adjusts predictions using league EO: high-EO players are worth less (everyone benefits), low-EO players are where you gain ground.
-- Data stored in `~/.fpld/xpts.db` (SQLite): `player_gw_detail` (one row per player per fixture), `player_meta`, `player_history` (past seasons; no longer used for training).
+- Data stored in `~/.fpld/xpts.db` (SQLite): `player_gw_detail` (one row per player per fixture), `player_meta`, `player_history` (FPL's season totals; not used for training).
 
 **`fpld_replay.py`** — replays past gameweeks for every squad in the league under `recommend_transfers()` with different `TRANSFER_BARS`, refitting the model walk-forward each week. Use it before changing the thresholds; it also reports whether moves delivered the gain the rule saw.
 

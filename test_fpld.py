@@ -233,6 +233,29 @@ def test_xpts():
     assert val["gws"] == [6, 7, 8, 9, 10] and len(val["per_gw"]) == 5, "one result per test week"
     assert 0 <= val["weeks_better"] <= 5 and val["model"]["rmse"] > 0, "scores are reported"
 
+    # Past seasons join a fit as summed statistics. Splitting the rows
+    # between "history" and "this season" must not change the answer.
+    early = [s for g in range(3, 7) for s in xp.samples_for(rows, g)]
+    late = [s for g in range(7, 10) for s in xp.samples_for(rows, g)]
+    split = xp.fit(late, base=xp.summarise(early))
+    assert max(abs(a - b) for a, b in zip(split["points"]["weights"], fitted["points"]["weights"])) < 1e-6
+    assert max(abs(a - b) for a, b in zip(split["play"], fitted["play"])) < 1e-6
+    assert split["points"]["n_samples"] == fitted["points"]["n_samples"]
+
+    with_history = xp.walk_forward(rows, base=xp.summarise(early))
+    assert with_history["gws"][0] == 3, "with past seasons the first test week needs no training weeks of its own"
+
+    past = xp.parse_history(
+        "name,position,team,element,GW,fixture,minutes,total_points,expected_goals,expected_assists,"
+        "expected_goal_involvements,expected_goals_conceded,ict_index,was_home,opponent_team\n"
+        "A Forward,FWD,Arsenal,7,2,15,90,9,0.80,0.10,0.90,1.20,8.1,True,4\n"
+        "A Keeper,GK,Arsenal,1,1,3,90,6,0.00,0.00,0.00,0.70,2.0,False,9\n"
+        "A Manager,AM,Arsenal,700,2,15,0,6,,,,,,True,4\n"
+        "Broken,MID,Arsenal,x,2,15,90,2,,,,,,True,4\n")
+    assert [r["element"] for r in past] == [1, 7], "managers and broken rows dropped, oldest first"
+    assert past[1] == {"element": 7, "gw": 2, "fixture": 15, "minutes": 90, "points": 9, "xg": 0.8, "xgi": 0.9,
+                       "xgc": 1.2, "ict": 8.1, "home": 1, "opp": 4, "pos": "FWD", "club": "Arsenal"}
+
     assert xp.availability({"status": "a"}, 0) == 1.0
     assert xp.availability({"status": "i", "chance_of_playing_next_round": 0}, 0) == 0.0
     assert xp.availability({"status": "d", "chance_of_playing_next_round": 75}, 0) == 0.75
