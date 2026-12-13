@@ -796,6 +796,31 @@ def test_plan():
     assert all(r["play"] is None for r in held["rows"]), "nothing is played while later gameweeks are unseen"
     assert hb["Triple Captain"]["consider"] == 22 and hb["Wildcard"]["consider"] is None and held["new_set"] is None
     assert chip_plan(sq, late_model, {**st, "chips": []}, "SAFE", d16, True, 5) is None, "no chips, no planner"
+
+    # The replay's made-up squads are legal and affordable, and its policies run.
+    import fpld_replay as R
+    rnd = __import__("random").Random(3)
+    players, n = {}, 0
+    for club in range(10):
+        for pos, k in (("GK", 2), ("DEF", 5), ("MID", 5), ("FWD", 3)):
+            for _ in range(k):
+                n += 1
+                players[n] = {"id": n, "name": f"P{n}", "pos": pos, "club": f"C{club}",
+                              "price": round(rnd.uniform(4.5, 7.5), 1), "status": "a"}
+    picked = {i: rnd.randint(1, 10 ** 6) for i in players}
+    starts = R.made_up_squads(players, picked, 5, "s")
+    assert len(starts) == 5 and len({tuple(sorted(ids)) for ids, _ in starts}) > 1, "several different squads"
+    for ids, bank in starts:
+        chosen = [players[i] for i in ids]
+        shape = {pos: sum(p["pos"] == pos for p in chosen) for pos in ("GK", "DEF", "MID", "FWD")}
+        clubs = max(sum(p["club"] == c for p in chosen) for c in {p["club"] for p in chosen})
+        assert shape == {"GK": 2, "DEF": 5, "MID": 5, "FWD": 3} and clubs <= 3 and bank >= 0, "legal and within £100m"
+        assert abs(sum(p["price"] for p in chosen) + bank - 100.0) < 1e-6
+    pred = {g: {h: {i: p["price"] / 2 for i, p in players.items()} for h in range(g, 8)} for g in (6, 7)}
+    actual = {g: {i: 2.0 for i in players} for g in (6, 7)}
+    runs = {p: R.play(lambda g: players, pred, actual, starts[:2], 6, 7, p, "BALANCED") for p in ("never", "call", "plan")}
+    assert all(t == 48.0 and m == 0 for t, m, _ in runs["never"]), "11 players and a captain, twice"
+    assert all(len(r) == 2 for r in runs.values())
     print("  plan: OK")
 
 
