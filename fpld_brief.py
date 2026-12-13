@@ -37,6 +37,7 @@ SCORECARD = HOME / "scorecard.json"
 PURCHASES = HOME / "purchase_prices.json"
 TITLE_LOG = HOME / "title_race.json"
 AGENT_PICKS = HOME / "agent_picks.json"
+SCOUT_FACTS = HOME / "scout_facts.json"   # what the scout said about who starts, from collect_facts.py
 ODDS = HOME / "odds.json"
 BRIEFS = HOME / "briefs"
 FIXTURES = HOME / "fixtures.md"
@@ -517,9 +518,141 @@ def load_xpts():
         XPTS_NOTE = maturity.get("reason") or "no out-of-sample validation on record"
         XPTS_DISPERSION = (maturity.get("validation") or {}).get("dispersion") or XPTS_DISPERSION
         # Convert string keys to int
-        return {int(k): v for k, v in raw.items() if not k.startswith("_")}, mature
+        data = {int(k): v for k, v in raw.items() if not k.startswith("_")}
+        apply_facts(data, FACTS["valid"])
+        return data, mature
     except Exception:
         return None, False
+
+
+# ---------------------------------------------------------------- scout's facts
+#
+# The scout states what it found as numbers, not verdicts: the chance a
+# player starts, with a dated source. Valid facts replace the model's own
+# chance that he plays, and the call is computed from the result. The same
+# facts therefore always give the same call, and each one is on record.
+
+FACTS = {"valid": [], "ignored": [], "applied": []}   # set once per run by load_facts()
+FACT_MAX_AGE = 7      # days: older news says nothing about this gameweek
+FACT_MIN_BASE = 0.05  # below this the model gives him no chance, so there is nothing to scale
+
+
+def check_fact(f, gw, today, resolve):
+    """(clean fact, None) or (None, why it is ignored)."""
+    name = str(f.get("player") or "").strip()
+    pid = resolve(name)
+    if not pid:
+        return None, f"{name or 'unnamed'}: no FPL player matches that name"
+    try:
+        start = float(f.get("start"))
+    except (TypeError, ValueError):
+        return None, f"{name}: no chance of starting given"
+    if not 0.0 <= start <= 1.0:
+        return None, f"{name}: chance of starting must be between 0 and 1"
+    source = str(f.get("source") or "").strip()
+    if not source:
+        return None, f"{name}: no source"
+    try:
+        day = datetime.strptime(str(f.get("date"))[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return None, f"{name}: no date on the source"
+    age = (today - day).days
+    if age < -1:
+        return None, f"{name}: source is dated in the future ({day})"
+    if age > FACT_MAX_AGE:
+        return None, f"{name}: source is {age} days old"
+    try:
+        weeks = int(f.get("weeks") or 1)
+    except (TypeError, ValueError):
+        weeks = 1
+    return {"id": pid, "player": name, "start": round(start, 2), "weeks": max(1, min(weeks, 5)),
+            "gw": gw, "why": str(f.get("why") or "").strip()[:200], "source": source[:120],
+            "date": str(day)}, None
+
+
+def load_facts(gw, resolve, today=None):
+    """Read scout_facts.json and keep the newest valid fact per player for
+    this gameweek. Fills FACTS; load_xpts() then applies them."""
+    FACTS.update(valid=[], ignored=[], applied=[])
+    blocks = _load(SCOUT_FACTS)
+    if not isinstance(blocks, dict):
+        return FACTS
+    today = today or datetime.now(timezone.utc).date()
+    newest = {}
+    for block in sorted(blocks.values(), key=lambda b: b.get("at") or ""):
+        if block.get("gw") != gw:
+            continue
+        for raw in block.get("facts") or []:
+            fact, why = check_fact(raw, gw, today, resolve)
+            if fact:
+                fact["at"], fact["url"] = block.get("at"), block.get("url")
+                newest[fact["id"]] = fact          # a later report replaces an earlier one
+            else:
+                FACTS["ignored"].append(why)
+    FACTS["valid"] = list(newest.values())
+    return FACTS
+
+
+def apply_facts(xpts_data, facts):
+    """Scale each player's predictions by the scout's chance of starting
+    over the model's own chance that he plays, for the gameweeks the fact
+    covers. Changes xpts_data in place and records what changed."""
+    applied = []
+    for f in facts:
+        pred = xpts_data.get(f["id"])
+        if not pred:
+            continue
+        base = pred.get("p_play") or 0.0
+        row = {**f, "model": base, "before": pred.get("xpts", 0.0)}
+        if base < FACT_MIN_BASE:
+            row.update(after=row["before"], skipped="the model already gives him no chance of playing")
+            applied.append(row)
+            continue
+        scale = f["start"] / base
+        by_gw = pred.get("by_gw") or {}
+        gws = [str(g) for g in range(f["gw"], f["gw"] + f["weeks"])]
+        drop = sum(by_gw.get(g, 0.0) * (1.0 - scale) for g in gws)
+        for g in gws:
+            if g in by_gw:
+                by_gw[g] = round(by_gw[g] * scale, 2)
+        eo = 1.0 - pred.get("league_eo", 0.0) / 200.0
+        pred["xpts"] = round(pred.get("xpts", 0.0) * scale, 2)
+        pred["xpts_horizon"] = round(max(0.0, pred.get("xpts_horizon", 0.0) - drop), 2)
+        pred["p_play"] = f["start"]
+        if "diff_xpts" in pred:
+            pred["diff_xpts"] = round(pred["xpts"] * eo, 2)
+            pred["diff_xpts_horizon"] = round(pred["xpts_horizon"] * eo, 2)
+        row["after"] = pred["xpts"]
+        applied.append(row)
+    FACTS["applied"] = applied
+    return applied
+
+
+def render_facts(facts=None):
+    facts = facts or FACTS
+    if not facts["applied"] and not facts["ignored"]:
+        return []
+    L = ["## Scout's facts", "",
+         "_What the scout reported about who starts, with a dated source. Each valid fact replaces the "
+         "model's own chance that the player plays, and the call above is computed from the result._", ""]
+    if facts["applied"]:
+        L += ["| Player | Starts | Model had | Next GW xPts | Weeks | Source | Why |", "|---|---|---|---|---|---|---|"]
+        for r in facts["applied"]:
+            change = (f"{r['before']:.1f} → {r['after']:.1f}" if not r.get("skipped")
+                      else f"unchanged: {r['skipped']}")
+            L.append(f"| {r['player']} | {r['start'] * 100:.0f}% | {r['model'] * 100:.0f}% | {change} | "
+                     f"{r['weeks']} | {r['source']}, {r['date']} | {r['why'] or '—'} |")
+        L.append("")
+    for why in facts["ignored"]:
+        L.append(f"- Ignored — {why}")
+    if facts["ignored"]:
+        L.append("")
+    return L
+
+
+def facts_json(facts=None):
+    facts = facts or FACTS
+    return {"applied": facts["applied"], "ignored": facts["ignored"]}
 
 
 def diff(model, prev):
@@ -1801,6 +1934,7 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
 
     if rec and squad and not (squad and all(p["form"] == 0 for p in squad)):
         L += render_call(rec, H)
+        L += render_facts()
         if rec.get("free_hit"):
             L += render_free_hit(rec["free_hit"])
 
@@ -2565,6 +2699,8 @@ def main():
     ap.add_argument("--fixtures", action="store_true", help="full-season fixture difficulty grid")
     ap.add_argument("--review", action="store_true", help="post-GW review: captain, bench, transfers")
     ap.add_argument("--price-alert", action="store_true", help="evening price-change alert")
+    ap.add_argument("--recall", action="store_true",
+                    help="recompute the call from the scout's facts without rewriting today's brief")
     ap.add_argument("--home", help="override the data directory")
     ap.add_argument("--squad-set", metavar="NAMES",
                     help="record your current 15 as a comma-separated list of names")
@@ -2578,7 +2714,7 @@ def main():
     ap.add_argument("--note", help="free-text note stored with the recorded squad")
     a = ap.parse_args()
 
-    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG, AGENT_PICKS, ODDS
+    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG, AGENT_PICKS, ODDS, SCOUT_FACTS
     if a.home:
         HOME = Path(a.home); CONFIG = HOME / "config.json"; STATE = HOME / "state.json"
         PLAYERS = HOME / "players.json"; BRIEFS = HOME / "briefs"; FIXTURES = HOME / "fixtures.md"
@@ -2586,6 +2722,7 @@ def main():
         DECISIONS = HOME / "decisions.json"; SCORECARD = HOME / "scorecard.json"
         PURCHASES = HOME / "purchase_prices.json"; TITLE_LOG = HOME / "title_race.json"
         AGENT_PICKS = HOME / "agent_picks.json"; ODDS = HOME / "odds.json"
+        SCOUT_FACTS = HOME / "scout_facts.json"
     HOME.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(exist_ok=True)
 
@@ -2744,8 +2881,15 @@ def main():
 
     # One dial reading and one computed call, shared by the brief, brief.json
     # and the decision log.
+    elements = {e["id"]: e for e in boot["elements"]}
+    team_short = {t["id"]: t["short_name"] for t in boot["teams"]}
+    mine = {p["id"] for p in squad or []}
+    load_facts(model["gw"], lambda raw: resolve_name(raw, elements, team_short, prefer=mine))
     xpts_data, xpts_mature = load_xpts()
     using_xpts = xpts_data is not None and xpts_mature
+    if a.recall and not any(not r.get("skipped") for r in FACTS["applied"]):
+        print("No valid scout facts for this gameweek: the call stands.")
+        return
     mode = None
     me = next((r for r in standings if r.get("entry") == cfg["team_id"]), None)
     if me and standings:
@@ -2763,18 +2907,31 @@ def main():
             extra = [m["in"]["id"] for m in rec.get("transfers") or []]
         model["availability"] = availability(model, squad, xpts_data, [i for i in extra if i])
     log_decision(rec, squad, source)
-    text = brief(cfg, model, squad, source, d, standings, state, rec)
-    out = BRIEFS / f"{datetime.now():%Y-%m-%d}.md"
-    out.write_text(text)
+    if a.recall:
+        # The scout reported after today's brief was written. Leave the brief
+        # and the price baseline alone; write only the call as it now stands.
+        lines = render_call(rec, cfg["horizon"]) if rec else []
+        if lines:
+            lines[0] = f"## The call, GW{model['gw']}, after the scout's facts"
+        text = "\n".join(lines + render_facts())
+        out = HOME / "call-after-facts.md"
+        out.write_text(text)
+        print(f"Wrote {out}")
+        if a.show:
+            print("\n" + text)
+    else:
+        text = brief(cfg, model, squad, source, d, standings, state, rec)
+        out = BRIEFS / f"{datetime.now():%Y-%m-%d}.md"
+        out.write_text(text)
 
-    STATE.write_text(json.dumps({
-        "date": datetime.now().isoformat(),
-        "players": {str(k): {"price": v["price"], "status": v["status"]} for k, v in model["players"].items()},
-    }))
+        STATE.write_text(json.dumps({
+            "date": datetime.now().isoformat(),
+            "players": {str(k): {"price": v["price"], "status": v["status"]} for k, v in model["players"].items()},
+        }))
 
-    print(f"Wrote {out}")
-    if a.show:
-        print("\n" + text)
+        print(f"Wrote {out}")
+        if a.show:
+            print("\n" + text)
 
     if a.json:
         xpts_data, xpts_mature = load_xpts()
@@ -2829,6 +2986,7 @@ def main():
             "title_race": title_race_json(rec.get("title_race")) if rec else None,
             "outside": outside_json(model, squad, model.get("odds") or {}),
             "availability": model.get("availability"),
+            "facts": facts_json(),
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,

@@ -11,6 +11,7 @@ export default function Office() {
   const rec = brief.recommendation, fh = brief.free_hit, notes = loadStaffNotes();
   const move = rec.transfers[0];
   const best = fh?.weeks.find((w) => w.gw === fh.play_gw), now = fh?.weeks.find((w) => w.gw === brief.gw);
+  const facts = (brief.facts?.applied ?? []).filter((x) => !x.skipped);   // what the scout reported, already in the call
   const flagged = (brief.availability?.flagged ?? []).slice(0, 12);   // the most-owned dozen
   return (
     <Shell title="OFFICE">
@@ -21,6 +22,10 @@ export default function Office() {
           {fh ? <div><div className="label">FREE HIT</div><div className="big">{fh.play_now ? "PLAY IT NOW" : `HOLD FOR GW${fh.play_gw}`}</div><div className="soft">{best && now ? `${signed(best.gain)} then, ${signed(now.gain)} this week.` : fh.why}</div></div> : null}
           <div className="go"><Link className="btn" href="/team">SEE THE TEAM</Link><Link className="btn" href="/transfers">TRANSFER DESK</Link></div>
         </div>
+        {facts.length ? (
+          <div className="soft factline"><span className="label">SCOUT&apos;S FACTS IN THIS CALL </span>
+            {facts.map((x) => `${x.player} ${Math.round(x.start * 100)}% to start (${x.source}, ${x.date.slice(5).split("-").reverse().join("/")})`).join(" · ")}</div>
+        ) : null}
       </Panel>
       <div className="grid3">
         <Panel title="THIS WEEK'S MATCHES">

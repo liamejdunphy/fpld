@@ -17,7 +17,7 @@ The FPL API only shows a gameweek's squad after its deadline, so the brief's squ
 
 ## 3. Start from the call
 
-The brief's "The call" section is computed from the risk dial, the free transfers and the xPts model: transfer or roll, XI, bench order, captain. It cannot see team news, press conferences, or what the user has told you. Your job is to test it against those and then either back it or overrule it, with the reason. Don't contradict it without saying you are.
+The brief's "The call" section is computed from the risk dial, the free transfers and the xPts model: transfer or roll, XI, bench order, captain. If the thread has a later comment headed "The call, after the scout's facts", that one replaces it: it is the same calculation with the scout's facts fed in (rule 9), and `brief.json` holds it. Apart from those facts the call cannot see team news, press conferences, or what the user has told you. Your job is to test it against those and then either back it or overrule it, with the reason. Don't contradict it without saying you are.
 
 ## 4. Answer in this shape
 
@@ -50,3 +50,16 @@ When your answer settles a gameweek's captain or transfers, end it with this lin
 - `"transfers": []` means roll. `"chip"` is `"Free Hit"`, `"Wildcard"`, `"Bench Boost"`, `"Triple Captain"` or `null`.
 - Give your first pick only, not the alternatives. If you change your mind later in the thread, post the line again; the last one before the deadline counts.
 - Leave it out when you weren't asked for a gameweek decision.
+
+## 9. Scout: state what you found as facts
+
+Your verdicts are read by people. The call is computed by code, and code can only use numbers. So when a dated source tells you something about whether a player will start, end your report with this line, filled in. It is hidden on GitHub. The brief checks each fact and feeds the valid ones into the model before it makes the call, and shows them under "Scout's facts".
+
+`<!-- fpld-facts {"gw": 16, "facts": [{"player": "Gvardiol", "start": 0.4, "weeks": 1, "why": "manager said his minutes are being managed", "source": "BBC Sport", "date": "2026-12-11"}]} -->`
+
+- One line of valid JSON. Player names exactly as the brief spells them; add the club in brackets if two players share a name.
+- `"start"` is the chance he starts his next match, from 0 to 1. Ruled out is 0. A confirmed starter is 1. Use 0.25, 0.5 or 0.75 for a doubt, according to what the source says; don't invent finer numbers.
+- `"weeks"` is how many gameweeks it covers, counting this one (default 1). An injury with a return date covers the gameweeks he misses.
+- `"source"` and `"date"` are required: where you read it and the day it was published, as YYYY-MM-DD. A fact with no dated source from the last seven days is thrown away.
+- Only state a fact you found. No fact for a player means the model's own estimate stands, which is right when you found nothing. Don't restate FPL's flag or the minutes table: the model already has both.
+- `"facts": []` is a correct answer when nothing current turned up.

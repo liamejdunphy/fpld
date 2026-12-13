@@ -16,11 +16,14 @@ Pure Python, stdlib only.
     python3 fpld_xpts.py --train         # fit and validate
     python3 fpld_xpts.py --predict       # predict next GW for all players
     python3 fpld_xpts.py --predict --league  # add league-differential xPts
+    python3 fpld_xpts.py --backtest      # score the model over past seasons (~4 min)
 
 Designed to be called by fpld_brief.py and fpld_league.py, or standalone.
 """
 
 import argparse
+import csv
+import io
 import json
 import math
 import os
@@ -40,7 +43,14 @@ DB = HOME / "xpts.db"
 MODEL = HOME / "xpts_model.json"
 UA = "Mozilla/5.0 fpld (personal use)"
 PAUSE = 0.4
-MODEL_VERSION = 3
+MODEL_VERSION = 4
+
+# Past seasons, one row per player per fixture, from Vaastav Anand's public
+# FPL dataset (MIT licence). They are downloaded when the model is trained
+# and kept in HISTORY; nothing from them is committed here.
+HISTORY_URL = "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data"
+HISTORY_SEASONS = ("2023-24", "2024-25", "2025-26")
+HISTORY = HOME / "history"
 
 POS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 
@@ -258,6 +268,86 @@ def load_rows(conn):
     return [dict(zip(keys, r)) for r in cur]
 
 
+def parse_history(text):
+    """One past season's merged_gw.csv as rows shaped like load_rows().
+    Clubs are named as the file names them; that is enough, because a
+    Context never compares a club's name with an opponent's id."""
+    rows = []
+    for q in csv.DictReader(io.StringIO(text)):
+        if q.get("position") not in POS.values():      # assistant managers, 2024-25
+            continue
+        try:
+            rows.append({"element": int(q["element"]), "gw": int(float(q["GW"])),
+                         "fixture": int(q["fixture"]), "minutes": int(q["minutes"]),
+                         "points": int(q["total_points"]), "xg": num(q.get("expected_goals")),
+                         "xgi": num(q.get("expected_goal_involvements")),
+                         "xgc": num(q.get("expected_goals_conceded")), "ict": num(q.get("ict_index")),
+                         "home": 1 if q.get("was_home") == "True" else 0,
+                         "opp": int(q["opponent_team"]), "pos": q["position"], "club": q["team"]})
+        except (KeyError, TypeError, ValueError):
+            continue
+    rows.sort(key=lambda r: (r["gw"], r["fixture"]))
+    return rows
+
+
+def pull_history(verbose=True):
+    """Download any past season not yet in HISTORY. A finished season never
+    changes, so each file is fetched once. A failure is not fatal: the
+    model then trains on this season alone, as it did before."""
+    HISTORY.mkdir(parents=True, exist_ok=True)
+    for season in HISTORY_SEASONS:
+        path = HISTORY / f"{season}.csv"
+        if path.exists() and path.stat().st_size > 100000:
+            continue
+        req = urllib.request.Request(f"{HISTORY_URL}/{season}/gws/merged_gw.csv", headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context()) as r:
+                body = r.read()
+            tmp = path.with_suffix(".part")
+            tmp.write_bytes(body)
+            tmp.replace(path)
+            if verbose:
+                print(f"  Past season {season}: downloaded ({len(body) // 1024} KB).")
+        except Exception as e:
+            if verbose:
+                print(f"  Past season {season}: not available ({type(e).__name__}); training without it.")
+
+
+def load_history():
+    """{season: rows} for every past season already downloaded."""
+    out = {}
+    for season in HISTORY_SEASONS:
+        path = HISTORY / f"{season}.csv"
+        if path.exists():
+            rows = parse_history(path.read_text(encoding="utf-8", errors="replace"))
+            if rows:
+                out[season] = rows
+    return out
+
+
+def season_samples(rows):
+    """{gw: samples} for one season. Features only ever come from earlier
+    weeks of that same season: player ids are reused between seasons."""
+    return {g: samples_for(rows, g) for g in sorted({r["gw"] for r in rows}) if g >= FIRST_TRAIN_GW}
+
+
+def history_base(history=None, verbose=False):
+    """What past seasons contribute to a fit, summed once (see fit()), or
+    None when no past season has been downloaded."""
+    history = load_history() if history is None else history
+    if not history:
+        return None
+    base = None
+    for season, rows in history.items():
+        part = summarise([s for samples in season_samples(rows).values() for s in samples])
+        base = part if base is None else add_summaries(base, part)
+    base["seasons"] = sorted(history)
+    if verbose:
+        print(f"  Past seasons in the fit: {', '.join(base['seasons'])} "
+              f"({int(base['points'][0])} appearances).")
+    return base
+
+
 def shrink(total, n, prior, k):
     """Mean of n observations pulled towards a prior worth k observations.
     Stops three good games from looking like a season of them."""
@@ -394,17 +484,59 @@ def solve(A, b):
     return [M[i][n] for i in range(n)]
 
 
-def ridge_fit(X, y, lam=30.0):
-    """Ridge regression on standardised features; the intercept isn't penalised."""
-    n = len(X[0])
-    mu = [0.0] + [mean(x[j] for x in X) for j in range(1, n)]
-    sd = [1.0] + [(mean((x[j] - mu[j]) ** 2 for x in X) ** 0.5) or 1.0 for j in range(1, n)]
-    Z = [[1.0] + [(x[j] - mu[j]) / sd[j] for j in range(1, n)] for x in X]
-    A = [[sum(z[i] * z[j] for z in Z) for j in range(n)] for i in range(n)]
+def moments(X, y):
+    """Everything ridge needs to know about a set of rows: [n, sum x,
+    sum x x', sum x y]. Moments of two sets add up to the moments of both,
+    so past seasons are summed once and each walk-forward fit only adds
+    the weeks in front of it."""
+    k = len(X[0]) if X else 0
+    sx, sxy = [0.0] * k, [0.0] * k
+    sxx = [[0.0] * k for _ in range(k)]
+    for x, t in zip(X, y):
+        for i in range(k):
+            xi = x[i]
+            sx[i] += xi
+            sxy[i] += xi * t
+            row = sxx[i]
+            for j in range(i, k):
+                row[j] += xi * x[j]
+    for i in range(k):
+        for j in range(i):
+            sxx[i][j] = sxx[j][i]
+    return [float(len(X)), sx, sxx, sxy]
+
+
+def add_moments(a, b):
+    if not a[0]:
+        return b
+    if not b[0]:
+        return a
+    k = len(a[1])
+    return [a[0] + b[0], [a[1][i] + b[1][i] for i in range(k)],
+            [[a[2][i][j] + b[2][i][j] for j in range(k)] for i in range(k)],
+            [a[3][i] + b[3][i] for i in range(k)]]
+
+
+def ridge_moments(m, lam=30.0):
+    """Ridge regression on standardised features; the intercept isn't
+    penalised. Column 0 must be the constant 1."""
+    N, sx, sxx, sxy = m
+    n = len(sx)
+    mu = [0.0] + [sx[j] / N for j in range(1, n)]
+    sd = [1.0] + [(max(sxx[j][j] / N - mu[j] ** 2, 0.0) ** 0.5) or 1.0 for j in range(1, n)]
+    sy = sxy[0]
+    A = [[0.0] * n for _ in range(n)]
+    A[0][0] = N
     for i in range(1, n):
+        for j in range(1, n):
+            A[i][j] = (sxx[i][j] - N * mu[i] * mu[j]) / (sd[i] * sd[j])
         A[i][i] += lam
-    w = solve(A, [sum(z[i] * t for z, t in zip(Z, y)) for i in range(n)])
-    return {"weights": w, "mean": mu, "sd": sd}
+    b = [sy] + [(sxy[j] - mu[j] * sy) / sd[j] for j in range(1, n)]
+    return {"weights": solve(A, b), "mean": mu, "sd": sd}
+
+
+def ridge_fit(X, y, lam=30.0):
+    return ridge_moments(moments(X, y), lam)
 
 
 def ridge_predict(m, x):
@@ -418,30 +550,73 @@ def sigmoid(w, x):
     return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, z))))
 
 
-def logistic_fit(X, y, iters=300, lr=0.5, l2=1e-3):
+def tally(X, y):
+    """{feature vector: [rows, rows where y is 1]}. The appearance features
+    take few distinct values, so thousands of rows collapse to a few hundred
+    and the fit is the same as one over every row."""
+    counts = {}
+    for x, t in zip(X, y):
+        c = counts.setdefault(tuple(x), [0.0, 0.0])
+        c[0] += 1.0
+        c[1] += t
+    return counts
+
+
+def add_tallies(a, b):
+    out = {k: v[:] for k, v in a.items()}
+    for k, v in b.items():
+        c = out.setdefault(k, [0.0, 0.0])
+        c[0] += v[0]
+        c[1] += v[1]
+    return out
+
+
+def logistic_tally(counts, iters=300, lr=0.5, l2=1e-3):
     """Plain gradient descent — the features are all 0..1, so it behaves."""
-    n, N = len(X[0]), len(X)
+    items = sorted(counts.items())
+    n = len(items[0][0])
+    N = sum(c[0] for _, c in items)
     w = [0.0] * n
     for _ in range(iters):
         g = [0.0] * n
-        for x, t in zip(X, y):
-            err = sigmoid(w, x) - t
+        for x, (rows, ones) in items:
+            err = rows * sigmoid(w, x) - ones
             for j in range(n):
                 g[j] += err * x[j]
         w = [wj - lr * (gj / N + l2 * wj) for wj, gj in zip(w, g)]
     return w
 
 
-def fit(samples):
-    """Fit the appearance model and the points-if-he-plays model."""
+def logistic_fit(X, y, iters=300, lr=0.5, l2=1e-3):
+    return logistic_tally(tally(X, y), iters, lr, l2)
+
+
+def summarise(samples):
+    """A set of samples reduced to what the two fits need."""
     known = [(r, pf) for r, pf, _ in samples if pf["known"]]
-    play = logistic_fit([play_features(pf) for _, pf in known],
-                        [1.0 if r["minutes"] > 0 else 0.0 for r, _ in known])
     played = [(r, pf, fx) for r, pf, fx in samples if r["minutes"] > 0 and r["pos"] in POS.values()]
-    points = ridge_fit([points_features(r["pos"], pf, fx) for r, pf, fx in played],
-                       [r["points"] for r, _, _ in played])
-    points["n_samples"] = len(played)
+    return {"play": tally([play_features(pf) for _, pf in known],
+                          [1.0 if r["minutes"] > 0 else 0.0 for r, _ in known]),
+            "points": moments([points_features(r["pos"], pf, fx) for r, pf, fx in played],
+                              [r["points"] for r, _, _ in played])}
+
+
+def add_summaries(a, b):
+    return {"play": add_tallies(a["play"], b["play"]), "points": add_moments(a["points"], b["points"])}
+
+
+def fit_summary(summary):
+    play = logistic_tally(summary["play"])
+    points = ridge_moments(summary["points"])
+    points["n_samples"] = int(summary["points"][0])
     return {"play": play, "points": points}
+
+
+def fit(samples, base=None):
+    """Fit the appearance model and the points-if-he-plays model. `base` is
+    history_base(): past seasons added to the same fit."""
+    summary = summarise(samples)
+    return fit_summary(add_summaries(base, summary) if base else summary)
 
 
 def expected(fitted, pos, pf, fx):
@@ -486,32 +661,40 @@ MIN_TRAIN_GWS = 3
 MIN_TEST_GWS = 3
 
 
-def walk_forward(rows, by_gw=None, verbose=False):
+def walk_forward(rows, by_gw=None, verbose=False, base=None):
     """Score the model the way it is used: for each gameweek, fit on the
     weeks before it and predict that week for every player, including the
     ones who ended up not playing. The baseline is each player's mean over
-    his last four gameweeks, which is what the old model failed to beat."""
+    his last four gameweeks, which is what the old model failed to beat.
+
+    With `base` (past seasons) every fit includes them too, and the first
+    test week no longer has to wait for three training weeks of its own."""
     gws = sorted({r["gw"] for r in rows})
     by_gw = by_gw or {g: samples_for(rows, g) for g in gws if g >= FIRST_TRAIN_GW}
     per_gw = []
+    summaries = {g: summarise(by_gw[g]) for g in by_gw}
+    so_far, weeks = base, 0
     for g in gws:
-        train = [s for t in gws if FIRST_TRAIN_GW <= t < g for s in by_gw[t]]
-        if g not in by_gw or len({s[0]["gw"] for s in train}) < MIN_TRAIN_GWS:
+        if g not in by_gw:
             continue
-        fitted = fit(train)
+        nxt = summaries[g]
+        if not base and weeks < MIN_TRAIN_GWS:
+            so_far, weeks = (add_summaries(so_far, nxt) if so_far else nxt), weeks + 1
+            continue
+        fitted = fit_summary(so_far)
         recent = defaultdict(list)
         for r in rows:
             if g - 4 <= r["gw"] < g:
                 recent[r["element"]].append(r["points"])
         # A double gameweek is one decision, so score it per player, not per match.
-        pred, base, actual = defaultdict(float), {}, defaultdict(float)
+        pred, naive, actual = defaultdict(float), {}, defaultdict(float)
         for r, pf, fx in by_gw[g]:
             pred[r["element"]] += expected(fitted, r["pos"], pf, fx)[0]
             actual[r["element"]] += r["points"]
-            base[r["element"]] = mean(recent[r["element"]]) if recent[r["element"]] else 0.0
+            naive[r["element"]] = mean(recent[r["element"]]) if recent[r["element"]] else 0.0
         ids = sorted(actual)
         y = [actual[i] for i in ids]
-        m, b = _score([pred[i] for i in ids], y), _score([base[i] for i in ids], y)
+        m, b = _score([pred[i] for i in ids], y), _score([naive[i] for i in ids], y)
         # Spread of real scores around a prediction, for simulating seasons:
         # variance grows with the prediction, so keep the two sums.
         likely = [i for i in ids if pred[i] >= 1.0]
@@ -521,6 +704,7 @@ def walk_forward(rows, by_gw=None, verbose=False):
         if verbose:
             print(f"    GW{g}: RMSE {m['rmse']:.2f} vs {b['rmse']:.2f} baseline · "
                   f"top-20 picks averaged {m['top20_actual']:.1f} vs {b['top20_actual']:.1f}")
+        so_far, weeks = add_summaries(so_far, nxt), weeks + 1
     if not per_gw:
         return None
 
@@ -535,6 +719,39 @@ def walk_forward(rows, by_gw=None, verbose=False):
                         "baseline_rmse": round(w["baseline"]["rmse"], 3)} for w in per_gw]}
 
 
+# ---------------------------------------------------------------- backtest
+
+def backtest(history=None, verbose=True):
+    """Score the model over every downloaded past season, each walked
+    forward as if it were the current one: fitted on that season alone, and
+    fitted with the seasons before it. Nine gameweeks cannot tell two models
+    apart; a hundred can, so run this before and after changing the model."""
+    history = load_history() if history is None else history
+    if not history:
+        if verbose:
+            print("  No past seasons downloaded.")
+        return None
+    out, earlier = [], None
+    for season in sorted(history):
+        rows = history[season]
+        by_gw = season_samples(rows)
+        alone = walk_forward(rows, by_gw)
+        pooled = walk_forward(rows, by_gw, base=earlier) if earlier else None
+        out.append({"season": season, "alone": alone, "with_earlier": pooled})
+        if verbose and alone:
+            line = (f"  {season}: RMSE {alone['model']['rmse']:.3f} vs {alone['baseline']['rmse']:.3f} baseline over "
+                    f"{len(alone['gws'])} gameweeks (better in {alone['weeks_better']}), "
+                    f"top-20 picks {alone['model']['top20_actual']:.2f} vs {alone['baseline']['top20_actual']:.2f}")
+            if pooled:
+                same = [w for w in pooled["per_gw"] if w["gw"] in alone["gws"]]
+                line += (f"; with earlier seasons {mean(w['model_rmse'] for w in same):.3f}, and "
+                         f"GW{pooled['gws'][0]}-{alone['gws'][0] - 1} become predictable")
+            print(line)
+        part = summarise([s for samples in by_gw.values() for s in samples])
+        earlier = add_summaries(earlier, part) if earlier else part
+    return out
+
+
 # ---------------------------------------------------------------- train
 
 def train(conn, verbose=True):
@@ -546,7 +763,11 @@ def train(conn, verbose=True):
     rows = load_rows(conn)
     gws = sorted({r["gw"] for r in rows})
     by_gw = {g: samples_for(rows, g) for g in gws if g >= FIRST_TRAIN_GW}
-    if len(by_gw) < MIN_TRAIN_GWS:
+    # Past seasons, if they have been downloaded, join every fit. They let
+    # the model work from the first weeks of a season; the gate below still
+    # asks it to beat the baseline on this season's own gameweeks.
+    base = history_base(verbose=verbose)
+    if not gws or (not base and len(by_gw) < MIN_TRAIN_GWS):
         if verbose:
             print(f"  Only {len(gws)} gameweek(s) of data — need {FIRST_TRAIN_GW + MIN_TRAIN_GWS - 1} "
                   f"before a model can be fitted. The brief uses its heuristic until then.")
@@ -554,8 +775,8 @@ def train(conn, verbose=True):
 
     if verbose:
         print("  Walk-forward validation (fit on earlier weeks, predict the next):")
-    val = walk_forward(rows, by_gw, verbose=verbose)
-    fitted = fit([s for g in by_gw for s in by_gw[g]])
+    val = walk_forward(rows, by_gw, verbose=verbose, base=base) if by_gw else None
+    fitted = fit([s for g in by_gw for s in by_gw[g]], base)
 
     n_real = fitted["points"]["n_samples"]
     if not val or len(val["gws"]) < MIN_TEST_GWS:
@@ -576,6 +797,7 @@ def train(conn, verbose=True):
         "maturity": {"mature": mature, "reason": reason, "real_samples": n_real,
                      "synthetic_samples": 0, "ratio": 1.0},
         "validation": val,
+        "history": {"seasons": base["seasons"]} if base else None,
         "play": {"weights": fitted["play"], "feature_names": PLAY_FEATURES},
         "points": {**fitted["points"], "feature_names": POINTS_FEATURES},
     }
@@ -751,6 +973,10 @@ def main():
                     help="train the model on accumulated data")
     ap.add_argument("--predict", action="store_true",
                     help="predict xPts for all players")
+    ap.add_argument("--backtest", action="store_true",
+                    help="score the model over past seasons (downloads them once)")
+    ap.add_argument("--no-history", action="store_true",
+                    help="train on this season only")
     ap.add_argument("--league", action="store_true",
                     help="include league-differential xPts")
     ap.add_argument("--top", type=int, default=20,
@@ -758,12 +984,22 @@ def main():
     ap.add_argument("--home", help="override data directory")
     a = ap.parse_args()
 
-    global HOME, DB, MODEL
+    global HOME, DB, MODEL, HISTORY, HISTORY_SEASONS
     if a.home:
         HOME = Path(a.home)
         DB = HOME / "xpts.db"
         MODEL = HOME / "xpts_model.json"
+        HISTORY = HOME / "history"
     HOME.mkdir(parents=True, exist_ok=True)
+    if a.no_history:
+        HISTORY_SEASONS = ()
+
+    if a.backtest:
+        pull_history()
+        print("Backtest over past seasons (each fitted only on its own earlier weeks):")
+        backtest()
+        if not (a.pull or a.full or a.pull_if_stale or a.train or a.predict):
+            return
 
     conn = sqlite3.connect(DB)
     init_db(conn)
@@ -782,6 +1018,7 @@ def main():
 
     if a.train:
         print("Training and validating…")
+        pull_history()
         train(conn)
 
     if a.predict:
@@ -790,6 +1027,7 @@ def main():
         have = conn.execute("SELECT MAX(gw) FROM player_gw_detail").fetchone()[0]
         if not a.train and (not saved or saved.get("trained_through_gw") != have):
             print("Saved model is missing or older than the data — retraining…")
+            pull_history()
             train(conn)
         fixtures_data = get("fixtures/")
         predictions = predict_all(conn, boot, fixtures_data)
@@ -828,6 +1066,7 @@ def main():
         # Default: pull + train + predict
         pull(conn, boot)
         print("\nTraining and validating…")
+        pull_history()
         train(conn)
         fixtures_data = get("fixtures/")
         predictions = predict_all(conn, boot, fixtures_data)

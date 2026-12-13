@@ -5,3 +5,4 @@ planner/dist/
 .DS_Store
 context/
 data/config.json
+data/history/

@@ -16,6 +16,7 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .cols { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
 .col { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .key { margin-top: 8px; }
+.factline { margin-top: 6px; }
 .vstack { display: flex; flex-direction: column; gap: 14px; }
 .side { flex: 1 1 230px; display: flex; flex-direction: column; gap: 8px; }
 .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -134,6 +135,7 @@ h1, h2, p { margin: 0; font-weight: 400; }
   .shirt svg { width: 48px; height: 45px; }
   .swap { padding: 4px 0; } .swap .to { gap: 6px; }
   .deskhide { display: none; }
+  .factline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .key { font-size: 17px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t .fx { font-size: 16px; line-height: 1.15; } .t .mins { font-size: 18px; }
   .t.stack th, .t.stack td { padding-top: 0; padding-bottom: 0; line-height: 1.25; }

@@ -65,4 +65,6 @@ For each player, return:
 
 **Verdict:** {1-2 sentence recommendation: buy/hold/sell/avoid and why}
 
+End with the hidden facts line described in rule 9 of `docs/agent-rules.md`: for each player where a dated source says something about whether he starts, the chance he starts, the source and its date. That line is what the call is computed from, so it matters more than the verdicts.
+
 Be specific with sources and dates. If information conflicts or is uncertain, say so explicitly rather than guessing.

@@ -29,6 +29,9 @@ python3 fpld_league.py --peek
 # Expected points model — one-off pull + train (~5 min first time)
 python3 fpld_xpts.py --pull --train
 
+# Score the model over three past seasons (~4 min). Run before and after changing it.
+python3 fpld_xpts.py --backtest
+
 # Predict with league-differential context
 python3 fpld_xpts.py --predict --league
 
@@ -63,6 +66,7 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - `log_decision()` writes each gameweek's call to `decisions.json`; `--review` grades it against what you did (`grade_decision()`), stores it in `scorecard.json` and prints the season scorecard.
 - `--review` writes the board report once a gameweek's matches are all played: `board_report_lines()` adds the league's week, the gap to the leader split by `gap_parts()` into players only one side fielded, captaincy and hits (the parts sum to the gap exactly), and the title chance now against a week ago from `title_race.json`. It reads `league.db`, so the league sync must run first.
 - The scorecard is three-way. The coach and manager end a gameweek decision with a hidden `<!-- fpld-pick {...} -->` line (rule 8 in `docs/agent-rules.md`); `.github/scripts/collect_picks.py` gathers those from bot comments into `agent_picks.json`; `agent_pick_for()` takes the last one before the deadline and `grade_agent()` scores its captain and transfers next to the brief's call and what you did, including the weeks the staff overruled the brief.
+- `load_facts()` and `apply_facts()` take the scout's typed facts (rule 9 in `docs/agent-rules.md`: the chance a player starts, with a dated source, in a hidden `<!-- fpld-facts {...} -->` line that `.github/scripts/collect_facts.py` gathers into `scout_facts.json`). `check_fact()` drops any without a matching player, a source or a date within seven days. Each valid fact replaces the model's `p_play` for the gameweeks it covers, inside `load_xpts()`, so the call, the Free Hit planner and the title race are all computed from it; the brief lists them under "Scout's facts" (`facts` in `brief.json`). `--recall` recomputes the call from new facts without rewriting the day's brief; the `recall` job in `daily.yml` runs it after the scout and posts the result. The agents state facts and explain; they do not change the call any other way.
 - `availability()` gathers what is known about who will play without a web search: FPL's status and news for the squad and every flagged player, each squad player's minutes in his last six matches from `xpts.db` (`recent_minutes()`), and the model's `p_play`. Shown as "Availability and minutes" and in `brief.json` under `availability`. The scout reports from it first, because web search in the GitHub runner has returned only old-season pages.
 - `diff()` compares today's model against `state.json` to detect overnight price changes and flag changes
 - `dial()` computes the risk mode (SHIELD/SAFE/BALANCED/AGGRESSIVE/SWING) from points-behind and gameweeks-left
@@ -79,10 +83,12 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - `pull()` fetches `element-summary/{id}/` for every player and replaces that player's rows for the season (one row per fixture, so double gameweeks are kept). `--pull-if-stale` pulls only when a gameweek has finished since the last one.
 - The model is `xPts = P(plays) × E[points | plays]`. P(plays) is a logistic regression on recent starts and appearances. E[points | plays] is one ridge regression pooled across positions (position intercepts, plus clean-sheet and xGI terms that differ by position). Pure Python — no numpy/sklearn.
 - `Context(rows, gw)` builds every feature from rows before `gw` only. Do not add a feature that reads `player_meta` season totals or bootstrap form/PPG for a past gameweek: that is the leak the previous model had.
-- `walk_forward()` fits on gameweeks before g and predicts g, for each g, and compares with a last-four-gameweeks average. `train()` saves the result; the model is "mature" only if its walk-forward RMSE beats that baseline over at least three test gameweeks.
+- `pull_history()` downloads three past seasons (`HISTORY_SEASONS`) from Vaastav Anand's public FPL dataset on GitHub into `~/.fpld/history/` when the model trains; the files are not committed. `history_base()` reduces them to summed statistics (`summarise()`: a tally for the appearance model, moments for the ridge) that `fit(samples, base)` adds to this season's. Each past season builds its features from its own earlier weeks only, because player ids are reused between seasons. If the download fails the model trains on this season alone.
+- `walk_forward()` fits on gameweeks before g and predicts g, for each g, and compares with a last-four-gameweeks average. `train()` saves the result; the model is "mature" only if its walk-forward RMSE beats that baseline over at least three test gameweeks of this season. With past seasons in the fit the first test week is GW3, without them GW6.
+- `backtest()` (`--backtest`) walks forward through each past season as if it were the current one. About a hundred test gameweeks can tell two models apart where this season's handful cannot; use it before changing features.
 - `predict_all()` produces xPts per player for next GW and 5-GW horizon, scaled by `availability()` for flagged players. Saved to `xpts_predictions.json` (with `_maturity` metadata, including the validation numbers). The brief ranks by xPts only when the file says the model is validated; otherwise heuristic scores rank proposals and xPts appear as a reference column.
 - `differential_xpts()` adjusts predictions using league EO: high-EO players are worth less (everyone benefits), low-EO players are where you gain ground.
-- Data stored in `~/.fpld/xpts.db` (SQLite): `player_gw_detail` (one row per player per fixture), `player_meta`, `player_history` (past seasons; no longer used for training).
+- Data stored in `~/.fpld/xpts.db` (SQLite): `player_gw_detail` (one row per player per fixture), `player_meta`, `player_history` (FPL's season totals; not used for training).
 
 **`fpld_replay.py`** — replays past gameweeks for every squad in the league under `recommend_transfers()` with different `TRANSFER_BARS`, refitting the model walk-forward each week. Use it before changing the thresholds; it also reports whether moves delivered the gain the rule saw.
 
