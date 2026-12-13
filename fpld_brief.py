@@ -1667,7 +1667,10 @@ def recent_minutes(ids, n=6):
         rows = conn.execute(
             f"SELECT element, gw, minutes FROM player_gw_detail "
             f"WHERE season = (SELECT MAX(season) FROM player_gw_detail) AND element IN ({marks}) "
-            f"ORDER BY gw", list(ids)).fetchall()
+            f"AND (gw, fixture) IN (SELECT gw, fixture FROM player_gw_detail "
+            f"WHERE season = (SELECT MAX(season) FROM player_gw_detail) "
+            f"GROUP BY gw, fixture HAVING MAX(minutes) >= 90) "   # matches still to come hold zeros
+            f"ORDER BY gw, fixture", list(ids)).fetchall()
         conn.close()
     except Exception:
         return {}

@@ -280,6 +280,24 @@ def test_xpts():
     assert 0 <= p60 <= p <= 1 and p60 < 0.2, "a bit-part player rarely plays the hour"
     assert xp.chances(cameo, c9.player(33, "DEF"))[1] > 0.8, "an ever-present does"
 
+    # A gameweek fetched half played: the match still to come is left out,
+    # and the pull is repeated once the gameweek has finished.
+    import sqlite3
+    conn = sqlite3.connect(":memory:")
+    xp.init_db(conn)
+    conn.execute("INSERT INTO player_meta (element, name, pos, club) VALUES (1, 'A', 'MID', 'AAA'), (2, 'B', 'MID', 'BBB')")
+    for el, gw, fixture, mins in ((1, 1, 10, 90), (2, 1, 11, 90), (1, 2, 20, 90), (2, 2, 21, 0)):
+        conn.execute("INSERT INTO player_gw_detail (element, gw, season, minutes, points, fixture, starts) "
+                     "VALUES (?,?,?,?,?,?,?)", (el, gw, "2026/27", mins, 2, fixture, 1 if mins else 0))
+    assert [(r["element"], r["gw"]) for r in xp.load_rows(conn)] == [(1, 1), (2, 1), (1, 2)]
+    events = lambda done: {"events": [{"id": g, "finished": g <= done} for g in (1, 2, 3)]}
+    assert not xp.is_stale(conn, events(1)), "gameweek 2 is still being played"
+    assert xp.is_stale(conn, events(2)), "gameweek 2 has finished and one of its matches is missing"
+    conn.execute("UPDATE player_gw_detail SET minutes = 90, starts = 1 WHERE gw = 2")
+    assert not xp.is_stale(conn, events(2))
+    conn.execute("UPDATE player_gw_detail SET starts = NULL WHERE gw = 1")
+    assert xp.is_stale(conn, events(2)), "rows without the starts flag are pulled again"
+
     assert xp.availability({"status": "a"}, 0) == 1.0
     assert xp.availability({"status": "i", "chance_of_playing_next_round": 0}, 0) == 0.0
     assert xp.availability({"status": "d", "chance_of_playing_next_round": 75}, 0) == 0.75
@@ -815,11 +833,14 @@ def test_availability():
     B.HOME = home
     try:
         conn = sqlite3.connect(home / "xpts.db")
-        conn.execute("CREATE TABLE player_gw_detail (element INTEGER, gw INTEGER, season TEXT, minutes INTEGER)")
+        conn.execute("CREATE TABLE player_gw_detail (element INTEGER, gw INTEGER, season TEXT, minutes INTEGER, "
+                     "fixture INTEGER NOT NULL DEFAULT 0)")
         rows = [(1, g, "2026/2027", 90) for g in range(1, 9)]
         rows += [(2, g, "2026/2027", m) for g, m in zip(range(1, 9), (29, 90, 78, 45, 12, 90, 90, 24))]
         rows += [(1, 1, "2025/2026", 5)]
-        conn.executemany("INSERT INTO player_gw_detail VALUES (?,?,?,?)", rows)
+        # Gameweek 9 has been fetched but not played: its zeros are not missed matches.
+        rows += [(1, 9, "2026/2027", 0), (2, 9, "2026/2027", 0)]
+        conn.executemany("INSERT INTO player_gw_detail (element, gw, season, minutes) VALUES (?,?,?,?)", rows)
         conn.commit(); conn.close()
 
         assert B.recent_minutes([1, 2])[2] == [78, 45, 12, 90, 90, 24], "last six, oldest first, this season"
@@ -845,7 +866,7 @@ def test_availability():
         keeper = dict(pl(6, "Backup"), pos="GK")
         model["players"][6] = keeper
         conn = sqlite3.connect(home / "xpts.db")
-        conn.executemany("INSERT INTO player_gw_detail VALUES (?,?,?,?)", [(6, g, "2026/2027", 0) for g in range(1, 9)])
+        conn.executemany("INSERT INTO player_gw_detail (element, gw, season, minutes) VALUES (?,?,?,?)", [(6, g, "2026/2027", 0) for g in range(1, 9)])
         conn.commit(); conn.close()
         with_keeper = "\n".join(B.render_availability(B.availability(model, [nailed, rotated, keeper], {})))
         assert "Backup (" not in with_keeper.split("Minutes risk")[1].split("\n")[0], "backup keeper not named"

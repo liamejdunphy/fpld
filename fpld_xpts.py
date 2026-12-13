@@ -244,20 +244,35 @@ def pull(conn, boot, full=False, verbose=True):
         print(f"Done. {total} player-gameweek records across {seasons} season(s).")
 
 
+# A match that has kicked off and finished has someone on 90 minutes. Rows
+# for a match still to come hold zeros, which would read as every player in
+# it having missed a game, so they are left out wherever minutes are read.
+PLAYED = ("(gw, fixture) IN (SELECT gw, fixture FROM player_gw_detail "
+          "WHERE season = (SELECT MAX(season) FROM player_gw_detail) "
+          "GROUP BY gw, fixture HAVING MAX(minutes) >= 90)")
+
+
 def is_stale(conn, boot):
-    """True when a gameweek has finished that the database hasn't got yet,
-    or when its rows predate the starts column the model now reads."""
+    """True when a gameweek has finished that the database hasn't got in
+    full, or when its rows predate the starts column the model now reads."""
     done = [e["id"] for e in boot.get("events", []) if e.get("finished")]
     have, no_starts = conn.execute(
         "SELECT MAX(gw), SUM(starts IS NULL) FROM player_gw_detail WHERE season = "
         "(SELECT MAX(season) FROM player_gw_detail)").fetchone()
-    return bool(done) and (have is None or max(done) > have or bool(no_starts))
+    if not done:
+        return False
+    # A pull made in the middle of a gameweek leaves its later matches empty.
+    unplayed = conn.execute(
+        "SELECT COUNT(*) FROM player_gw_detail WHERE season = (SELECT MAX(season) FROM player_gw_detail) "
+        f"AND gw <= ? AND NOT {PLAYED}", (max(done),)).fetchone()[0]
+    return have is None or max(done) > have or bool(no_starts) or bool(unplayed)
 
 
 # ---------------------------------------------------------------- data as of a gameweek
 
 def load_rows(conn):
-    """Every player-fixture row of the latest season, oldest first."""
+    """Every player-fixture row of the latest season, oldest first, for
+    matches that have been played (see PLAYED)."""
     cur = conn.execute("""
         SELECT d.element, d.gw, d.fixture, d.minutes, d.points,
                d.expected_goals, d.expected_goal_involvements,
@@ -265,6 +280,9 @@ def load_rows(conn):
                m.pos, m.club, d.starts
         FROM player_gw_detail d JOIN player_meta m ON d.element = m.element
         WHERE d.season = (SELECT MAX(season) FROM player_gw_detail)
+          AND (d.gw, d.fixture) IN (SELECT gw, fixture FROM player_gw_detail
+                                    WHERE season = (SELECT MAX(season) FROM player_gw_detail)
+                                    GROUP BY gw, fixture HAVING MAX(minutes) >= 90)
         ORDER BY d.gw, d.fixture""")
     keys = ("element", "gw", "fixture", "minutes", "points", "xg", "xgi", "xgc",
             "ict", "home", "opp", "pos", "club", "starts")
