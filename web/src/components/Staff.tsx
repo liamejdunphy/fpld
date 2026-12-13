@@ -30,14 +30,14 @@ export function Avatar({ who, size = 48 }: { who: Who; size?: number }) {
   );
 }
 
-export function StaffLine({ who, when, text }: { who: Who; when: string; text: string }) {
+export function StaffLine({ who, when, text, url }: { who: Who; when: string; text: string; url?: string }) {
   const p = STAFF[who];
   return (
     <div className="staff">
       <Avatar who={who} />
       <div>
         <div><span className="accent">{p.name}, {p.role}</span> <span className="soft">· {when}</span></div>
-        <div>{text}</div>
+        <div>{text}{url ? <> <a className="lnk" href={url} target="_blank" rel="noreferrer">Full report</a></> : null}</div>
       </div>
     </div>
   );
@@ -50,7 +50,7 @@ export function StaffNotes({ notes, about }: { notes: StaffNote[]; about: string
   return (
     <section className="pnl note">
       <h2 className="hd">FROM THE STAFF</h2>
-      <div className="vstack">{mine.map((n, i) => <StaffLine key={i} who={n.who} when={n.when} text={n.text} />)}</div>
+      <div className="vstack">{mine.map((n, i) => <StaffLine key={i} who={n.who} when={n.when} text={n.text} url={n.url} />)}</div>
     </section>
   );
 }

@@ -539,6 +539,28 @@ def test_call():
 
 # ---------------------------------------------------------------- run all
 
+# ---------------------------------------------------------------- staff notes
+
+def test_staff_notes():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("collect_notes", ".github/scripts/collect_notes.py")
+    cn = importlib.util.module_from_spec(spec); spec.loader.exec_module(cn)
+    def c(login, body, kind="Bot"):
+        return {"user": {"login": login, "type": kind}, "body": body, "created_at": "2026-12-12T13:01:50Z",
+                "html_url": "https://example.test/c"}
+    coach = c("fpld-coach[bot]", "> 🎯 **Pep Talk** · Coach\n\n## GW15 Team Sheet\n\n**My pick: I'm backing the call in full.** "
+              "No transfer, [Haaland](https://x.test) captain.\n\n| a | b |\n|---|---|\n\n<!-- fpld-pick {\"gw\": 15} -->")
+    n = cn.note(coach, 144)
+    assert n["who"] == "coach" and n["issue"] == 144 and n["when"] == "Sat 12 Dec 13:01", n
+    assert n["text"] == "My pick: I'm backing the call in full. No transfer, Haaland captain.", n["text"]
+    assert cn.note(c("someone", coach["body"], kind="User"), 1) is None, "a person's comment is not a staff report"
+    assert cn.note(c("fpld-dossier[bot]", "> 📊 **Dossier** · Price Alert\n\nBarnes likely to rise"), 1) is None
+    assert cn.note(c("fpld-radar[bot]", "> ⚠️ **Radar** didn't produce an answer (x)."), 1) is None
+    assert cn.note(c("github-actions[bot]", "Recorded: Calafiori out, Hill in."), 1) is None
+    assert cn.note(c("fpld-radar[bot]", "No header here, but a report."), 1)["who"] == "scout"
+    long = cn.summary("First sentence here. " + "word " * 100)
+    assert len(long) <= cn.LENGTH + 1 and long.endswith("…"), long
+
 def main():
     print("Running fpld tests...\n")
     passed, failed = 0, 0
@@ -548,7 +570,8 @@ def main():
                      ("call", test_call), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
-                     ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done)]:
+                     ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),
+                     ("staff_notes", test_staff_notes)]:
         try:
             fn()
             passed += 1

@@ -44,10 +44,10 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
     const p = players[n];
     return (
       <tr key={n} className={n === selected ? "on" : undefined}>
-        <th scope="row">{p.pos}</th>
-        <td><button type="button" className="lnk" onClick={() => pick(n)}>{p.name}</button> <span className="soft">{p.club}</span> {tag(n)}</td>
+        <th scope="row" className="phonehide">{p.pos}</th>
+        <td className="wide"><span className="phoneonly soft">{p.pos} </span><button type="button" className="lnk" onClick={() => pick(n)}>{p.name}</button> <span className="soft">{p.club}</span> {tag(n)}</td>
         <td className="r" data-label="xPts">{p.xpts.toFixed(1)}</td><td className="r" data-label="5 GW">{p.xpts5.toFixed(1)}</td>
-        <td className="r" data-label="To score">{pct(p.toScore)}</td><td className="r" data-label="Clean sheet">{pct(p.cleanSheet)}</td>
+        <td className={p.toScore == null ? "r none" : "r"} data-label="To score">{pct(p.toScore)}</td><td className={p.cleanSheet == null ? "r none" : "r"} data-label="Clean sheet">{pct(p.cleanSheet)}</td>
         <td className="wide"><Fixtures list={p.fixtures} /></td>
         <td className={p.minutesRisk ? "mins bad wide" : "mins wide"} data-label="Last six">{p.minutes.join(" ")}{p.minutesRisk ? " !" : ""}</td>
       </tr>

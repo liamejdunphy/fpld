@@ -7,12 +7,21 @@ on:
     branches: [main]
     paths: ["web/**", ".github/workflows/pages.yml"]
   workflow_run:
-    workflows: ["FPL daily brief", "Record a transfer (/done)"]
+    workflows:
+      - "FPL daily brief"
+      - "Record a transfer (/done)"
+      # The staff's replies to slash commands, so a new report reaches the inbox.
+      - "Pep Talk 🎯 Coach"
+      - "Radar 🔭 Scout"
+      - "Gaffer 📋 Manager"
+      - "Dossier 📊 Analyst"
+      - "Moneyball 🧮 Quant"
     types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: read
   pages: write
   id-token: write
 
@@ -36,6 +45,12 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - id: pages
         uses: actions/configure-pages@v5
+      # The staff answer as issue comments; save the latest for the Office inbox. Not committed.
+      - name: Collect staff reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FPLD_HOME: data
+        run: python3 .github/scripts/collect_notes.py || true
       - name: Build
         working-directory: web
         env:

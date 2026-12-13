@@ -109,7 +109,9 @@ h1, h2, p { margin: 0; font-weight: 400; }
   .t.stack tr.on > [data-label]::before { color: inherit; }
   .t.stack tr > .wide { grid-column: 1 / -1; }
   .t.stack .r { text-align: left; }
-  .t.stack tr.on { padding-left: 6px; padding-right: 6px; }
+  .t.stack tr.on { padding-left: 6px; padding-right: 6px; background: var(--ink); }
+  .t.stack tr.on > * { background: none; }
+  .t.stack .none, .t.stack .phonehide { display: none; }
   .t.stack .fx { margin-bottom: 3px; }
   .bar { width: 80px; }
 }
@@ -137,3 +139,4 @@ h1, h2, p { margin: 0; font-weight: 400; }
   .t.stack th, .t.stack td { padding-top: 0; padding-bottom: 0; line-height: 1.25; }
 }
 @media (max-width: 999px) { .deskonly { display: none; } }
+@media (min-width: 641px) { .phoneonly { display: none; } }

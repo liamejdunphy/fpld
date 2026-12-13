@@ -43,9 +43,9 @@ export default function Office() {
         </Panel>
         <Panel title="STAFF INBOX">
           {notes.length
-            ? <Paged per={2} rows={notes.map((n, i) => <StaffLine key={i} who={n.who} when={n.when} text={n.text} />)} />
-            : <div className="empty">No staff reports on file. They are posted on the brief&apos;s GitHub issue for now; the daily run does not save them for this app yet.</div>}
-          <div className="soft foot">To ask the staff, comment on the issue with /coach, /scout, /gaffer, /analyst or /quant.</div>
+            ? <Paged per={1} rows={notes.map((n, i) => <StaffLine key={i} who={n.who} when={n.when} text={n.text} url={n.url} />)} />
+            : <div className="empty">No staff reports on file yet.</div>}
+          <div className="soft foot">Ask on the brief issue: /coach, /scout, /gaffer, /analyst, /quant.</div>
         </Panel>
       </div>
     </Shell>
