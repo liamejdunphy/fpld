@@ -15,7 +15,7 @@ export default function Team() {
   return (
     <Shell title="TEAM">
       <TeamBoard players={players} call={call} gw={brief.gw}>
-        <Panel title="FROM THE STAFF" tone="note"><StaffNotes notes={loadStaffNotes()} about="team" fallback="coach" /></Panel>
+        <StaffNotes notes={loadStaffNotes()} about="team" />
       </TeamBoard>
     </Shell>
   );

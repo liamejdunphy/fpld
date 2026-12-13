@@ -23,7 +23,7 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
   const [selected, setSelected] = useState(call.captain);
   const [swapping, setSwapping] = useState(false);
   const [view, setView] = useState<"pitch" | "table">("pitch");
-  const [message, setMessage] = useState("Pick a player to open his file.");
+  const [message, setMessage] = useState("");
 
   const posOf = (n: string) => players[n].pos;
   const all = [...lineup.xi, ...lineup.bench];
@@ -58,7 +58,7 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
       <thead><tr><th scope="col">POS</th><th scope="col">PLAYER</th><th scope="col" className="r">XPTS</th><th scope="col" className="r">5 GW</th><th scope="col" className="r">TO SCORE</th><th scope="col" className="r">C. SHEET</th><th scope="col">NEXT FIVE</th><th scope="col">LAST SIX</th></tr></thead>
       <tbody>{names.map(row)}</tbody>
       <tbody>
-        <tr><td colSpan={8} className="label wide" style={{ paddingTop: 12 }}>SUBSTITUTES, IN ORDER</td></tr>
+        <tr><td colSpan={8} className="label wide" style={{ paddingTop: 6 }}>SUBSTITUTES, IN ORDER</td></tr>
         {subs.map(row)}
       </tbody>
     </table></div>
@@ -68,32 +68,38 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
   return (
     <div className="cols">
       <section className="pnl" style={{ flex: view === "table" ? "1 1 100%" : "2 1 440px", minWidth: 0 }}>
-        <div className="top" style={{ marginBottom: 10 }}>
-          <h2 className="hd" style={{ margin: 0 }}>GAMEWEEK {gw} · {formation(lineup.xi, posOf)} · EXPECTED {expected(lineup, (n) => players[n].xpts).toFixed(1)} POINTS</h2>
+        <div className="top" style={{ marginBottom: 8 }}>
+          <h2 className="hd" style={{ margin: 0 }}>GW{gw} · {formation(lineup.xi, posOf)} · EXPECTED {expected(lineup, (n) => players[n].xpts).toFixed(1)}</h2>
           <div className="btns">
-            <button type="button" className="btn" aria-pressed={view === "pitch"} onClick={() => setView("pitch")}>PITCH</button>
-            <button type="button" className="btn" aria-pressed={view === "table"} onClick={() => setView("table")}>TABLE</button>
+            <button type="button" className="tab" aria-pressed={view === "pitch"} onClick={() => setView("pitch")}>PITCH</button>
+            <button type="button" className="tab" aria-pressed={view === "table"} onClick={() => setView("table")}>TABLE</button>
           </div>
         </div>
         {view === "pitch" ? (
           <>
             <div className="pitch">{LINES.map((pos) => <div key={pos} className={`line n${lineup.xi.filter((n) => posOf(n) === pos).length}`}>{lineup.xi.filter((n) => posOf(n) === pos).map(shirt)}</div>)}</div>
-            <div className="label" style={{ marginTop: 10 }}>SUBSTITUTES, IN ORDER</div>
-            <div className="subs line">{lineup.bench.map(shirt)}</div>
+            <div className="subs"><div className="label">SUBSTITUTES, IN ORDER</div><div className="line">{lineup.bench.map(shirt)}</div></div>
           </>
         ) : (
           <>
             {table(lineup.xi, lineup.bench)}
-            <div className="soft" style={{ marginTop: 8 }}>Next five: (H) home, (A) away, then difficulty from 2 (easy) to 5 (hard). Last six: minutes played; ! marks a rotation risk.</div>
+            <div className="soft key">(H) home, (A) away, then difficulty 2 (easy) to 5 (hard). Last six: minutes played; ! is a rotation risk. <span className="deskonly">PITCH shows a player&apos;s file.</span></div>
           </>
         )}
       </section>
 
-      <div className="col" style={{ flex: "1 1 340px" }}>
+      <div className={view === "table" ? "col deskhide" : "col"} style={{ flex: "1 1 340px" }}>
         <section className="pnl">
           <h2 className="hd">PLAYER FILE · {f.name.toUpperCase()}</h2>
+          <div className="tabstrip">
+            <button type="button" className="tab" onClick={() => band("captain")}>CAPTAIN</button>
+            <button type="button" className="tab" onClick={() => band("vice")}>VICE</button>
+            <button type="button" className="tab" aria-pressed={swapping} onClick={() => { setSwapping(!swapping); setMessage(""); }}>SWAP WITH</button>
+            <button type="button" className="tab" onClick={() => { setLineup(call); setSelected(call.captain); setSwapping(false); setMessage("Back to the brief's call."); }}>RESET</button>
+          </div>
+          <div className="status soft" role="status">{swapping ? `Now pick the player to swap ${selected} with.` : message || "A sketch only: nothing is saved or sent to FPL."}</div>
           <div className="who">
-            <Portrait src={f.portrait} club={f.club} keeper={f.pos === "GK"} name={f.name} size={102} />
+            <Portrait src={f.portrait} club={f.club} keeper={f.pos === "GK"} name={f.name} size={72} />
             <div><div className="big">{f.name.toUpperCase()}</div><div className="soft">{f.club} · {f.pos}</div><div className="soft">{f.fixture} · {f.xpts.toFixed(1)} xPts</div></div>
           </div>
           <div className="kv">
@@ -114,16 +120,6 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
           <div><Fixtures list={f.fixtures} /></div>
         </section>
         {children}
-        <section className="pnl">
-          <div style={{ minHeight: 50, marginBottom: 10 }} role="status">{swapping ? `Now pick the player to swap ${selected} with.` : message}</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-            <button type="button" className="btn" onClick={() => band("captain")}>MAKE CAPTAIN</button>
-            <button type="button" className="btn" onClick={() => band("vice")}>MAKE VICE</button>
-            <button type="button" className="btn" aria-pressed={swapping} onClick={() => { setSwapping(!swapping); setMessage(""); }}>SWAP WITH</button>
-            <button type="button" className="btn" onClick={() => { setLineup(call); setSelected(call.captain); setSwapping(false); setMessage("Back to the brief's call."); }}>BACK TO THE CALL</button>
-          </div>
-          <div className="soft" style={{ marginTop: 8 }}>Changes here are a sketch. Nothing is saved and nothing is sent to FPL.</div>
-        </section>
       </div>
     </div>
   );

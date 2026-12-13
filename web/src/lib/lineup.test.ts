@@ -97,3 +97,21 @@ describe("kits", () => {
     expect(numberOutline(kitFor("MCI"))).toBeUndefined();
   });
 });
+
+import { parseReport, runs } from "./report";
+describe("board report", () => {
+  const md = "## GW14 board report\n\n**42 pts** (bench 6)\n\n### The league\n\n| | Team | GW |\n|---|---|---|\n| 1 ▲1 | A | 60 |\n| 2 | **B** | 42 |\n\n### Your decisions\n\n**Captain:** Haaland\n- X → Y 📈 +2pts\n- Z → W ➡️ +0pts\n\n_A note._\n";
+  it("splits the markdown into a title, a lead and sections", () => {
+    const r = parseReport(md);
+    expect(r.title).toBe("GW14 board report");
+    expect(r.lead).toEqual([{ kind: "line", text: "**42 pts** (bench 6)" }]);
+    expect(r.sections.map((s) => s.title)).toEqual(["The league", "Your decisions"]);
+    expect(r.sections[0].blocks[0]).toEqual({ kind: "table", head: ["", "Team", "GW"], rows: [["1 ▲1", "A", "60"], ["2", "**B**", "42"]] });
+  });
+  it("keeps lists and notes and swaps emoji for plain marks", () => {
+    const b = parseReport(md).sections[1].blocks;
+    expect(b[1]).toEqual({ kind: "list", items: ["X → Y ▲ +2pts", "Z → W = +0pts"] });
+    expect(b[2]).toEqual({ kind: "note", text: "A note." });
+    expect(runs("**Captain:** Haaland")).toEqual([{ text: "Captain:", strong: true }, { text: " Haaland", strong: false }]);
+  });
+});
