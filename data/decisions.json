@@ -107,10 +107,10 @@
    "name": "Haaland"
   },
   "vice": {
-   "id": 115,
-   "name": "De Cuyper"
+   "id": 124,
+   "name": "Groß"
   },
-  "captain_why": "SAFE: template captain — 3 rivals captained him last week. The model rates De Cuyper 0.6 xPts higher; the mode says don't take that bet.",
+  "captain_why": "SAFE: template captain — 3 rivals captained him last week.",
   "xi": [
    {
     "id": 109,
@@ -125,24 +125,20 @@
     "name": "Hill"
    },
    {
-    "id": 330,
-    "name": "Bogle"
+    "id": 391,
+    "name": "Gvardiol"
    },
    {
     "id": 124,
     "name": "Groß"
    },
    {
-    "id": 68,
-    "name": "Tavernier"
-   },
-   {
     "id": 480,
     "name": "Gibbs-White"
    },
    {
-    "id": 453,
-    "name": "Barnes"
+    "id": 68,
+    "name": "Tavernier"
    },
    {
     "id": 366,
@@ -153,18 +149,22 @@
     "name": "Haaland"
    },
    {
+    "id": 249,
+    "name": "Barry"
+   },
+   {
     "id": 379,
     "name": "Isak"
    }
   ],
   "bench": [
    {
-    "id": 112,
-    "name": "Van Hecke"
+    "id": 453,
+    "name": "Barnes"
    },
    {
-    "id": 166,
-    "name": "N.Jackson"
+    "id": 112,
+    "name": "Van Hecke"
    },
    {
     "id": 176,
@@ -178,19 +178,19 @@
   "transfers": [
    {
     "out": {
-     "id": 391,
-     "name": "Gvardiol"
+     "id": 166,
+     "name": "N.Jackson"
     },
     "in": {
-     "id": 330,
-     "name": "Bogle"
+     "id": 249,
+     "name": "Barry"
     },
-    "gain": 4.61,
+    "gain": 6.42,
     "hit": false
    }
   ],
   "transfer_note": "",
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "squad": [
    109,
    60,
