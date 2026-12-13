@@ -239,7 +239,8 @@ def test_xpts():
     late = [s for g in range(7, 10) for s in xp.samples_for(rows, g)]
     split = xp.fit(late, base=xp.summarise(early))
     assert max(abs(a - b) for a, b in zip(split["points"]["weights"], fitted["points"]["weights"])) < 1e-6
-    assert max(abs(a - b) for a, b in zip(split["play"], fitted["play"])) < 1e-6
+    assert max(abs(a - b) for a, b in zip(split["play"]["weights"], fitted["play"]["weights"])) < 1e-6
+    assert split["cameo"] == fitted["cameo"]
     assert split["points"]["n_samples"] == fitted["points"]["n_samples"]
 
     with_history = xp.walk_forward(rows, base=xp.summarise(early))
@@ -247,14 +248,37 @@ def test_xpts():
 
     past = xp.parse_history(
         "name,position,team,element,GW,fixture,minutes,total_points,expected_goals,expected_assists,"
-        "expected_goal_involvements,expected_goals_conceded,ict_index,was_home,opponent_team\n"
-        "A Forward,FWD,Arsenal,7,2,15,90,9,0.80,0.10,0.90,1.20,8.1,True,4\n"
-        "A Keeper,GK,Arsenal,1,1,3,90,6,0.00,0.00,0.00,0.70,2.0,False,9\n"
-        "A Manager,AM,Arsenal,700,2,15,0,6,,,,,,True,4\n"
-        "Broken,MID,Arsenal,x,2,15,90,2,,,,,,True,4\n")
+        "expected_goal_involvements,expected_goals_conceded,ict_index,was_home,opponent_team,starts\n"
+        "A Forward,FWD,Arsenal,7,2,15,90,9,0.80,0.10,0.90,1.20,8.1,True,4,1\n"
+        "A Keeper,GK,Arsenal,1,1,3,90,6,0.00,0.00,0.00,0.70,2.0,False,9,1\n"
+        "A Manager,AM,Arsenal,700,2,15,0,6,,,,,,True,4,0\n"
+        "Broken,MID,Arsenal,x,2,15,90,2,,,,,,True,4,1\n")
     assert [r["element"] for r in past] == [1, 7], "managers and broken rows dropped, oldest first"
     assert past[1] == {"element": 7, "gw": 2, "fixture": 15, "minutes": 90, "points": 9, "xg": 0.8, "xgi": 0.9,
-                       "xgc": 1.2, "ict": 8.1, "home": 1, "opp": 4, "pos": "FWD", "club": "Arsenal"}
+                       "xgc": 1.2, "ict": 8.1, "home": 1, "opp": 4, "pos": "FWD", "club": "Arsenal",
+                       "starts": 1}
+
+    # Who plays, and for how long. A starter taken off early still started;
+    # rows from before the starts column was pulled fall back to the hour.
+    assert xp.started({"minutes": 50, "starts": 1}) == 1 and xp.started({"minutes": 70, "starts": 0}) == 0
+    assert xp.started({"minutes": 70, "starts": None}) == 1 and xp.started({"minutes": 20}) == 0
+    game = lambda mins, st: {"minutes": mins, "starts": st}
+    feats = dict(zip(xp.PLAY_FEATURES, xp.Context.appearance([game(90, 1), game(90, 1), game(0, 0), game(25, 0)])))
+    assert feats["started_last"] == 0.0 and feats["came_off_bench_last"] == 1.0
+    assert abs(feats["start_share_last3"] - 1 / 3) < 1e-9 and feats["start_share_season"] == 0.5
+    assert abs(feats["minutes_last"] - 25 / 90) < 1e-9 and feats["matches_missed_in_a_row"] == 0.0
+    out = dict(zip(xp.PLAY_FEATURES, xp.Context.appearance([game(90, 1), game(0, 0), game(0, 0)])))
+    assert out["matches_missed_in_a_row"] == 0.5 and out["came_off_bench_last"] == 0.0
+    assert xp.Context.appearance([])[1:] == [0.0] * 10, "no record, no evidence"
+
+    # Under an hour is worth the cameo average, not a share of a full game.
+    subs = [dict(r, minutes=20, points=1, starts=0) if r["element"] % 5 == 0 and r["gw"] % 3 == 0 else r for r in rows]
+    cameo = xp.fit([s for g in range(3, 10) for s in xp.samples_for(subs, g)])
+    assert cameo["cameo"] and all(v == 1.0 for v in cameo["cameo"].values())
+    c9 = xp.Context(subs, 10)
+    p, p60 = xp.chances(cameo, c9.player(5, "DEF"))
+    assert 0 <= p60 <= p <= 1 and p60 < 0.2, "a bit-part player rarely plays the hour"
+    assert xp.chances(cameo, c9.player(33, "DEF"))[1] > 0.8, "an ever-present does"
 
     assert xp.availability({"status": "a"}, 0) == 1.0
     assert xp.availability({"status": "i", "chance_of_playing_next_round": 0}, 0) == 0.0
@@ -619,6 +643,10 @@ def test_scout_facts():
     assert g["xpts_horizon"] == 16.0 and g["p_play"] == 0.4 and g["diff_xpts"] == 1.0 and g["diff_xpts_horizon"] == 8.0, g
     assert rows[0]["before"] == 4.0 and rows[0]["after"] == 2.0 and rows[0]["model"] == 0.8
     assert rows[1].get("skipped") and data[3]["xpts"] == 0.0, "nothing to scale when the model gives no chance"
+    # With the newer predictions the fact is set against the chance he starts.
+    new = {1: {"xpts": 4.0, "xpts_horizon": 4.0, "by_gw": {"16": 4.0}, "p_play": 0.9, "p_start": 0.5}}
+    r2 = B.apply_facts(new, [{**facts["valid"][0], "weeks": 1}])
+    assert r2[0]["model"] == 0.5 and new[1]["xpts"] == 3.2 and new[1]["p_start"] == 0.4 and new[1]["p_play"] == 0.72, new
     text = "\n".join(B.render_facts({"applied": rows, "ignored": ["Wirtz: no source"]}))
     assert "4.0 → 2.0" in text and "40%" in text and "Ignored — Wirtz: no source" in text, text
     assert B.render_facts({"applied": [], "ignored": []}) == []

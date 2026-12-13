@@ -56,7 +56,7 @@ Rival intelligence specialist. Tracks league effective ownership, transfer patte
 
 > "I don't do feelings. I do features, coefficients, and residuals. The model trains on real per-gameweek FPL data — form, fixture difficulty, home advantage, xGI, minutes, price — and spits out expected points for every player in the game. When the model says a 5.0m midfielder is projected higher than a 12.0m premium, that's not a bug. That's an edge."
 
-Manages the xPts pipeline. Pulls per-gameweek data, fits the model (chance of playing × expected points if he plays), scores it walk-forward against a naive baseline so an unproven model can't make decisions, and produces league-differential xPts — predictions adjusted for *your* mini-league's ownership, not the global template.
+Manages the xPts pipeline. Pulls per-gameweek data, fits the model (chance he plays an hour × expected points if he does, plus a little for a cameo), scores it walk-forward against a naive baseline so an unproven model can't make decisions, and produces league-differential xPts — predictions adjusted for *your* mini-league's ownership, not the global template.
 
 `fpl-quant` · Opus · 15 turns
 

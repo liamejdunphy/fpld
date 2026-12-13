@@ -13,7 +13,7 @@ Follow `docs/agent-rules.md` — it covers reading the thread, using the user's 
 ## The system
 
 - **`fpld_xpts.py`** — pure Python (stdlib only, no numpy/sklearn).
-- **Model:** `xPts = P(plays) × E[points | plays]`. P(plays) is a logistic regression on recent starts and appearances. E[points | plays] is one ridge regression pooled across positions.
+- **Model:** `xPts = P(plays 60+) × E[points | 60+] + P(cameo) × E[points | cameo]`. The chances are linear fits on recent starts, minutes and absences. E[points | 60+] is one ridge regression pooled across positions; a cameo is worth its position's average.
 - **Features** are built by `Context(rows, gw)` from gameweeks before `gw` only: shrunk points per appearance (season and last four), xGI/90 scaled by the fixture, ICT/90, minutes per appearance, clean-sheet probability and expected team goals from team xG for and against, home/away, position.
 - **Data:** `~/.fpld/xpts.db` (SQLite), table `player_gw_detail` (one row per player per fixture) and `player_meta`.
 - **Model file:** `~/.fpld/xpts_model.json` — weights, `validation` (walk-forward results per gameweek), `maturity` (the gate and its reason).
@@ -45,8 +45,8 @@ WHERE d.gw = {gw} AND d.minutes > 0 ORDER BY d.points DESC
 ### Improve the model
 Suggest, but don't modify code without permission. Any change must be judged on walk-forward RMSE and top-20 picks, not in-sample fit, and nine or ten test weeks can't separate small differences:
 
-- **Past seasons:** `python3 fpld_xpts.py --backtest` scores the model over three past seasons, about a hundred test gameweeks (~4 min). Run it before and after any change to the features or the fit, and trust it over this season's handful of weeks.
-- **Minutes:** predicted minutes rather than a yes/no appearance; press-conference news from the scout
+- **Past seasons:** `python3 fpld_xpts.py --backtest` scores the model over three past seasons, about a hundred test gameweeks (~15 s). Run it before and after any change to the features or the fit, and trust it over this season's handful of weeks.
+- **Minutes:** the model now separates an hour from a cameo using recent starts, minutes and absences (better in 78 of 105 past gameweeks). Still untested: fixture congestion, and press-conference news beyond the scout's facts
 - **Set pieces and penalties:** FPL's order is saved before each deadline in `~/.fpld/odds_history.json`. It has no past to test on yet; test it walk-forward once six or more gameweeks are stored.
 - **Bookmaker odds:** match odds (clean sheets, team goals) were tested over GW6–14 and did not improve player predictions, though they forecast clean sheets better than the model's fixture terms. Goalscorer odds are stored in the same history file from the first gameweek they were fetched; test them the same way before letting them rank anything.
 - **Variance:** a ceiling estimate for captaincy in AGGRESSIVE/SWING modes
