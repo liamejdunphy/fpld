@@ -40,6 +40,8 @@ Set `FPLD_DATA` to read a data directory other than `../data`.
 
 `.github/workflows/pages.yml` publishes the app to GitHub Pages as plain HTML. It runs after each daily brief, after a `/done` reply, on a push to `main` that touches `web/`, and on demand. In the repo, Settings → Pages → Source must be "GitHub Actions"; a custom domain is set on the same page and needs no change here, because the workflow asks Pages which path the site sits under.
 
+The staff inbox is filled from the agents' comments on the brief issues: the workflow runs `.github/scripts/collect_notes.py` before the build. To fill it locally, run `FPLD_HOME=data python3 .github/scripts/collect_notes.py` from the repo root.
+
 To build the same output locally: `FPLD_STATIC=1 npm run build`, then serve `out/`. Set the repository variable `FPLD_PORTRAITS` to `off` to publish club shirts in place of portraits.
 
 ## Layout rule

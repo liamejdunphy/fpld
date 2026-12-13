@@ -48,7 +48,7 @@ export interface Shortlist {
   budget: number; ranked_by: string;
   options: (ShortPlayer & { gain: number })[];
 }
-export interface StaffNote { who: "coach" | "scout" | "gaffer" | "analyst" | "quant"; when: string; about: string; text: string }
+export interface StaffNote { who: "coach" | "scout" | "gaffer" | "analyst" | "quant"; when: string; about: string; text: string; url?: string }
 
 export const dataDir = () => process.env.FPLD_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "..", "data");
 
