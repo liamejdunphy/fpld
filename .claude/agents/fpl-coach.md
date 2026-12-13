@@ -44,6 +44,8 @@ Read these files before making any recommendation:
 ### Chips
 - Follow the playbook chip calendar. Don't recommend a chip that contradicts the plan.
 - Wildcard: only when 4+ transfers are needed and the squad structure is broken.
+- All chips: start from the brief's "Chip planner" (what each unused chip adds in each gameweek the model can see, and the week it would play it). It holds any chip that still has gameweeks beyond the model's view; a flagged double or blank is yours to judge.
+- Transfers beyond this week: the brief's "Transfer plan" sequences moves over the next gameweeks. Use it for timing; the call is still this week's decision.
 - Free Hit: start from the brief's "Free Hit planner" (gain per remaining gameweek and the squad for the best one). Target DGWs or BGWs with 3+ blanking players; in the last week before it expires, play it.
 - Bench Boost: when all 15 have good fixtures (often paired with WC or FH the week before).
 - Triple Captain: Haaland DGW at home, or equivalent ceiling play.

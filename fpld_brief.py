@@ -702,237 +702,6 @@ def dial(behind, left, gw=1):
     return mode, gloss
 
 
-# ---------------------------------------------------------------- 5-GW plan generation
-
-def generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode, free_transfers=1):
-    """Generate sequenced 5-GW transfer plans at three aggression levels.
-
-    Returns a dict with keys "safe", "balanced", "aggressive", each containing:
-      - moves: [{gw, out: {id,name,pos,club,price}, in: {id,name,pos,club,price,xpts,reason}}]
-      - ft_sequence: [{gw, ft_avail, used, rolled, hits}]
-      - summary: one-line description
-    """
-    H = cfg["horizon"]
-    gw_start = model["gw"]
-    blanks_by_gw = model.get("blanks_by_gw", {})
-    doubles = model.get("doubles", {})
-    owned = {p["id"] for p in squad}
-    pool = [p for p in model["players"].values()
-            if p["status"] == "a" and p["minutes"] >= 60 and p["id"] not in owned]
-
-    using_xpts = xpts_data is not None and xpts_mature
-    has_diff = using_xpts and any(
-        "diff_xpts_horizon" in v for v in xpts_data.values() if isinstance(v, dict))
-
-    def player_value(p):
-        """Score a player for transfer targeting."""
-        if using_xpts:
-            pred = xpts_data.get(p["id"])
-            if pred:
-                if has_diff and mode in ("AGGRESSIVE", "SWING"):
-                    return pred.get("diff_xpts_horizon", pred["xpts_horizon"])
-                return pred["xpts_horizon"]
-        return score(p, H)
-
-    def player_urgency(p):
-        """How urgently a squad player needs replacing. Higher = replace sooner."""
-        if p["status"] != "a":
-            return 100  # injured/suspended = immediate
-        v = player_value(p)
-        # Check if player has a blank in the window
-        player_club = p["club"]
-        blank_urgency = 0
-        for gw_off in range(H):
-            gw_num = gw_start + gw_off
-            blanking = blanks_by_gw.get(gw_num, [])
-            if player_club in blanking:
-                blank_urgency = max(blank_urgency, 10 - gw_off)  # sooner blank = more urgent
-        return blank_urgency + max(0, 5 - v)  # low value + upcoming blank = urgent
-
-    def best_replacement(out_player, already_used):
-        """Find the best available replacement."""
-        budget = sell(out_player) + 0.5  # allow slight stretch
-        candidates = [p for p in pool if p["pos"] == out_player["pos"]
-                      and p["price"] <= budget and p["club"] != out_player["club"]
-                      and p["id"] not in already_used]
-        if not candidates:
-            # relax budget constraint
-            candidates = [p for p in pool if p["pos"] == out_player["pos"]
-                          and p["club"] != out_player["club"]
-                          and p["id"] not in already_used][:10]
-        if not candidates:
-            return None
-        best = max(candidates, key=lambda p: player_value(p))
-        # A fit player is only worth a transfer for a clear gain, not a coin toss.
-        if out_player["status"] == "a" and player_value(best) <= player_value(out_player) * 1.05:
-            return None
-        return best
-
-    def reason_for_move(out_p, in_p):
-        """Short reason string for the transfer."""
-        parts = []
-        if out_p["status"] != "a":
-            parts.append(f"{out_p['name']} flagged ({out_p.get('news') or out_p['status']})")
-        else:
-            parts.append(f"upgrade on {out_p['name']}")
-        out_club = out_p["club"]
-        for gw_off in range(H):
-            gw_num = gw_start + gw_off
-            if out_club in blanks_by_gw.get(gw_num, []):
-                parts.append(f"{out_club} blank GW{gw_num}")
-                break
-        in_club = in_p["club"]
-        for gw_off in range(H):
-            gw_num = gw_start + gw_off
-            if in_club in doubles.get(gw_num, []):
-                parts.append(f"{in_club} DGW{gw_num}")
-                break
-        return "; ".join(parts)
-
-    # Rank squad by urgency (most urgent = replace first)
-    ranked_weak = sorted(
-        [p for p in squad if p["minutes"] > 0 or p["status"] != "a"],
-        key=lambda p: -player_urgency(p))
-
-    # Pre-season guard: no real data, don't generate transfer plans
-    preseason = squad and all(p["form"] == 0 for p in squad)
-    if preseason:
-        empty = {"moves": [], "ft_sequence": [], "summary": "Pre-season — no data to plan from."}
-        return {"safe": empty, "balanced": empty, "aggressive": empty}
-
-    def build_plan(max_moves, allow_hits):
-        """Build a sequenced plan with up to max_moves transfers over 5 GWs."""
-        moves = []
-        used_ids = set()
-        ft = max(0, min(5, free_transfers))
-        ft_sequence = []
-
-        # Decide which players to replace and when
-        targets = []
-        for p in ranked_weak[:max_moves]:
-            repl = best_replacement(p, used_ids)
-            if repl is None:
-                continue
-            used_ids.add(repl["id"])
-            # Find optimal GW to make this move
-            urgency = player_urgency(p)
-            targets.append({"out": p, "in": repl, "urgency": urgency,
-                            "reason": reason_for_move(p, repl)})
-
-        # Sort targets by urgency (most urgent first)
-        targets.sort(key=lambda t: -t["urgency"])
-
-        # Sequence: assign moves to GWs respecting FT rollover
-        gw_moves = {gw_start + i: [] for i in range(H)}
-        ft_track = ft
-
-        # First pass: assign urgent moves (injured, blanking soon) to earliest possible
-        # Second pass: spread remaining moves to maximise free transfers
-        urgent = [t for t in targets if t["urgency"] >= 10]
-        normal = [t for t in targets if t["urgency"] < 10]
-
-        # Assign urgent moves ASAP
-        for t in urgent:
-            # Find the earliest GW where we can fit this
-            assigned = False
-            for gw_off in range(H):
-                gw_num = gw_start + gw_off
-                if len(gw_moves[gw_num]) == 0 or allow_hits:
-                    gw_moves[gw_num].append(t)
-                    assigned = True
-                    break
-            if not assigned and gw_moves:
-                # Force into GW1 as a hit
-                gw_moves[gw_start].append(t)
-
-        # Assign normal moves: wait for FTs to accumulate
-        remaining = list(normal)
-        for gw_off in range(H):
-            if not remaining:
-                break
-            gw_num = gw_start + gw_off
-            # Simulate FT at this point
-            ft_at_gw = min(5, ft_track)
-            urgent_this_gw = len(gw_moves[gw_num])
-            free_slots = ft_at_gw - urgent_this_gw
-
-            if free_slots > 0 and remaining:
-                # Use a free slot if we have accumulated FTs
-                # But prefer to wait if ft_track < 2 and move isn't urgent
-                if ft_at_gw >= 2 or gw_off >= 2:
-                    to_assign = remaining.pop(0)
-                    gw_moves[gw_num].append(to_assign)
-
-            # FT rollover: used this GW = urgent + normal assigned
-            used_this_gw = len(gw_moves[gw_num])
-            ft_track = min(5, max(0, ft_at_gw - used_this_gw) + 1)
-
-        # If we still have remaining moves and hits are allowed, assign to best GW
-        if allow_hits and remaining:
-            for t in remaining:
-                # Find GW with best fixture for the incoming player
-                best_gw = gw_start
-                gw_moves[best_gw].append(t)
-
-        # Build output
-        ft_track = ft
-        for gw_off in range(H):
-            gw_num = gw_start + gw_off
-            ft_avail = min(5, ft_track)
-            gw_m = gw_moves[gw_num]
-            used = len(gw_m)
-            hits = max(0, used - ft_avail)
-
-            for t in gw_m:
-                out_p, in_p = t["out"], t["in"]
-                xpts_out = None
-                xpts_in = None
-                if xpts_data:
-                    pred_out = xpts_data.get(out_p["id"])
-                    pred_in = xpts_data.get(in_p["id"])
-                    if pred_out:
-                        xpts_out = pred_out.get("xpts_horizon", 0)
-                    if pred_in:
-                        xpts_in = pred_in.get("xpts_horizon", 0)
-
-                moves.append({
-                    "gw": gw_num,
-                    "out": {"id": out_p["id"], "name": out_p["name"], "pos": out_p["pos"],
-                            "club": out_p["club"], "price": out_p["price"],
-                            "xpts": xpts_out, "status": out_p["status"]},
-                    "in": {"id": in_p["id"], "name": in_p["name"], "pos": in_p["pos"],
-                           "club": in_p["club"], "price": in_p["price"],
-                           "xpts": xpts_in, "owned": in_p["owned"]},
-                    "reason": t["reason"],
-                    "is_hit": hits > 0 and gw_m.index(t) >= ft_avail,
-                })
-
-            ft_sequence.append({
-                "gw": gw_num,
-                "ft_avail": ft_avail,
-                "used": used,
-                "rolled": used == 0,
-                "hits": hits,
-                "blanks": blanks_by_gw.get(gw_num, []),
-                "doubles": doubles.get(gw_num, []),
-            })
-
-            ft_track = min(5, max(0, ft_avail - min(used, ft_avail)) + 1)
-
-        total_hits = sum(s["hits"] for s in ft_sequence)
-        total_moves = len(moves)
-        hit_str = f", {total_hits} hit(s) ({total_hits * -4}pts)" if total_hits else ""
-        summary = f"{total_moves} transfer(s) over {H} GWs{hit_str}"
-
-        return {"moves": moves, "ft_sequence": ft_sequence, "summary": summary}
-
-    return {
-        "safe": build_plan(max_moves=2, allow_hits=False),
-        "balanced": build_plan(max_moves=3, allow_hits=False),
-        "aggressive": build_plan(max_moves=5, allow_hits=True),
-    }
-
-
 # ---------------------------------------------------------------- the week's call
 
 def make_scorers(mode, xpts_data, using_xpts, H):
@@ -1289,6 +1058,37 @@ def free_hit_squad(pool, value, budget):
     return best
 
 
+def squad_budget(squad, state):
+    """What the whole squad sells for, plus the bank."""
+    return sum(sell(p) for p in squad) + ((state or {}).get("bank") or 0.0)
+
+
+def gw_value(xpts_data, g):
+    """Value function: a player's xPts in gameweek g alone."""
+    return lambda p: ((xpts_data.get(p["id"]) or {}).get("by_gw") or {}).get(str(g), 0.0)
+
+
+def free_hit_row(squad, model, state, mode, xpts_data, g):
+    """The best one-week squad the budget buys for gameweek g, against
+    your own best XI that week. The dial bends which squad is built
+    (chasers want low league EO, leaders high); both are scored plainly."""
+    swing, shield = mode in ("AGGRESSIVE", "SWING"), mode == "SHIELD"
+    v = gw_value(xpts_data, g)
+
+    def bent(p):
+        eo = (xpts_data.get(p["id"]) or {}).get("league_eo", 0.0)
+        return v(p) * ((1 - eo / 200) if swing else (1 + eo / 200) if shield else 1.0)
+
+    pool = [p for p in model["players"].values() if p["pos"] in POS_QUOTA]
+    sq = free_hit_squad(pool, bent, squad_budget(squad, state))
+    if not sq:
+        return None
+    xi, bench = best_xi(sq, v)
+    own, fh = xi_points(squad, v), xi_points(sq, v)
+    return {"gw": g, "own": own, "fh": fh, "gain": fh - own, "xi": xi, "bench": bench,
+            "captain": max(xi, key=v), "cost": sum(p["price"] for p in sq), "value": v}
+
+
 def free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, H):
     """Which remaining gameweek the Free Hit is worth most in.
 
@@ -1304,31 +1104,7 @@ def free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, H):
     weeks = [g for g in range(gw, min(last, gw + H - 1) + 1) if g in have]
     if not weeks:
         return None
-    budget = sum(sell(p) for p in squad) + ((state or {}).get("bank") or 0.0)
-    swing, shield = mode in ("AGGRESSIVE", "SWING"), mode == "SHIELD"
-
-    def plain(g):
-        return lambda p: ((xpts_data.get(p["id"]) or {}).get("by_gw") or {}).get(str(g), 0.0)
-
-    def bent(g):                # the dial: chasers want low league EO, leaders high
-        base = plain(g)
-        def f(p):
-            eo = (xpts_data.get(p["id"]) or {}).get("league_eo", 0.0)
-            return base(p) * ((1 - eo / 200) if swing else (1 + eo / 200) if shield else 1.0)
-        return f
-
-    rows = []
-    for g in weeks:
-        v = plain(g)
-        pool = [p for p in model["players"].values() if p["pos"] in POS_QUOTA]
-        sq = free_hit_squad(pool, bent(g), budget)
-        if not sq:
-            continue
-        xi, bench = best_xi(sq, v)
-        own = xi_points(squad, v)
-        fh = xi_points(sq, v)
-        rows.append({"gw": g, "own": own, "fh": fh, "gain": fh - own, "xi": xi, "bench": bench,
-                     "captain": max(xi, key=v), "cost": sum(p["price"] for p in sq), "value": v})
+    rows = [r for r in (free_hit_row(squad, model, state, mode, xpts_data, g) for g in weeks) if r]
     if not rows:
         return None
     now, later = rows[0], rows[1:]
@@ -1347,7 +1123,7 @@ def free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, H):
                + ". Later weeks are less certain, so this is re-checked every day.")
     return {"rows": rows, "play": play, "play_now": play["gw"] == gw, "why": why,
             "exact": (state or {}).get("sell_unknown") == 0 and (state or {}).get("bank") is not None,
-            "budget": budget, "last": last, "mode": mode}
+            "budget": squad_budget(squad, state), "last": last, "mode": mode}
 
 
 def render_free_hit(plan):
@@ -1389,6 +1165,392 @@ def free_hit_json(plan):
                        "gain": round(r["gain"], 1)} for r in plan["rows"]],
             "xi": [slim(p) for p in play["xi"]], "bench": [slim(p) for p in play["bench"]],
             "captain": slim(play["captain"]), "cost": round(play["cost"], 1)}
+
+
+# ---------------------------------------------------------------- transfer plan and chips
+
+PLAN_BEAM = 24       # plans kept alive from one gameweek to the next
+PLAN_OPENINGS = 4    # single moves considered for each of them each week
+BENCH_WEIGHT = 0.15  # a substitute's xPts count this much, as in recommend_transfers()
+
+
+def week_score(sq, val):
+    """(best XI's xPts with the best player captained, outfield bench xPts,
+    spare keeper's xPts) for one gameweek. val is {player id: xPts}. A squad's 5 DEF, 5 MID and 3 FWD
+    are also the most an XI may field, so after the formation minimums the
+    other four places simply go to the best outfield players left."""
+    by = {"GK": [], "DEF": [], "MID": [], "FWD": []}
+    for p in sq:
+        by[p["pos"]].append(val.get(p["id"], 0.0))
+    for vs in by.values():
+        vs.sort(reverse=True)
+    xi = by["GK"][:1] + by["DEF"][:3] + by["MID"][:2] + by["FWD"][:1]
+    rest = sorted(by["DEF"][3:] + by["MID"][2:] + by["FWD"][1:], reverse=True)
+    xi += rest[:4]
+    return sum(xi) + (max(xi) if xi else 0.0), sum(rest[4:]), sum(by["GK"][1:])
+
+
+def plan_weeks(model, xpts_data, H, last=38):
+    """Gameweeks the model has predictions for, from the next one."""
+    have = {int(g) for v in xpts_data.values() if isinstance(v, dict) for g in v.get("by_gw", {})}
+    return [g for g in range(model["gw"], min(last, model["gw"] + H - 1) + 1) if g in have]
+
+
+def plan_transfers(squad, model, state, mode, xpts_data, using_xpts, H, bars=None):
+    """Transfers planned together over the gameweeks the model can see.
+
+    recommend_transfers() judges this week's best move on its own. This
+    searches whole sequences: which move in which week, when to roll, so
+    that two transfers next week can be worth more than one now. Each week
+    is scored as it would be played (that week's best XI, captain doubled,
+    a little for the bench), less 4 for a hit. A move is made only if its
+    gain over the rest of the plan clears the bar the call uses
+    (TRANSFER_BARS by free transfers in hand, the hit bar for a hit), so a
+    plan never makes a move the playbook would turn down, and late weeks
+    rarely move because little of the plan is left to gain in. Hits only
+    in AGGRESSIVE or SWING. At most two moves a week.
+
+    It is a beam search: the same inputs always give the same plan, and it
+    finds a good plan, not a proven best one. Plain xPts throughout."""
+    if not using_xpts or not squad:
+        return None
+    weeks = plan_weeks(model, xpts_data, H)
+    if not weeks:
+        return None
+    bars = bars or TRANSFER_BARS
+    ft0 = (state or {}).get("free_transfers")
+    ft0 = 1 if ft0 is None else max(0, min(5, ft0))
+    hits_ok = mode in ("AGGRESSIVE", "SWING")
+    carry = bars["few"]      # a free transfer still in hand at the end is worth about one clear move
+    vals = {g: {pid: (v.get("by_gw") or {}).get(str(g), 0.0)
+                for pid, v in xpts_data.items() if isinstance(v, dict)} for g in weeks}
+
+    def adj(sq, g):
+        pts, bench, _ = week_score(sq, vals[g])   # the spare keeper almost never plays: no weight
+        return pts + BENCH_WEIGHT * bench
+
+    def rest_of(sq, i):
+        return sum(adj(sq, g) for g in weeks[i:])
+
+    total = {p["id"]: sum(vals[g].get(p["id"], 0.0) for g in weeks) for p in model["players"].values()}
+    pool = {pos: sorted([p for p in model["players"].values() if p["pos"] == pos and p["status"] == "a"],
+                        key=lambda p: -total[p["id"]])[:25] for pos in POS_QUOTA}
+
+    def singles(sq, money, i, keep):
+        """The best few one-for-one swaps for the rest of the plan."""
+        base, owned, clubs = rest_of(sq, i), {p["id"] for p in sq}, {}
+        for p in sq:
+            clubs[p["club"]] = clubs.get(p["club"], 0) + 1
+        later = lambda p: sum(vals[g].get(p["id"], 0.0) for g in weeks[i:])
+        found = []
+        for out in sq:
+            spend, was = sell(out) + money + 1e-9, later(out)
+            for cand in pool[out["pos"]]:
+                if cand["id"] in owned or cand["price"] > spend or later(cand) <= was:
+                    continue
+                if cand["club"] != out["club"] and clubs.get(cand["club"], 0) >= 3:
+                    continue
+                gain = rest_of([cand if p is out else p for p in sq], i) - base
+                if gain > 0:
+                    found.append((gain, out, cand))
+        found.sort(key=lambda t: (-t[0], t[1]["id"], t[2]["id"]))
+        return found[:keep]
+
+    def apply(sq, money, out, cand):
+        bought = dict(cand)
+        bought.pop("sell", None)          # bought today, so it sells at today's price
+        return [bought if p is out else p for p in sq], money + sell(out) - cand["price"]
+
+    def options(sq, money, ft, i):
+        """Every action worth considering this week: roll, one move, two."""
+        acts = [[]]
+        if ft < 1 and not hits_ok:
+            return acts
+        first = singles(sq, money, i, PLAN_OPENINGS)
+        acts += [[m] for m in first]
+        if ft >= 2 or hits_ok:
+            for m in first[:3]:
+                sq2, money2 = apply(sq, money, m[1], m[2])
+                for m2 in singles(sq2, money2, i, 2):
+                    if m2[1]["id"] != m[2]["id"]:      # don't sell the player just bought
+                        acts.append([m, m2])
+        return acts
+
+    start = {"squad": list(squad), "bank": (state or {}).get("bank") or 0.0, "ft": ft0,
+             "score": 0.0, "points": 0.0, "hits": 0, "steps": []}
+    beam = [start]
+    for i, g in enumerate(weeks):
+        nxt = []
+        for st in beam:
+            for act in options(st["squad"], st["bank"], st["ft"], i):
+                sq, money, moves, ok = st["squad"], st["bank"], [], True
+                for n, (gain, out, cand) in enumerate(act):
+                    free = n < st["ft"]
+                    need = ((bars["one"] if st["ft"] == 1 else bars["few"] if st["ft"] <= 3
+                             else bars["many"]) if free else bars["hit"])
+                    ok = ok and gain >= need
+                    sq, money = apply(sq, money, out, cand)
+                    moves.append({"out": out, "in": cand, "gain": gain, "hit": not free,
+                                  "bank_after": round(money, 1)})
+                if not ok:                      # a move below its bar: the playbook says no
+                    continue
+                hits = max(0, len(act) - st["ft"])
+                pts = week_score(sq, vals[g])[0]
+                nxt.append({"squad": sq, "bank": money,
+                            "ft": min(5, st["ft"] - min(len(act), st["ft"]) + 1),
+                            "score": st["score"] + adj(sq, g) - 4 * hits,
+                            "points": st["points"] + pts - 4 * hits, "hits": st["hits"] + hits,
+                            "steps": st["steps"] + [{"gw": g, "ft": st["ft"], "moves": moves,
+                                                     "points": pts, "squad": sq}]})
+        for st in nxt:
+            st["rank"] = st["score"] + rest_of(st["squad"], i + 1) + carry * st["ft"]
+        nxt.sort(key=lambda st: (-st["rank"], sum(len(x["moves"]) for x in st["steps"])))
+        beam, seen = [], set()
+        for st in nxt:                          # one plan per distinct squad and transfer count
+            key = (frozenset(p["id"] for p in st["squad"]), st["ft"],
+                   tuple(sorted((m["out"]["id"], m["in"]["id"]) for m in st["steps"][0]["moves"])))
+            if key not in seen:
+                seen.add(key)
+                beam.append(st)
+            if len(beam) == PLAN_BEAM * 3:
+                break
+        # Keep the best few, and never lose the best plan that opens differently or the one that
+        # has not moved yet: waiting only looks good once the move it waited for is made.
+        best_open = {}
+        for st in beam:
+            best_open.setdefault(key_open(st), st)
+        idle = [st for st in nxt if not any(x["moves"] for x in st["steps"])][:1]
+        beam = sorted({id(st): st for st in beam[:PLAN_BEAM] + list(best_open.values())[:3] + idle}.values(),
+                      key=lambda st: -st["rank"])
+
+    best = beam[0]
+    roll = sum(week_score(squad, vals[g])[0] for g in weeks)
+    alt = next((st for st in beam[1:] if key_open(st) != key_open(best)), None)
+
+    def finish(st):
+        return {"weeks": weeks, "steps": st["steps"], "points": st["points"], "roll_points": roll,
+                "gain": st["points"] - roll, "hits": st["hits"], "ft_start": ft0,
+                "moves": sum(len(x["moves"]) for x in st["steps"]),
+                "squads": {x["gw"]: x["squad"] for x in st["steps"]}}
+    out = finish(best)
+    out["alt"] = finish(alt) if alt else None
+    out["mode"], out["ft_known"] = mode, (state or {}).get("free_transfers") is not None
+    return out
+
+
+def key_open(st):
+    """What a plan does in its first gameweek."""
+    return tuple(sorted((m["out"]["id"], m["in"]["id"]) for m in st["steps"][0]["moves"]))
+
+
+def plan_summary(plan):
+    if not plan["moves"]:
+        return f"No move clears its bar in GW{plan['weeks'][0]}–{plan['weeks'][-1]}: roll."
+    hit = f", {plan['hits']} hit{'s' if plan['hits'] != 1 else ''} (−{4 * plan['hits']})" if plan["hits"] else ""
+    return (f"{plan['moves']} transfer{'s' if plan['moves'] != 1 else ''} over GW{plan['weeks'][0]}–"
+            f"{plan['weeks'][-1]}{hit}: {plan['gain']:+.1f} xPts against making none")
+
+
+def render_plan(plan, rec=None):
+    w = plan["weeks"]
+    L = [f"## Transfer plan, GW{w[0]}–{w[-1]}", "",
+         "_Transfers planned together over the gameweeks the model can see, each week scored on its "
+         "own best XI with the captain doubled. A move must clear the same bar as the call. "
+         "It is recomputed every day; only the first week is a decision._", "",
+         "| GW | Free transfers | Move | Your XI xPts |", "|---|---|---|---|"]
+    for x in plan["steps"]:
+        mv = "; ".join(f"{m['out']['name']} → {m['in']['name']} ({m['in']['club']}, £{m['in']['price']:.1f}m, "
+                       f"{m['gain']:+.1f}{', −4 hit' if m['hit'] else ''})" for m in x["moves"]) or "Roll"
+        L.append(f"| {x['gw']} | {x['ft']} | {mv} | {x['points']:.1f} |")
+    L += ["", f"**{plan_summary(plan)}** ({plan['points']:.1f} against {plan['roll_points']:.1f})."]
+    if plan.get("alt"):
+        a = plan["alt"]
+        first = "; ".join(f"{m['out']['name']} → {m['in']['name']}" for m in a["steps"][0]["moves"]) or "rolling"
+        L.append(f"Next best opening: {first} in GW{w[0]}, {a['gain']:+.1f} over the plan.")
+    if rec is not None:
+        call = sorted((m["out"]["id"], m["in"]["id"]) for m in rec["transfers"])
+        mine = sorted((m["out"]["id"], m["in"]["id"]) for m in plan["steps"][0]["moves"])
+        if call != mine:
+            L.append("The plan's first week differs from the call above. The call judges one move over "
+                     "the whole horizon with a fixed XI; the plan times moves week by week. The call is "
+                     "the one that is graded.")
+    if not plan["ft_known"]:
+        L.append("Free transfers are unknown, so this assumes one.")
+    L.append("")
+    return L
+
+
+def plan_json(plan):
+    """The plan in the shape brief.json has always used for `plans`."""
+    if not plan:
+        return {}
+    def one(pl):
+        moves = [{"gw": x["gw"],
+                  "out": {k: m["out"][k] for k in ("id", "name", "pos", "club", "price")},
+                  "in": {k: m["in"][k] for k in ("id", "name", "pos", "club", "price", "owned")},
+                  "gain": round(m["gain"], 1), "is_hit": m["hit"],
+                  "reason": f"{m['gain']:+.1f} xPts over the rest of the plan"}
+                 for x in pl["steps"] for m in x["moves"]]
+        seq = [{"gw": x["gw"], "ft_avail": x["ft"], "used": len(x["moves"]), "rolled": not x["moves"],
+                "hits": sum(m["hit"] for m in x["moves"]), "xi_xpts": round(x["points"], 1)}
+               for x in pl["steps"]]
+        return {"moves": moves, "ft_sequence": seq, "summary": plan_summary(pl),
+                "gain": round(pl["gain"], 1), "points": round(pl["points"], 1),
+                "roll_points": round(pl["roll_points"], 1)}
+    out = {"plan": one(plan)}
+    if plan.get("alt"):
+        out["alternative"] = one(plan["alt"])
+    return out
+
+
+CHIPS = ("Wildcard", "Free Hit", "Bench Boost", "Triple Captain")
+
+
+def chip_plan(squad, model, state, mode, xpts_data, using_xpts, H, plan=None, free_hit=None):
+    """What each unused chip is worth in each gameweek the model can see,
+    and which week to play it.
+
+    Triple Captain adds your best player's xPts again. Bench Boost adds the
+    bench's. Free Hit is the best one-week squad against your own XI.
+    Wildcard is the best squad the budget buys for the rest of the visible
+    weeks against the transfer plan's squads, so it only counts gain inside
+    those weeks and understates a wildcard's real worth.
+
+    A chip that expires inside the visible weeks is given the week where
+    it is worth most (one chip a gameweek), with this week needing to beat
+    a later one by more than CLOSE, as in the Free Hit planner. A chip with
+    gameweeks left beyond what the model sees is held, because the weeks
+    it is meant for may not be in view yet. A double gameweek (Bench Boost,
+    Triple Captain) or a blank (Free Hit) in view is pointed out as the
+    playbook's use for it, and left to the manager to decide."""
+    chips = [c for c in CHIPS if c in ((state or {}).get("chips") or [])]
+    if not using_xpts or not squad or not chips:
+        return None
+    gw = model["gw"]
+    last = 19 if gw <= 19 else 38
+    weeks = plan_weeks(model, xpts_data, H, last)
+    if not weeks:
+        return None
+    vals = {g: {pid: (v.get("by_gw") or {}).get(str(g), 0.0)
+                for pid, v in xpts_data.items() if isinstance(v, dict)} for g in weeks}
+    squads = {g: ((plan or {}).get("squads") or {}).get(g, squad) for g in weeks}
+    fh_rows = {r["gw"]: r for r in ((free_hit or {}).get("rows") or [])}
+    doubles, blanks = model.get("doubles", {}), model.get("blanks_by_gw", {})
+    gains = {c: {} for c in chips}
+    wildcard = {}
+    for i, g in enumerate(weeks):
+        sq = squads[g]
+        _, bench, keeper = week_score(sq, vals[g])
+        xi, _ = best_xi(sq, gw_value(xpts_data, g))
+        if "Triple Captain" in gains:
+            gains["Triple Captain"][g] = max((vals[g].get(p["id"], 0.0) for p in xi), default=0.0)
+        if "Bench Boost" in gains:
+            gains["Bench Boost"][g] = bench + keeper
+        if "Free Hit" in gains:
+            row = fh_rows.get(g) or free_hit_row(squad, model, state, mode, xpts_data, g)
+            if row:
+                gains["Free Hit"][g] = row["gain"]
+        if "Wildcard" in gains:
+            rest = weeks[i:]
+            value = lambda p: sum(vals[w].get(p["id"], 0.0) for w in rest)
+            pool = [p for p in model["players"].values() if p["pos"] in POS_QUOTA and p["status"] == "a"]
+            wc = free_hit_squad(pool, value, squad_budget(squad, state))
+            if wc:
+                gains["Wildcard"][g] = (sum(week_score(wc, vals[w])[0] for w in rest)
+                                        - sum(week_score(squads[w], vals[w])[0] for w in rest))
+                wildcard[g] = wc
+    gains = {c: v for c, v in gains.items() if v}
+    if not gains:
+        return None
+
+    beyond = last - weeks[-1]                      # gameweeks left that the model can't see
+    special = {"Bench Boost": doubles, "Triple Captain": doubles, "Free Hit": blanks}
+    special = {c: {int(g): clubs for g, clubs in d.items() if clubs} for c, d in special.items()}
+    cands = {}
+    for c, by in gains.items():
+        cands[c] = list(by) if beyond <= 0 else []     # use it or lose it; otherwise hold
+    names = [c for c in gains if cands[c]]
+
+    def search(k, used):
+        if k == len(names):
+            return 0.0, {}
+        c, best = names[k], (float("-inf"), {})
+        for g in cands[c] + [None]:                # None: more chips than weeks, this one is lost
+            if g is not None and g in used:
+                continue
+            score = -1000.0 if g is None else gains[c][g] - (CLOSE if g == gw else 0.0)   # use it or lose it
+            sub, picks = search(k + 1, used | {g} if g is not None else used)
+            if score + sub > best[0] + 1e-9:
+                best = (score + sub, {**picks, c: g})
+        return best
+    _, picks = search(0, frozenset())
+
+    rows = []
+    for c, by in gains.items():
+        g = picks.get(c)
+        top = max(by, key=by.get)
+        flagged = [w for w in by if special.get(c, {}).get(w)] if beyond > 0 else []
+        look = max(flagged, key=by.get) if flagged else None
+        if g is not None:
+            why = (f"GW{last} is the last gameweek it can be played." if len(cands[c]) == 1 and beyond <= 0
+                   else f"worth most in GW{g} ({by[g]:+.1f} xPts)"
+                        + f" of the gameweeks left before it expires after GW{last}.")
+        elif look:
+            kind = "blank" if c == "Free Hit" else "double"
+            why = (f"GW{look} is a {kind} gameweek for {', '.join(special[c][look])}, the playbook's use "
+                   f"for this chip, and it is worth {by[look]:+.1f} there. {beyond} more gameweek"
+                   f"{'s' if beyond != 1 else ''} follow that the model cannot see yet, so whether a "
+                   f"better one is coming is a judgement.")
+        elif beyond > 0:
+            why = (f"{beyond} more gameweek{'s' if beyond != 1 else ''} before it expires that the model "
+                   f"cannot see yet, and no {'blank' if c == 'Free Hit' else 'double'} in view. "
+                   f"Best visible week is GW{top} at {by[top]:+.1f}."
+                   if c != "Wildcard" else
+                   f"{beyond} more gameweek{'s' if beyond != 1 else ''} to use it. Played in GW{top} it "
+                   f"adds {by[top]:+.1f} inside the visible weeks alone; whether that is the fixture "
+                   f"swing to spend it on is a judgement.")
+        else:
+            why = "More chips than gameweeks left: the others are worth more."
+        rows.append({"chip": c, "gains": by, "play": g, "play_now": g == gw, "consider": look, "why": why})
+    return {"weeks": weeks, "rows": rows, "last": last, "beyond": beyond,
+            "wildcard": wildcard.get(picks.get("Wildcard")), "new_set": 20 if gw <= 19 else None}
+
+
+def render_chips(cp):
+    w = cp["weeks"]
+    L = ["## Chip planner", "",
+         f"_What each unused chip adds in xPts in each gameweek the model can see. This set expires "
+         f"after GW{cp['last']}; one chip a gameweek._", "",
+         "| Chip | " + " | ".join(f"GW{g}" for g in w) + " | Verdict |",
+         "|---|" + "---|" * (len(w) + 1)]
+    for r in cp["rows"]:
+        cells = " | ".join((f"{r['gains'][g]:+.1f}" + (" ◀" if g == r["play"] else "")) if g in r["gains"] else "–"
+                           for g in w)
+        verdict = ("**Play it this week**" if r["play_now"] else f"Hold for GW{r['play']}" if r["play"]
+                   else f"Hold; consider GW{r['consider']}" if r["consider"] else "Hold")
+        L.append(f"| {r['chip']} | {cells} | {verdict} |")
+    L.append("")
+    L += [f"- **{r['chip']}:** {r['why'][0].upper() + r['why'][1:]}" for r in cp["rows"]]
+    if cp.get("wildcard"):
+        by = {}
+        for p in cp["wildcard"]:
+            by.setdefault(p["pos"], []).append(f"{p['name']} {p['club']} £{p['price']:.1f}m")
+        L += ["", "**Wildcard squad:** " + " | ".join(", ".join(by.get(pos, [])) for pos in ("GK", "DEF", "MID", "FWD"))]
+    if cp.get("new_set"):
+        L += ["", f"_A new set of all four chips arrives at GW{cp['new_set']}._"]
+    L += ["", "_Wildcard counts only the gain inside the visible weeks. The dial is not applied here: "
+              "in SWING the playbook wants chips on high-variance weeks, in SHIELD where the chasers play theirs._", ""]
+    return L
+
+
+def chips_json(cp):
+    if not cp:
+        return None
+    return {"weeks": cp["weeks"], "expires_after": cp["last"], "new_set": cp.get("new_set"),
+            "chips": [{"chip": r["chip"], "play_gw": r["play"], "play_now": r["play_now"],
+                       "consider_gw": r["consider"], "why": r["why"],
+                       "gains": {str(g): round(v, 1) for g, v in r["gains"].items()}} for r in cp["rows"]],
+            "wildcard_squad": [{"id": p["id"], "name": p["name"]} for p in (cp.get("wildcard") or [])]}
 
 
 # ---------------------------------------------------------------- title race
@@ -1945,6 +2107,10 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
     if rec and squad and not (squad and all(p["form"] == 0 for p in squad)):
         L += render_call(rec, H)
         L += render_facts()
+        if rec.get("plan"):
+            L += render_plan(rec["plan"], rec)
+        if rec.get("chips"):
+            L += render_chips(rec["chips"])
         if rec.get("free_hit"):
             L += render_free_hit(rec["free_hit"])
 
@@ -2907,6 +3073,9 @@ def main():
     rec = recommend(cfg, model, squad, state, mode, xpts_data, using_xpts) if squad else None
     if rec:
         rec["free_hit"] = free_hit_plan(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"])
+        rec["plan"] = plan_transfers(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"])
+        rec["chips"] = chip_plan(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"],
+                                 rec["plan"], rec["free_hit"])
         rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts)
         log_title_race(rec["title_race"])
 
@@ -2977,10 +3146,7 @@ def main():
             return pred["xpts"] if pred else captain_score(p)
         caps = sorted([p for p in squad if p["status"] == "a"], key=cap_rank, reverse=True)[:4]
 
-        # Generate 5-GW transfer plans
-        ft_known = (state or {}).get("free_transfers")
-        plans = generate_plans(squad, model, cfg, xpts_data, xpts_mature, mode,
-                               free_transfers=1 if ft_known is None else ft_known)
+        plans = plan_json(rec.get("plan")) if rec else {}
 
         brief_json = {
             "date": datetime.now().strftime("%Y-%m-%d"),
@@ -3000,6 +3166,7 @@ def main():
             "squad": [player_json(p) for p in squad],
             "captain_shortlist": [player_json(c) for c in caps],
             "plans": plans,
+            "chips": chips_json(rec.get("chips")) if rec else None,
             "shortlists": model.get("shortlists", []),
             # Players the call brings in: its XI can name them before they are in the squad.
             "incoming": [player_json(m["in"]) for m in (rec or {}).get("transfers", [])],
