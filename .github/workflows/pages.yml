@@ -1,0 +1,63 @@
+name: Publish the web app
+
+# Builds web/ as plain HTML from the files in data/ and publishes it to GitHub Pages.
+# A commit pushed by another workflow does not start this one, so it also runs after the workflows that commit data.
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_run:
+    workflows: ["FPL daily brief", "Record a transfer (/done)"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # The hourly gate runs that write no brief also end in "success"; they rebuild the same site, which is harmless.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build
+        working-directory: web
+        env:
+          FPLD_STATIC: "1"
+          FPLD_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          FPLD_PORTRAITS: ${{ vars.FPLD_PORTRAITS }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci
+          npm test
+          npm run build
+          touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

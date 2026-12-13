@@ -36,6 +36,12 @@ Set `FPLD_DATA` to read a data directory other than `../data`.
 - Transfer shortlists and the board report as data (the brief writes them as markdown only).
 - The teletext skin.
 
+## Hosting
+
+`.github/workflows/pages.yml` publishes the app to GitHub Pages as plain HTML. It runs after each daily brief, after a `/done` reply, on a push to `main` that touches `web/`, and on demand. In the repo, Settings → Pages → Source must be "GitHub Actions"; a custom domain is set on the same page and needs no change here, because the workflow asks Pages which path the site sits under.
+
+To build the same output locally: `FPLD_STATIC=1 npm run build`, then serve `out/`. Set the repository variable `FPLD_PORTRAITS` to `off` to publish club shirts in place of portraits.
+
 ## Layout rule
 
 On a desktop (1000 px wide and up) every tab is sized to fit a 1280 x 720 window without scrolling. When a screen has more than fits, it is split with sub-tabs (`Tabs` in `src/components/Tabs.tsx`) or shown a few rows at a time (`Paged`), not allowed to grow. On a phone the same content stacks and scrolls down; nothing scrolls sideways.
