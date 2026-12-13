@@ -10,8 +10,10 @@ script says yes at most twice a day:
     the press conferences is out, unless a brief was written inside that
     window already
 
-A run someone started by hand always goes ahead. The 21:00 schedule is
-the price alert and never writes a brief.
+A run someone started by hand always goes ahead, unless it was started
+with gated=true: that is the outside scheduler standing in for GitHub's
+schedule, and the workflow passes it here as a scheduled run. The 21:00
+schedule is the price alert and never writes a brief.
 
 Reads EVENT and SCHEDULE from the environment and data/brief.json.
 Writes run_brief and reason to GITHUB_OUTPUT. Stdlib only.

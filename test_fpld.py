@@ -891,6 +891,8 @@ def test_gate():
     brief = {"deadline": "2026-12-12T13:30:00Z", "written": "2026-12-11T06:20:00Z"}
 
     assert gate.decide("workflow_dispatch", "", at(12, 3), brief, True)[0], "by hand always runs"
+    assert not gate.decide("schedule", "", at(12, 9), brief, True)[0], "a gated manual start arrives as a schedule with no cron"
+    assert gate.decide("schedule", "", at(12, 11), brief, True)[0], "and gets the deadline run"
     assert not gate.decide("schedule", alert, at(11, 21, 0), brief, False)[0], "price alert never writes a brief"
     assert not gate.decide("schedule", hourly, at(11, 3), brief, False)[0], "too early in the day"
     assert gate.decide("schedule", hourly, at(11, 6), brief, False)[0], "first brief of the day"
