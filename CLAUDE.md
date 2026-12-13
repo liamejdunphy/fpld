@@ -29,7 +29,7 @@ python3 fpld_league.py --peek
 # Expected points model — one-off pull + train (~5 min first time)
 python3 fpld_xpts.py --pull --train
 
-# Score the model over three past seasons (~4 min). Run before and after changing it.
+# Score the model over three past seasons (~15 s after the first download). Run before and after changing it.
 python3 fpld_xpts.py --backtest
 
 # Predict with league-differential context
@@ -80,8 +80,8 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - API requests are rate-limited with `PAUSE = 0.4` — do not remove this
 
 **`fpld_xpts.py`** — expected points model:
-- `pull()` fetches `element-summary/{id}/` for every player and replaces that player's rows for the season (one row per fixture, so double gameweeks are kept). `--pull-if-stale` pulls only when a gameweek has finished since the last one.
-- The model is `xPts = P(plays) × E[points | plays]`. P(plays) is a logistic regression on recent starts and appearances. E[points | plays] is one ridge regression pooled across positions (position intercepts, plus clean-sheet and xGI terms that differ by position). Pure Python — no numpy/sklearn.
+- `pull()` fetches `element-summary/{id}/` for every player and replaces that player's rows for the season (one row per fixture, so double gameweeks are kept). `--pull-if-stale` pulls only when a gameweek has finished since the last one, or when stored rows lack the starts flag or belong to a finished gameweek fetched half played. Rows for a match not yet played hold zeros; `load_rows()` and the brief's `recent_minutes()` leave them out (a played match has someone on 90 minutes), so nobody is read as having missed a game that has not kicked off.
+- The model is `xPts = P(plays 60+) × E[points | 60+] + P(cameo) × E[points | cameo]`. The two chances (`chances()`: plays at all, plays an hour) are linear fits on `Context.appearance()`: starts and minutes over his last one, three and six matches and the season, matches missed in a row, and whether he came off the bench last time. E[points | 60+] is one ridge regression pooled across positions (position intercepts, plus clean-sheet and xGI terms that differ by position), fitted on appearances of an hour or more; a cameo is worth its position's average. Pure Python — no numpy/sklearn. Predictions carry `p_play` and `p_start` (the hour); the scout's facts replace `p_start`.
 - `Context(rows, gw)` builds every feature from rows before `gw` only. Do not add a feature that reads `player_meta` season totals or bootstrap form/PPG for a past gameweek: that is the leak the previous model had.
 - `pull_history()` downloads three past seasons (`HISTORY_SEASONS`) from Vaastav Anand's public FPL dataset on GitHub into `~/.fpld/history/` when the model trains; the files are not committed. `history_base()` reduces them to summed statistics (`summarise()`: a tally for the appearance model, moments for the ridge) that `fit(samples, base)` adds to this season's. Each past season builds its features from its own earlier weeks only, because player ids are reused between seasons. If the download fails the model trains on this season alone.
 - `walk_forward()` fits on gameweeks before g and predicts g, for each g, and compares with a last-four-gameweeks average. `train()` saves the result; the model is "mature" only if its walk-forward RMSE beats that baseline over at least three test gameweeks of this season. With past seasons in the fit the first test week is GW3, without them GW6.

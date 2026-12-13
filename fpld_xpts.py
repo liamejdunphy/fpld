@@ -4,10 +4,11 @@ fpld_xpts.py — expected points model for FPL.
 
 Pulls per-gameweek data from the FPL API and predicts expected points as
 
-    xPts = P(plays) x E[points | plays]
+    xPts = P(plays 60+) x E[points | 60+] + P(cameo) x E[points | cameo]
 
-P(plays) is a logistic regression on recent starts and appearances.
-E[points | plays] is a ridge regression pooled across positions. Every feature is
+The two chances are linear models of recent starts, minutes and absences.
+E[points | 60+] is a ridge regression pooled across positions; a cameo is
+worth its position's average. Every feature is
 computed only from gameweeks before the one being predicted, and the model
 is scored walk-forward against a naive baseline before anything trusts it.
 Pure Python, stdlib only.
@@ -16,7 +17,7 @@ Pure Python, stdlib only.
     python3 fpld_xpts.py --train         # fit and validate
     python3 fpld_xpts.py --predict       # predict next GW for all players
     python3 fpld_xpts.py --predict --league  # add league-differential xPts
-    python3 fpld_xpts.py --backtest      # score the model over past seasons (~4 min)
+    python3 fpld_xpts.py --backtest      # score the model over past seasons (~15 s)
 
 Designed to be called by fpld_brief.py and fpld_league.py, or standalone.
 """
@@ -43,7 +44,7 @@ DB = HOME / "xpts.db"
 MODEL = HOME / "xpts_model.json"
 UA = "Mozilla/5.0 fpld (personal use)"
 PAUSE = 0.4
-MODEL_VERSION = 4
+MODEL_VERSION = 5
 
 # Past seasons, one row per player per fixture, from Vaastav Anand's public
 # FPL dataset (MIT licence). They are downloaded when the model is trained
@@ -243,29 +244,56 @@ def pull(conn, boot, full=False, verbose=True):
         print(f"Done. {total} player-gameweek records across {seasons} season(s).")
 
 
+# A match that has kicked off and finished has someone on 90 minutes. Rows
+# for a match still to come hold zeros, which would read as every player in
+# it having missed a game, so they are left out wherever minutes are read.
+PLAYED = ("(gw, fixture) IN (SELECT gw, fixture FROM player_gw_detail "
+          "WHERE season = (SELECT MAX(season) FROM player_gw_detail) "
+          "GROUP BY gw, fixture HAVING MAX(minutes) >= 90)")
+
+
 def is_stale(conn, boot):
-    """True when a gameweek has finished that the database hasn't got yet."""
+    """True when a gameweek has finished that the database hasn't got in
+    full, or when its rows predate the starts column the model now reads."""
     done = [e["id"] for e in boot.get("events", []) if e.get("finished")]
-    have = conn.execute("SELECT MAX(gw) FROM player_gw_detail WHERE season = "
-                        "(SELECT MAX(season) FROM player_gw_detail)").fetchone()[0]
-    return bool(done) and (have is None or max(done) > have)
+    have, no_starts = conn.execute(
+        "SELECT MAX(gw), SUM(starts IS NULL) FROM player_gw_detail WHERE season = "
+        "(SELECT MAX(season) FROM player_gw_detail)").fetchone()
+    if not done:
+        return False
+    # A pull made in the middle of a gameweek leaves its later matches empty.
+    unplayed = conn.execute(
+        "SELECT COUNT(*) FROM player_gw_detail WHERE season = (SELECT MAX(season) FROM player_gw_detail) "
+        f"AND gw <= ? AND NOT {PLAYED}", (max(done),)).fetchone()[0]
+    return have is None or max(done) > have or bool(no_starts) or bool(unplayed)
 
 
 # ---------------------------------------------------------------- data as of a gameweek
 
 def load_rows(conn):
-    """Every player-fixture row of the latest season, oldest first."""
+    """Every player-fixture row of the latest season, oldest first, for
+    matches that have been played (see PLAYED)."""
     cur = conn.execute("""
         SELECT d.element, d.gw, d.fixture, d.minutes, d.points,
                d.expected_goals, d.expected_goal_involvements,
                d.expected_goals_conceded, d.ict, d.was_home, d.opponent,
-               m.pos, m.club
+               m.pos, m.club, d.starts
         FROM player_gw_detail d JOIN player_meta m ON d.element = m.element
         WHERE d.season = (SELECT MAX(season) FROM player_gw_detail)
+          AND (d.gw, d.fixture) IN (SELECT gw, fixture FROM player_gw_detail
+                                    WHERE season = (SELECT MAX(season) FROM player_gw_detail)
+                                    GROUP BY gw, fixture HAVING MAX(minutes) >= 90)
         ORDER BY d.gw, d.fixture""")
     keys = ("element", "gw", "fixture", "minutes", "points", "xg", "xgi", "xgc",
-            "ict", "home", "opp", "pos", "club")
+            "ict", "home", "opp", "pos", "club", "starts")
     return [dict(zip(keys, r)) for r in cur]
+
+
+def started(r):
+    """Was he in the starting eleven? Rows pulled before the starts column
+    was filled fall back to an hour on the pitch."""
+    s = r.get("starts")
+    return (1 if r["minutes"] >= 60 else 0) if s is None else (1 if s else 0)
 
 
 def parse_history(text):
@@ -283,7 +311,8 @@ def parse_history(text):
                          "xgi": num(q.get("expected_goal_involvements")),
                          "xgc": num(q.get("expected_goals_conceded")), "ict": num(q.get("ict_index")),
                          "home": 1 if q.get("was_home") == "True" else 0,
-                         "opp": int(q["opponent_team"]), "pos": q["position"], "club": q["team"]})
+                         "opp": int(q["opponent_team"]), "pos": q["position"], "club": q["team"],
+                         "starts": int(num(q["starts"])) if q.get("starts") not in (None, "") else None})
         except (KeyError, TypeError, ValueError):
             continue
     rows.sort(key=lambda r: (r["gw"], r["fixture"]))
@@ -344,7 +373,7 @@ def history_base(history=None, verbose=False):
     base["seasons"] = sorted(history)
     if verbose:
         print(f"  Past seasons in the fit: {', '.join(base['seasons'])} "
-              f"({int(base['points'][0])} appearances).")
+              f"({int(base['play'][0])} player-matches).")
     return base
 
 
@@ -419,7 +448,33 @@ class Context:
             "start3": share(h[-3:]),
             "start6": share(h[-6:]),
             "app_share": n / len(h) if h else 0.0,
+            "appear": self.appearance(h),
         }
+
+    @staticmethod
+    def appearance(h):
+        """What says whether he plays next time and for how long: starts
+        and minutes over his last one, three and six matches and the season,
+        how many matches in a row he has missed, and whether he came off the
+        bench last time. Tested over three past seasons against the older
+        five (played, started, shares of 60-minute games): better in 78 of
+        105 gameweeks. Price, position and games played added nothing."""
+        st = [started(r) for r in h]
+        mi = [min(r["minutes"], 90) / 90.0 for r in h]
+
+        def share(v, k):
+            v = v[-k:]
+            return sum(v) / len(v) if v else 0.0
+        missed = 0
+        for r in reversed(h):
+            if r["minutes"] > 0:
+                break
+            missed += 1
+        n = len(h) or 1
+        return [1.0, share(st, 1), share(st, 3), share(st, 6), share(st, n),
+                share(mi, 1), share(mi, 3), share(mi, 6), share(mi, n),
+                min(missed, 4) / 4.0,
+                1.0 if h and h[-1]["minutes"] > 0 and not st[-1] else 0.0]
 
     def fixture(self, club, opp, home):
         mu = self.mu
@@ -435,8 +490,10 @@ class Context:
 POINTS_FEATURES = ["bias", "pts_per_app", "pts_per_app_last4", "xgi90_vs_fixture",
                    "ict90", "mins_per_app_last4", "p_clean_sheet", "team_goals", "home",
                    "is_def", "is_mid", "is_fwd", "clean_sheet_x_defender", "xgi90_x_attacker"]
-PLAY_FEATURES = ["bias", "played_last", "started_last", "start_share_last3",
-                 "start_share_last6", "appearance_share"]
+PLAY_FEATURES = ["bias", "started_last", "start_share_last3", "start_share_last6", "start_share_season",
+                 "minutes_last", "minutes_last3", "minutes_last6", "minutes_season",
+                 "matches_missed_in_a_row", "came_off_bench_last"]
+CAMEO_DEFAULT = 1.5       # points for under an hour, before any have been seen
 
 
 def points_features(pos, pf, fx):
@@ -454,7 +511,7 @@ def points_features(pos, pf, fx):
 
 
 def play_features(pf):
-    return [1.0, pf["played1"], pf["start1"], pf["start3"], pf["start6"], pf["app_share"]]
+    return pf["appear"]
 
 
 def samples_for(rows, gw):
@@ -545,86 +602,73 @@ def ridge_predict(m, x):
         for w, v, mu, sd in zip(m["weights"][1:], x[1:], m["mean"][1:], m["sd"][1:]))
 
 
-def sigmoid(w, x):
-    z = sum(a * b for a, b in zip(w, x))
-    return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, z))))
-
-
-def tally(X, y):
-    """{feature vector: [rows, rows where y is 1]}. The appearance features
-    take few distinct values, so thousands of rows collapse to a few hundred
-    and the fit is the same as one over every row."""
-    counts = {}
-    for x, t in zip(X, y):
-        c = counts.setdefault(tuple(x), [0.0, 0.0])
-        c[0] += 1.0
-        c[1] += t
-    return counts
-
-
-def add_tallies(a, b):
-    out = {k: v[:] for k, v in a.items()}
-    for k, v in b.items():
-        c = out.setdefault(k, [0.0, 0.0])
-        c[0] += v[0]
-        c[1] += v[1]
-    return out
-
-
-def logistic_tally(counts, iters=300, lr=0.5, l2=1e-3):
-    """Plain gradient descent — the features are all 0..1, so it behaves."""
-    items = sorted(counts.items())
-    n = len(items[0][0])
-    N = sum(c[0] for _, c in items)
-    w = [0.0] * n
-    for _ in range(iters):
-        g = [0.0] * n
-        for x, (rows, ones) in items:
-            err = rows * sigmoid(w, x) - ones
-            for j in range(n):
-                g[j] += err * x[j]
-        w = [wj - lr * (gj / N + l2 * wj) for wj, gj in zip(w, g)]
-    return w
-
-
-def logistic_fit(X, y, iters=300, lr=0.5, l2=1e-3):
-    return logistic_tally(tally(X, y), iters, lr, l2)
-
-
 def summarise(samples):
-    """A set of samples reduced to what the two fits need."""
+    """A set of samples reduced to what the fits need: moments for the
+    chance of playing at all and of playing an hour (every player with a
+    record), moments for points over the hour-plus appearances, and the
+    cameo points by position."""
     known = [(r, pf) for r, pf, _ in samples if pf["known"]]
-    played = [(r, pf, fx) for r, pf, fx in samples if r["minutes"] > 0 and r["pos"] in POS.values()]
-    return {"play": tally([play_features(pf) for _, pf in known],
-                          [1.0 if r["minutes"] > 0 else 0.0 for r, _ in known]),
-            "points": moments([points_features(r["pos"], pf, fx) for r, pf, fx in played],
-                              [r["points"] for r, _, _ in played])}
+    full = [(r, pf, fx) for r, pf, fx in samples if r["minutes"] >= 60 and r["pos"] in POS.values()]
+    ax = [play_features(pf) for _, pf in known]
+    cameo = {}
+    for r, _, _ in samples:
+        if 0 < r["minutes"] < 60 and r["pos"] in POS.values():
+            c = cameo.setdefault(r["pos"], [0.0, 0.0])
+            c[0] += 1.0
+            c[1] += r["points"]
+    return {"play": moments(ax, [1.0 if r["minutes"] > 0 else 0.0 for r, _ in known]),
+            "sixty": moments(ax, [1.0 if r["minutes"] >= 60 else 0.0 for r, _ in known]),
+            "points": moments([points_features(r["pos"], pf, fx) for r, pf, fx in full],
+                              [r["points"] for r, _, _ in full]),
+            "cameo": cameo}
 
 
 def add_summaries(a, b):
-    return {"play": add_tallies(a["play"], b["play"]), "points": add_moments(a["points"], b["points"])}
+    cameo = {p: v[:] for p, v in a["cameo"].items()}
+    for p, v in b["cameo"].items():
+        c = cameo.setdefault(p, [0.0, 0.0])
+        c[0] += v[0]
+        c[1] += v[1]
+    return {"play": add_moments(a["play"], b["play"]), "sixty": add_moments(a["sixty"], b["sixty"]),
+            "points": add_moments(a["points"], b["points"]), "cameo": cameo}
+
+
+PLAY_LAMBDA = 5.0     # the chances are fitted on ten times the rows the points are
 
 
 def fit_summary(summary):
-    play = logistic_tally(summary["play"])
     points = ridge_moments(summary["points"])
     points["n_samples"] = int(summary["points"][0])
-    return {"play": play, "points": points}
+    return {"play": ridge_moments(summary["play"], PLAY_LAMBDA),
+            "sixty": ridge_moments(summary["sixty"], PLAY_LAMBDA),
+            "points": points,
+            "cameo": {p: round(v[1] / v[0], 3) for p, v in summary["cameo"].items() if v[0]}}
 
 
 def fit(samples, base=None):
-    """Fit the appearance model and the points-if-he-plays model. `base` is
-    history_base(): past seasons added to the same fit."""
+    """Fit the two chances (plays, plays an hour) and the points model.
+    `base` is history_base(): past seasons added to the same fit."""
     summary = summarise(samples)
     return fit_summary(add_summaries(base, summary) if base else summary)
+
+
+def chances(fitted, pf):
+    """(P(plays), P(plays an hour or more)). A straight-line fit can stray
+    outside 0..1 for the surest cases, so it is clipped."""
+    if not pf["known"]:
+        return 0.0, 0.0
+    x = play_features(pf)
+    p = min(1.0, max(0.0, ridge_predict(fitted["play"], x)))
+    return p, min(p, max(0.0, ridge_predict(fitted["sixty"], x)))
 
 
 def expected(fitted, pos, pf, fx):
     """(xPts, P(plays)) for one player in one fixture."""
     if not pf["known"] or pos not in POS.values():
         return 0.0, 0.0
-    p = sigmoid(fitted["play"], play_features(pf))
-    return p * max(0.0, ridge_predict(fitted["points"], points_features(pos, pf, fx))), p
+    p, p60 = chances(fitted, pf)
+    full = max(0.0, ridge_predict(fitted["points"], points_features(pos, pf, fx)))
+    return p60 * full + (p - p60) * fitted["cameo"].get(pos, CAMEO_DEFAULT), p
 
 
 # ---------------------------------------------------------------- validation
@@ -798,14 +842,17 @@ def train(conn, verbose=True):
                      "synthetic_samples": 0, "ratio": 1.0},
         "validation": val,
         "history": {"seasons": base["seasons"]} if base else None,
-        "play": {"weights": fitted["play"], "feature_names": PLAY_FEATURES},
+        "play": {**fitted["play"], "feature_names": PLAY_FEATURES},
+        "sixty": {**fitted["sixty"], "feature_names": PLAY_FEATURES},
         "points": {**fitted["points"], "feature_names": POINTS_FEATURES},
+        "cameo": fitted["cameo"],
     }
     MODEL.write_text(json.dumps(output, indent=2))
 
     if verbose:
         m = fitted["points"]
-        print(f"  Points model: {m['n_samples']} appearances, {m['weights'][0]:.2f} pts on average. "
+        print(f"  Points model: {m['n_samples']} appearances of an hour or more, {m['weights'][0]:.2f} pts on average; "
+              f"a cameo is worth {', '.join(f'{p} {v:.1f}' for p, v in sorted(fitted['cameo'].items()))}. "
               f"Effect of one standard deviation:")
         for n, w in sorted(zip(POINTS_FEATURES[1:], m["weights"][1:]), key=lambda t: -abs(t[1])):
             print(f"    {n:24s} {w:+.2f}")
@@ -857,7 +904,7 @@ def predict_all(conn, boot, fixtures_data, horizon=5):
     data, maturity = load_model()
     if not data:
         return None
-    fitted = {"play": data["play"]["weights"], "points": data["points"]}
+    fitted = {k: data[k] for k in ("play", "sixty", "points", "cameo")}
 
     teams = {t["id"]: t["short_name"] for t in boot["teams"]}
     events = boot.get("events", [])
@@ -879,7 +926,7 @@ def predict_all(conn, boot, fixtures_data, horizon=5):
         pos = POS.get(e.get("element_type"), "?")
         club = teams.get(e["team"], "?")
         pf = ctx.player(e["id"], pos)
-        xpts_next = xpts_horizon = p_play = 0.0
+        xpts_next = xpts_horizon = p_play = p_start = 0.0
         by_gw = defaultdict(float)   # per gameweek, so chips can be planned
         for f in fixture_map.get(e["team"], []):
             x, p = expected(fitted, pos, pf, ctx.fixture(club, f["opp"], f["home"]))
@@ -889,6 +936,7 @@ def predict_all(conn, boot, fixtures_data, horizon=5):
             if f["gw"] == upcoming:
                 xpts_next += a * x
                 p_play = max(p_play, a * p)
+                p_start = max(p_start, a * chances(fitted, pf)[1])
         predictions[e["id"]] = {
             "name": e.get("web_name", "?"),
             "pos": pos,
@@ -898,6 +946,7 @@ def predict_all(conn, boot, fixtures_data, horizon=5):
             "xpts_horizon": round(xpts_horizon, 2),
             "by_gw": {str(g): round(v, 2) for g, v in sorted(by_gw.items())},
             "p_play": round(p_play, 2),
+            "p_start": round(p_start, 2),
             "owned": num(e.get("selected_by_percent")),
         }
 

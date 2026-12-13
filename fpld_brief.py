@@ -595,14 +595,17 @@ def load_facts(gw, resolve, today=None):
 
 def apply_facts(xpts_data, facts):
     """Scale each player's predictions by the scout's chance of starting
-    over the model's own chance that he plays, for the gameweeks the fact
-    covers. Changes xpts_data in place and records what changed."""
+    over the model's own chance that he starts (plays an hour; older
+    prediction files only have the chance that he plays at all), for the
+    gameweeks the fact covers. Changes xpts_data in place and records what
+    changed."""
     applied = []
     for f in facts:
         pred = xpts_data.get(f["id"])
         if not pred:
             continue
-        base = pred.get("p_play") or 0.0
+        has_start = pred.get("p_start") is not None
+        base = (pred["p_start"] if has_start else pred.get("p_play")) or 0.0
         row = {**f, "model": base, "before": pred.get("xpts", 0.0)}
         if base < FACT_MIN_BASE:
             row.update(after=row["before"], skipped="the model already gives him no chance of playing")
@@ -618,7 +621,11 @@ def apply_facts(xpts_data, facts):
         eo = 1.0 - pred.get("league_eo", 0.0) / 200.0
         pred["xpts"] = round(pred.get("xpts", 0.0) * scale, 2)
         pred["xpts_horizon"] = round(max(0.0, pred.get("xpts_horizon", 0.0) - drop), 2)
-        pred["p_play"] = f["start"]
+        if has_start:
+            pred["p_start"] = f["start"]
+            pred["p_play"] = round(min(1.0, max(f["start"], (pred.get("p_play") or 0.0) * scale)), 2)
+        else:
+            pred["p_play"] = f["start"]
         if "diff_xpts" in pred:
             pred["diff_xpts"] = round(pred["xpts"] * eo, 2)
             pred["diff_xpts_horizon"] = round(pred["xpts_horizon"] * eo, 2)
@@ -1660,7 +1667,10 @@ def recent_minutes(ids, n=6):
         rows = conn.execute(
             f"SELECT element, gw, minutes FROM player_gw_detail "
             f"WHERE season = (SELECT MAX(season) FROM player_gw_detail) AND element IN ({marks}) "
-            f"ORDER BY gw", list(ids)).fetchall()
+            f"AND (gw, fixture) IN (SELECT gw, fixture FROM player_gw_detail "
+            f"WHERE season = (SELECT MAX(season) FROM player_gw_detail) "
+            f"GROUP BY gw, fixture HAVING MAX(minutes) >= 90) "   # matches still to come hold zeros
+            f"ORDER BY gw, fixture", list(ids)).fetchall()
         conn.close()
     except Exception:
         return {}
@@ -2028,8 +2038,8 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
                  f"xGI/90 {c['xgi90']:.2f}, {c['owned']:.1f}% owned{eo_cap}")
     L += ["", "---", ""]
     if using_xpts:
-        L.append("_Proposals and captaincy ranked by xPts = chance of playing × expected points "
-                 f"if he plays. Checked out of sample: {XPTS_NOTE}. Weekly points are mostly "
+        L.append("_Proposals and captaincy ranked by xPts = chance he plays an hour × expected points "
+                 f"if he does, plus a little for a cameo. Checked out of sample: {XPTS_NOTE}. Weekly points are mostly "
                  "noise, so read small gaps between players as a tie._")
     elif xpts_available:
         L.append("_Proposals ranked by heuristic (form 32%, fixtures 28%, value 22%, threat 18%). "
