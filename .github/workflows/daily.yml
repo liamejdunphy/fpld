@@ -192,6 +192,11 @@ jobs:
           cp -f ~/.fpld/odds.json data/odds.json 2>/dev/null || true
           cp -f ~/.fpld/odds_history.json data/odds_history.json 2>/dev/null || true
 
+          # The gameweek being played, for the app's "in play" view. The live
+          # job below does this on the runs that write no brief.
+          python3 fpld_live.py --print || true
+          cp -f ~/.fpld/live.json data/live.json 2>/dev/null || true
+
           git add data/
           git diff --cached --quiet || git commit -m "Daily brief $(date +%Y-%m-%d)"
           git pull --rebase --autostash origin "${{ github.ref_name }}"
@@ -256,6 +261,38 @@ jobs:
             echo "issue_url=$ISSUE_URL" >> "$GITHUB_OUTPUT"
             echo "issue_number=$(echo $ISSUE_URL | grep -o '[0-9]*$')" >> "$GITHUB_OUTPUT"
           fi
+
+  # The wake-ups that write no brief still refresh the gameweek in play:
+  # scores and the league only, about ten requests, no model and no agents.
+  # It commits only when something changed, so between gameweeks it is silent.
+  live:
+    needs: gate
+    if: needs.gate.outputs.run_brief != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Score the gameweek in play
+        run: |
+          mkdir -p ~/.fpld
+          cp config.json ~/.fpld/
+          cp -f data/live.json ~/.fpld/live.json 2>/dev/null || true
+          python3 fpld_live.py --print
+          cp -f ~/.fpld/live.json data/live.json
+
+      - name: Commit if it changed
+        run: |
+          git config user.name "fpld-bot"
+          git config user.email "fpld-bot@users.noreply.github.com"
+          git add data/live.json
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Gameweek in play $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
 
   scout:
     needs: brief

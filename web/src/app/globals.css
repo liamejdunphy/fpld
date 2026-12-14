@@ -142,3 +142,11 @@ h1, h2, p { margin: 0; font-weight: 400; }
 }
 @media (max-width: 999px) { .deskonly { display: none; } }
 @media (min-width: 641px) { .phoneonly { display: none; } }
+
+/* Two views of every tab: the gameweek being played and the next one. <html data-view> picks; see ViewSwitch. */
+.view { display: contents; }
+html[data-view="live"] .only-next, html[data-view="next"] .only-live { display: none; }
+html[data-view="live"] .vs-live, html[data-view="next"] .vs-next { background: var(--ink); color: var(--panel-deep); }
+.headright { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: flex-end; }
+.shirt.still { cursor: default; } .shirt.still:hover { color: var(--ink); }
+.shirt.out { opacity: 0.55; } .shirt .pts { color: var(--ink); }

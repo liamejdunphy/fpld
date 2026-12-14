@@ -1,7 +1,8 @@
 import { Panel, Shell } from "@/components/Shell";
 import { StaffNotes } from "@/components/Staff";
 import { TeamBoard } from "@/components/TeamBoard";
-import { loadBrief, loadPortraits, loadStaffNotes } from "@/lib/brief";
+import { LiveTeam } from "@/components/LiveViews";
+import { loadBrief, loadLive, loadPortraits, loadStaffNotes } from "@/lib/brief";
 import { playerViews } from "@/lib/view";
 
 export default function Team() {
@@ -19,8 +20,9 @@ export default function Team() {
     ? [{ name: "YOUR SQUAD", lineup: { xi: known(cur.xi), bench: known(cur.bench), captain: cur.captain.name, vice: cur.vice.name } },
        { name: `WITH ${moves.toUpperCase()}`, lineup: call }]
     : [{ name: moves ? `WITH ${moves.toUpperCase()}` : "YOUR SQUAD", lineup: call }];
+  const live = loadLive();
   return (
-    <Shell title="TEAM">
+    <Shell title="TEAM" live={live ? <LiveTeam live={live} /> : undefined}>
       <TeamBoard players={players} teams={teams} gw={brief.gw}>
         <StaffNotes notes={loadStaffNotes()} about="team" />
       </TeamBoard>

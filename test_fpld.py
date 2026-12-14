@@ -692,13 +692,81 @@ def test_staff_notes():
     long = cn.summary("First sentence here. " + "word " * 100)
     assert len(long) <= cn.LENGTH + 1 and long.endswith("…"), long
 
+# ---------------------------------------------------------------- live
+
+def test_live():
+    import fpld_live as L
+    from datetime import datetime, timezone
+    posmap = {1: "GK", 2: "DEF", 3: "DEF", 4: "DEF", 5: "MID", 6: "MID", 7: "MID", 8: "MID",
+              9: "FWD", 10: "FWD", 11: "FWD", 12: "GK", 13: "DEF", 14: "MID", 15: "FWD"}
+    pos = posmap.get
+    def picks(cap=9, vice=5, boost=False, triple=False):
+        return [{"element": i, "position": i,
+                 "multiplier": (3 if triple else 2) if i == cap else 1 if (i <= 11 or boost) else 0,
+                 "is_captain": i == cap, "is_vice_captain": i == vice} for i in range(1, 16)]
+    pts = lambda i: {9: 10, 5: 4, 13: 6, 14: 3, 15: 7}.get(i, 2)
+    played = lambda i: 90
+    done = lambda i: "done"
+    s = L.score_team(picks(), pts, played, pos, done)
+    assert s["points"] == 2 * 8 + 4 + 10 * 2 + 2 and not s["subs"] and s["left"] == 0, s
+    # A starter whose club is done and who did not play is replaced in bench order, formation kept.
+    mins = lambda i: 0 if i in (2, 9) else 90
+    s = L.score_team(picks(), pts, mins, pos, done)
+    assert s["subs"] == [(2, 13), (9, 14)], s["subs"]            # DEF for DEF first (3 at the back), then the next sub
+    assert s["captain"] == 5 and s["points"] == 2 * 7 + 4 * 2 + 2 + 6 + 3, s
+    # Not replaced while his match is still to come, and he counts as left to play.
+    state = lambda i: "to_play" if i == 2 else "done"
+    s = L.score_team(picks(), pts, lambda i: 0 if i == 2 else 90, pos, state)
+    assert not s["subs"] and s["left"] == 1 and s["captain"] == 9
+    # A substitute still to play can come on for a starter who is out.
+    state = lambda i: "to_play" if i == 13 else "done"
+    s = L.score_team(picks(), pts, lambda i: 0 if i in (2, 13) else 90, pos, state)
+    assert s["subs"] == [(2, 13)] and s["left"] == 1
+    # The spare keeper only ever replaces the keeper.
+    s = L.score_team(picks(), pts, lambda i: 0 if i == 1 else 90, pos, done)
+    assert s["subs"] == [(1, 12)]
+    # Bench Boost: all fifteen count and nobody is replaced. Triple Captain: three times.
+    s = L.score_team(picks(boost=True), pts, mins, pos, done)
+    assert s["boost"] and not s["subs"] and s["points"] == sum(pts(i) for i in range(1, 16)) + 4, s
+    s = L.score_team(picks(triple=True), pts, played, pos, done)
+    assert s["points"] == 2 * 9 + 4 + 10 * 3
+    # Stages and clubs.
+    t = lambda h: datetime(2026, 12, 12, h, tzinfo=timezone.utc)
+    fx = [{"team_h": 1, "team_a": 2, "finished_provisional": True, "started": True},
+          {"team_h": 3, "team_a": 4, "finished_provisional": False, "started": True},
+          {"team_h": 5, "team_a": 1, "finished_provisional": False, "started": False}]
+    assert L.stage(fx, t(10), t(11)) == "upcoming" and L.stage(fx, t(12), t(11)) == "in_play"
+    assert L.stage(fx[:1], t(12), t(11)) == "finished"
+    c = L.club_state(fx)
+    assert c == {1: "to_play", 2: "done", 3: "playing", 4: "playing", 5: "to_play"}, c   # club 1 has a second match
+    # The whole file: totals before the week are FPL's running total less what it had counted.
+    boot = {"events": [{"id": 7, "is_current": True, "deadline_time": "2026-12-12T11:00:00Z"}],
+            "teams": [{"id": k, "short_name": f"T{k}"} for k in range(1, 7)],
+            "elements": [{"id": i, "web_name": f"P{i}", "team": 2 if i < 15 else 5,
+                          "element_type": {"GK": 1, "DEF": 2, "MID": 3, "FWD": 4}[posmap[i]]} for i in range(1, 16)]}
+    live = {"elements": [{"id": i, "stats": {"total_points": pts(i), "minutes": 90 if i < 15 else 0}} for i in range(1, 16)]}
+    mine = {"picks": picks(), "active_chip": None, "entry_history": {"total_points": 500, "points": 30, "event_transfers_cost": 4}}
+    other = {"picks": picks(cap=5, vice=9), "entry_history": {"total_points": 520, "points": 20, "event_transfers_cost": 0}}
+    for f in fx: f["event"] = 7
+    out = L.build(boot, fx, live, mine, [(11, "Me", mine), (22, "Them", other)], {"team_id": 11}, now=t(12))
+    assert out["status"] == "in_play" and out["gw"] == 7
+    assert out["team"]["points"] == 42 - 4 and out["team"]["total"] == 474 + 38, out["team"]
+    assert [p["pos"] for p in out["team"]["xi"]] == ["GK"] + ["DEF"] * 3 + ["MID"] * 4 + ["FWD"] * 3
+    assert out["team"]["xi"][1]["fixture"] == "T1 (A)" and out["team"]["bench"][-1]["state"] == "to_play"
+    lg = out["league"]
+    assert [r["name"] for r in lg] == ["Them", "Me"] and lg[0]["total"] == 500 + 36 and lg[1]["gap"] == 512 - 536, lg
+    assert lg[1]["mine"] and lg[0]["captain"] == "P5"
+    assert L.build({"events": [], "teams": [], "elements": []}, [], {}, None, [], {})["status"] == "none"
+
+
 def main():
     print("Running fpld tests...\n")
     passed, failed = 0, 0
     for name, fn in [("norm", test_norm), ("dial", test_dial),
                      ("score", test_score), ("captain_score", test_captain_score),
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
-                     ("call", test_call), ("plan", test_plan), ("call_scoring", test_call_scoring), ("free_hit", test_free_hit),
+                     ("call", test_call), ("plan", test_plan), ("call_scoring", test_call_scoring),
+                     ("live", test_live), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),

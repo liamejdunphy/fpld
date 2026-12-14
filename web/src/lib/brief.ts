@@ -66,6 +66,24 @@ function json<T>(file: string): T | null {
 }
 
 export function loadBrief(): Brief | null { return json<Brief>("brief.json"); }
+
+// The gameweek being played, written by fpld_live.py between briefs.
+export type PlayState = "to_play" | "playing" | "done";
+export interface LivePlayer { id: number; name: string; club: string; pos: Pos; pts: number; mins: number; state: PlayState; fixture: string }
+export interface LiveRow { entry: number; name: string; rank: number; before: number; gw_points: number; hit: number; total: number; gap: number; left: number; captain: string | null; chip: string | null; mine: boolean }
+export interface Live {
+  gw: number; status: "upcoming" | "in_play" | "finished" | "none"; written: string; deadline: string;
+  fixtures: { home: string; away: string; home_goals: number | null; away_goals: number | null; kickoff: string | null; state: PlayState }[];
+  team?: { points: number; hit: number; left: number; chip: string | null; captain: number | null; times: number; vice: number | null; picked_captain: number | null;
+           xi: LivePlayer[]; bench: LivePlayer[]; subs: { off: string; on: string }[]; total: number };
+  league: LiveRow[];
+}
+/** The gameweek in play, or the one just finished, when it is the one before the brief's. Otherwise null and the app has one view. */
+export function loadLive(): Live | null {
+  const live = json<Live>("live.json"), brief = loadBrief();
+  if (!live || !brief || !live.team || live.gw !== brief.gw - 1) return null;
+  return live.status === "in_play" || live.status === "finished" ? live : null;
+}
 export function loadReview(): string | null { return read(path.join("briefs", "review-latest.md")); }
 /** Staff commentary. The daily run does not write this file yet, so it is usually absent. */
 export function loadStaffNotes(): StaffNote[] { return json<StaffNote[]>("staff_notes.json") ?? []; }

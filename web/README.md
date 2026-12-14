@@ -44,6 +44,10 @@ The staff inbox is filled from the agents' comments on the brief issues: the wor
 
 To build the same output locally: `FPLD_STATIC=1 npm run build`, then serve `out/`. Set the repository variable `FPLD_PORTRAITS` to `off` to publish club shirts in place of portraits.
 
+## Two gameweeks
+
+From a deadline until that gameweek's last match, `data/live.json` (written by `fpld_live.py`) holds the gameweek being played, and the header shows a switch: "GW15 IN PLAY" and "GW16 NEXT". Office, Team and League have an in-play view (`src/components/LiveViews.tsx`); Transfers and Board room are the same in both. The switch sets `data-view` on `<html>` and CSS hides the other view, so it works in the static build. The page opens on "in play" while matches remain, and the choice lasts for the visit. To see it locally: `python3 fpld_live.py --home data`, then restart the app.
+
 ## Layout rule
 
 On a desktop (1000 px wide and up) every tab is sized to fit a 1280 x 720 window without scrolling. When a screen has more than fits, it is split with sub-tabs (`Tabs` in `src/components/Tabs.tsx`) or shown a few rows at a time (`Paged`), not allowed to grow. On a phone the same content stacks and scrolls down; nothing scrolls sideways.

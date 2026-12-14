@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { loadBrief, teamId } from "@/lib/brief";
+import { loadBrief, loadLive, teamId } from "@/lib/brief";
 import { deadlineLabel, money, ordinal, standings } from "@/lib/view";
 import { Nav } from "./Nav";
+import { ViewSwitch } from "./ViewSwitch";
 
 export function Panel({ title, tone, children }: { title?: string; tone?: "deep" | "note"; children: ReactNode }) {
   return (
@@ -12,8 +13,9 @@ export function Panel({ title, tone, children }: { title?: string; tone?: "deep"
   );
 }
 
-/** The frame every tab shares: header strip, menu, club panel. */
-export function Shell({ title, children }: { title: string; children: ReactNode }) {
+/** The frame every tab shares: header strip, menu, club panel.
+ *  `live` is the tab's view of the gameweek being played; a tab without one shows the same thing in both views. */
+export function Shell({ title, children, live: liveBody }: { title: string; children: ReactNode; live?: ReactNode }) {
   const brief = loadBrief();
   if (!brief) {
     return (
@@ -25,13 +27,19 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
   const rows = standings(brief.title_race?.table ?? [], teamId());
   const me = rows.find((r) => r.mine);
   const s = brief.squad_state;
+  const live = loadLive();
+  const liveWord = live?.status === "in_play" ? "IN PLAY" : "FINAL";
   return (
     <div className="page">
       <div className="wrap">
         <header className="pnl deep top">
           <div className="club">{(me?.name ?? "MY CLUB").toUpperCase()} F.C.</div>
           <h1>{title}</h1>
-          <div className="label">GAMEWEEK {brief.gw} · DEADLINE {deadlineLabel(brief.deadline)}</div>
+          <div className="headright">
+            <div className={live ? "label only-next" : "label"}>GAMEWEEK {brief.gw} · DEADLINE {deadlineLabel(brief.deadline)}</div>
+            {live ? <div className="label only-live">GAMEWEEK {live.gw} {liveWord} · {liveBody ? `AS OF ${deadlineLabel(live.written)}` : `THIS TAB IS FOR GAMEWEEK ${brief.gw}`}</div> : null}
+            {live ? <ViewSwitch live={`GW${live.gw} ${liveWord}`} next={`GW${brief.gw} NEXT`} /> : null}
+          </div>
         </header>
         <div className="cols">
           <nav className="side" aria-label="Sections">
@@ -50,7 +58,9 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
               </div>
             </Panel>
           </nav>
-          <main className="main">{children}</main>
+          {live && liveBody
+            ? <main className="main"><div className="view only-next">{children}</div><div className="view only-live">{liveBody}</div></main>
+            : <main className="main">{children}</main>}
         </div>
       </div>
     </div>
