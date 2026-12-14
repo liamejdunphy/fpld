@@ -130,7 +130,7 @@ h1, h2, p { margin: 0; font-weight: 400; }
   .cols { flex-wrap: nowrap; }
   .big { font-size: 26px; } .huge { font-size: 38px; }
   .t th, .t td { padding-top: 1px; padding-bottom: 1px; }
-  .pitch { padding: 10px 6px; gap: 8px; font-size: 18px; margin-bottom: 8px; }
+  .pitch { padding: 6px 6px; gap: 3px; font-size: 18px; margin-bottom: 8px; }
   .subs { padding: 6px; font-size: 18px; }
   .shirt svg { width: 48px; height: 45px; }
   .swap { padding: 4px 0; } .swap .to { gap: 6px; }

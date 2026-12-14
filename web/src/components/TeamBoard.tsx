@@ -18,7 +18,9 @@ function Shirt({ p, n, on, tag, onPick }: { p: PlayerView; n: number; on: boolea
   );
 }
 
-export function TeamBoard({ players, call, gw, children }: { players: Record<string, PlayerView>; call: Lineup; gw: number; children?: React.ReactNode }) {
+export function TeamBoard({ players, teams, gw, children }: { players: Record<string, PlayerView>; teams: { name: string; lineup: Lineup }[]; gw: number; children?: React.ReactNode }) {
+  const [team, setTeam] = useState(0);
+  const call = teams[team].lineup;
   const [lineup, setLineup] = useState<Lineup>(call);
   const [selected, setSelected] = useState(call.captain);
   const [swapping, setSwapping] = useState(false);
@@ -71,6 +73,10 @@ export function TeamBoard({ players, call, gw, children }: { players: Record<str
         <div className="top" style={{ marginBottom: 8 }}>
           <h2 className="hd" style={{ margin: 0 }}>GW{gw} · {formation(lineup.xi, posOf)} · EXPECTED {expected(lineup, (n) => players[n].xpts).toFixed(1)}</h2>
           <div className="btns">
+            {teams.length > 1 ? teams.map((t, i) => (
+              <button type="button" className="tab" key={t.name} aria-pressed={i === team}
+                onClick={() => { setTeam(i); setLineup(t.lineup); setSelected(t.lineup.captain); setSwapping(false); setMessage(i ? "The team if you make the brief's transfer." : "Your squad as it stands."); }}>{t.name}</button>
+            )) : null}
             <button type="button" className="tab" aria-pressed={view === "pitch"} onClick={() => setView("pitch")}>PITCH</button>
             <button type="button" className="tab" aria-pressed={view === "table"} onClick={() => setView("table")}>TABLE</button>
           </div>

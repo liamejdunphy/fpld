@@ -922,10 +922,16 @@ def recommend(cfg, model, squad, state, mode, xpts_data, using_xpts):
     rivals = league_captains(cfg["team_id"])
     cap, vice, why = pick_captain([p for p in xi if p["status"] == "a" and p["run"]],
                                   mode, plain_next, rivals, using_xpts)
+    current = None
+    if tr["moves"]:              # the same choices for the squad as it stands, before the transfer
+        xi0, bench0 = best_xi(squad, plain_next)
+        cap0, vice0, _ = pick_captain([p for p in xi0 if p["status"] == "a" and p["run"]],
+                                      mode, plain_next, rivals, using_xpts)
+        current = {"xi": xi0, "bench": bench0, "captain": cap0, "vice": vice0}
     return {"gw": model["gw"], "mode": mode, "using_xpts": using_xpts,
             "transfers": tr["moves"], "transfer_note": tr["note"],
             "xi": xi, "bench": bench, "captain": cap, "vice": vice, "captain_why": why,
-            "value_next": plain_next}
+            "current": current, "value_next": plain_next}
 
 
 def rec_json(rec):
@@ -939,7 +945,11 @@ def rec_json(rec):
             "xi": [slim(p) for p in rec["xi"]], "bench": [slim(p) for p in rec["bench"]],
             "transfers": [{"out": slim(m["out"]), "in": slim(m["in"]),
                            "gain": round(m["gain"], 2), "hit": m["hit"]} for m in rec["transfers"]],
-            "transfer_note": rec["transfer_note"]}
+            "transfer_note": rec["transfer_note"],
+            # Your squad as it stands, when the call includes a transfer you have not made yet.
+            "current": ({"xi": [slim(p) for p in cur["xi"]], "bench": [slim(p) for p in cur["bench"]],
+                         "captain": slim(cur["captain"]), "vice": slim(cur["vice"])}
+                        if (cur := rec.get("current")) else None)}
 
 
 def render_call(rec, H):
