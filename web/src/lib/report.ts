@@ -26,7 +26,11 @@ export function parseReport(md: string): Report {
       out.sections.push(s); blocks = s.blocks; continue;
     }
     if (line.startsWith("|")) {
-      if (/^\|[\s:|-]+\|?$/.test(line)) continue;                       // the |---| rule under a header
+      if (/^\|[\s:|-]+\|?$/.test(line)) {                               // the |---| rule under a header
+        const t = last();                                                // a rule after data rows: the row above it heads a new table
+        if (t?.kind === "table" && t.rows.length) blocks.push({ kind: "table", head: t.rows.pop()!, rows: [] });
+        continue;
+      }
       const t = last();
       if (t?.kind === "table") t.rows.push(cells(line)); else blocks.push({ kind: "table", head: cells(line), rows: [] });
       continue;

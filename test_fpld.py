@@ -698,7 +698,7 @@ def main():
     for name, fn in [("norm", test_norm), ("dial", test_dial),
                      ("score", test_score), ("captain_score", test_captain_score),
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
-                     ("call", test_call), ("plan", test_plan), ("free_hit", test_free_hit),
+                     ("call", test_call), ("plan", test_plan), ("call_scoring", test_call_scoring), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),
@@ -822,6 +822,57 @@ def test_plan():
     assert all(t == 48.0 and m == 0 for t, m, _ in runs["never"]), "11 players and a captain, twice"
     assert all(len(r) == 2 for r in runs.values())
     print("  plan: OK")
+
+
+# ---------------------------------------------------------------- scoring the call
+
+def test_call_scoring():
+    from fpld_brief import call_team, grade_decision, model_check_lines
+    sq = _squad()                                      # GK 1-2, DEF 3-7, MID 8-12, FWD 13-15
+    pos = lambda i: next(p["pos"] for p in sq if p["id"] == i)
+    slim = lambda i: {"id": i, "name": f"P{i}"}
+    xi, bench = [1, 3, 4, 5, 8, 9, 10, 11, 13, 14, 15], [6, 12, 7, 2]
+    dec = {"xi": [slim(i) for i in xi], "bench": [slim(i) for i in bench], "captain": slim(15),
+           "vice": slim(14), "transfers": [], "squad": list(range(1, 16))}
+    pts = lambda i: i                                  # each player scores his id
+    played = lambda out=(): (lambda i: 0 if i in out else 90)
+
+    full = call_team(dec, pts, played(), pos)
+    assert full["pts"] == sum(xi) + 15 and not full["subs"], "eleven and the captain again"
+    sub = call_team(dec, pts, played({13}), pos)
+    assert sub["subs"] == [(13, 6)] and sub["pts"] == sum(xi) - 13 + 6 + 15, "first substitute who played comes on"
+    keeper = call_team(dec, pts, played({1}), pos)
+    assert keeper["subs"] == [(1, 2)], "only the spare keeper replaces the keeper"
+    shape = call_team(dec, pts, played({3}), pos)     # 3 defenders start; one out needs a defender in
+    assert shape["subs"] == [(3, 6)], "formation stays legal"
+    short = call_team(dec, pts, played({3, 6, 7}), pos)
+    assert short["subs"] == [] and short["pts"] == sum(xi) + 15, "no legal substitute: nobody comes on"
+    armband = call_team(dec, pts, played({15}), pos)
+    assert armband["captain"] == 14 and armband["pts"] == sum(xi) - 15 + 6 + 14, "vice takes the armband"
+    hit = call_team({**dec, "transfers": [{"in": slim(15), "out": slim(99), "hit": True}]}, pts, played(), pos)
+    assert hit["pts"] == full["pts"] - 4, "a hit costs four"
+    assert call_team({"xi": []}, pts, played(), pos) is None
+
+    picks = [{"element": i, "multiplier": 1, "is_captain": i == 15} for i in range(1, 16)]
+    g = grade_decision(dec, picks, {"points": 100, "event_transfers_cost": 4}, pts, played(), pos, None)
+    assert g["team"] == {"brief_pts": full["pts"], "your_pts": 96, "subs": 0, "chip": None, "same_start": True}
+    other = grade_decision({**dec, "squad": list(range(2, 17))}, picks, {"points": 100}, pts, played(), pos, "bboost")
+    assert other["team"]["same_start"] is False and other["team"]["chip"] == "bboost"
+    assert "team" not in grade_decision(dec, picks, {"points": 100}, pts), "no minutes, no whole-week figure"
+
+    cal = {"validation": {"gws": [3, 4, 5], "calibration": {
+        "hour": [{"lo": 0.0, "n": 50, "said": 0.02, "did": 0.03}, {"lo": 0.7, "n": 40, "said": 0.8, "did": 0.7}],
+        "points": [{"lo": 2.0, "n": 30, "said": 2.5, "did": 2.7}, {"lo": 5.0, "n": 5, "said": 5.3, "did": 5.1}]}}}
+    text = "\n".join(model_check_lines(cal))
+    assert "| 70–100% | 80% | 70% | 40 |" in text and "| 5+ | 5.3 | 5.1 | 5 |" in text and "GW3–5" in text
+    assert "10 percentage points" in text and model_check_lines({}) == []
+
+    from fpld_xpts import _tally, _count, _rates
+    bins = _tally((0.0, 0.5))
+    for said, did in ((0.2, 0), (0.4, 1), (0.9, 1)):
+        _count(bins, said, did)
+    assert _rates(bins) == [{"lo": 0.0, "n": 2, "said": 0.3, "did": 0.5}, {"lo": 0.5, "n": 1, "said": 0.9, "did": 1.0}]
+    print("  call_scoring: OK")
 
 
 # ---------------------------------------------------------------- odds
