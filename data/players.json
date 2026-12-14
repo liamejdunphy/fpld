@@ -556,7 +556,7 @@
   "full_name": "James Hill",
   "club": "BOU",
   "pos": "DEF",
-  "price": 5.8,
+  "price": 5.9,
   "code": 463981
  },
  "61": {
@@ -852,7 +852,7 @@
   "full_name": "Kevin Schade",
   "club": "BRE",
   "pos": "MID",
-  "price": 5.9,
+  "price": 5.8,
   "code": 513418
  },
  "95": {
@@ -1140,7 +1140,7 @@
   "full_name": "Yasin Ayari",
   "club": "BHA",
   "pos": "MID",
-  "price": 5.4,
+  "price": 5.3,
   "code": 509416
  },
  "130": {
@@ -1828,7 +1828,7 @@
   "full_name": "Caleb Yirenkyi",
   "club": "COV",
   "pos": "MID",
-  "price": 4.7,
+  "price": 4.6,
   "code": 661888
  },
  "584": {
@@ -2468,7 +2468,7 @@
   "full_name": "Oscar Bobb",
   "club": "FUL",
   "pos": "MID",
-  "price": 5.5,
+  "price": 5.4,
   "code": 477555
  },
  "265": {
@@ -2508,7 +2508,7 @@
   "full_name": "Harrison Reed",
   "club": "FUL",
   "pos": "MID",
-  "price": 4.3,
+  "price": 4.2,
   "code": 153366
  },
  "271": {
@@ -3156,7 +3156,7 @@
   "full_name": "Kasey McAteer",
   "club": "IPS",
   "pos": "MID",
-  "price": 4.3,
+  "price": 4.2,
   "code": 461587
  },
  "324": {
@@ -3396,7 +3396,7 @@
   "full_name": "Dominic Calvert-Lewin",
   "club": "LEE",
   "pos": "FWD",
-  "price": 6.3,
+  "price": 6.4,
   "code": 177815
  },
  "347": {
@@ -3724,7 +3724,7 @@
   "full_name": "Alexander Isak",
   "club": "LIV",
   "pos": "FWD",
-  "price": 9.4,
+  "price": 9.3,
   "code": 219168
  },
  "380": {
@@ -4326,6 +4326,14 @@
   "pos": "FWD",
   "price": 4.5,
   "code": 596047
+ },
+ "683": {
+  "web_name": "Armer",
+  "full_name": "Daniel Armer",
+  "club": "MUN",
+  "pos": "DEF",
+  "price": 4.0,
+  "code": 576622
  },
  "405": {
   "web_name": "N.Gonzalez",
