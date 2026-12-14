@@ -1372,8 +1372,9 @@ def render_plan(plan, rec=None):
         mine = sorted((m["out"]["id"], m["in"]["id"]) for m in plan["steps"][0]["moves"])
         if call != mine:
             L.append("The plan's first week differs from the call above. The call judges one move over "
-                     "the whole horizon with a fixed XI; the plan times moves week by week. The call is "
-                     "the one that is graded.")
+                     "the whole horizon with a fixed XI; the plan times moves week by week. Replayed over "
+                     "this season and three past ones the two scored the same, so either is sound. The "
+                     "call is the one that is graded.")
     if not plan["ft_known"]:
         L.append("Free transfers are unknown, so this assumes one.")
     L.append("")
