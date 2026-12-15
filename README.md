@@ -193,7 +193,7 @@ The last four are the point. Global ownership tells you what the world does. Lea
 - **The FPL API is undocumented.** Field names change between seasons. If a stat reads zero across the board, something got renamed.
 - **Selling price isn't exposed.** Budget maths uses current price and drifts once players rise.
 - **xPts is a model, not a crystal ball.** It only ranks proposals and captains once it has beaten "average of his last four gameweeks" out of sample, and the brief prints that comparison. Weekly FPL points are mostly noise; treat small gaps as ties.
-- **Past seasons come from a public dataset.** The model also trains on three earlier seasons from Vaastav Anand's [FPL Historical Dataset](https://github.com/vaastav/Fantasy-Premier-League) (MIT licence), downloaded to `~/.fpld/history/` when it trains and not committed here. `python3 fpld_xpts.py --backtest` scores the model over them.
+- **Past seasons come from a public dataset.** The model also trains on three earlier seasons from Vaastav Anand's [FPL Historical Dataset](https://github.com/vaastav/Fantasy-Premier-League) (MIT licence), downloaded to `~/.fpld/history/` when it trains and not committed here. `python3 fpld_xpts.py --backtest` scores the model over them. The same dataset says what each player did last season, which is his starting point until this season's matches take over.
 - **Transfers made since the last deadline are invisible to the API.** Record them with `--squad-swap` (or tell any agent on the issue) so the brief advises on the squad you actually have.
 - **Requests are paced at 0.4s.** Don't remove that.
 - Squad names in `squad_fallback` are matched accent-insensitively (`Odegaard` finds `Odegaard`). Use `--find` to check FPL's exact spelling.

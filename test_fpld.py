@@ -269,7 +269,26 @@ def test_xpts():
     assert abs(feats["minutes_last"] - 25 / 90) < 1e-9 and feats["matches_missed_in_a_row"] == 0.0
     out = dict(zip(xp.PLAY_FEATURES, xp.Context.appearance([game(90, 1), game(0, 0), game(0, 0)])))
     assert out["matches_missed_in_a_row"] == 0.5 and out["came_off_bench_last"] == 0.0
-    assert xp.Context.appearance([])[1:] == [0.0] * 10, "no record, no evidence"
+    assert xp.Context.appearance([])[1:] == [0.0] * 13, "no record, no evidence"
+
+    # Last season's record is each player's starting point, and fades as this season's matches arrive.
+    was = {"matches": 38, "apps": 30, "starts": 19, "minutes": 1710, "points": 360, "xgi": 15.0, "ict": 200.0}
+    new = dict(zip(xp.PLAY_FEATURES, xp.Context.appearance([], was)))
+    assert new["was_here_last_season"] == 1.0 and new["start_share_last_season"] == 0.5
+    assert abs(new["minutes_share_last_season"] - 0.5) < 1e-9
+    later = dict(zip(xp.PLAY_FEATURES, xp.Context.appearance([game(90, 1)] * 4, was)))
+    assert later["was_here_last_season"] == 0.5 and later["start_share_last_season"] == 0.25
+    with_prior, without = xp.Context(rows, 3, {1: was}), xp.Context(rows, 3)
+    a3, b3 = with_prior.player(1, "MID"), without.player(1, "MID")
+    assert a3["ppa"] > b3["ppa"] and a3["xgi90"] > b3["xgi90"], "twelve points a game last season lifts the early estimate"
+    assert with_prior.player(2, "MID") == without.player(2, "MID"), "a player without a last season is unchanged"
+    a9, b9 = xp.Context(rows, 10, {1: was}).player(1, "MID"), xp.Context(rows, 10).player(1, "MID")
+    assert abs(a9["ppa"] - b9["ppa"]) < abs(a3["ppa"] - b3["ppa"]), "and counts for less by gameweek 10"
+    # Ids change every summer; the code is what links the two seasons.
+    rec = xp.season_record([dict(element=7, gw=1, fixture=1, minutes=90, points=6, xgi=0.5, ict=8.0, starts=1),
+                            dict(element=7, gw=2, fixture=2, minutes=0, points=0, xgi=0.0, ict=0.0, starts=0)])
+    assert rec[7] == {"matches": 2, "apps": 1, "starts": 1, "minutes": 90, "points": 6, "xgi": 0.5, "ict": 8.0}
+    assert xp.link_prior(rec, {7: 5001}, {31: 5001, 32: 5002}) == {31: rec[7]}
 
     # Under an hour is worth the cameo average, not a share of a full game.
     subs = [dict(r, minutes=20, points=1, starts=0) if r["element"] % 5 == 0 and r["gw"] % 3 == 0 else r for r in rows]

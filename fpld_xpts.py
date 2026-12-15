@@ -44,13 +44,14 @@ DB = HOME / "xpts.db"
 MODEL = HOME / "xpts_model.json"
 UA = "Mozilla/5.0 fpld (personal use)"
 PAUSE = 0.4
-MODEL_VERSION = 5
+MODEL_VERSION = 6
 
 # Past seasons, one row per player per fixture, from Vaastav Anand's public
 # FPL dataset (MIT licence). They are downloaded when the model is trained
 # and kept in HISTORY; nothing from them is committed here.
 HISTORY_URL = "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data"
 HISTORY_SEASONS = ("2023-24", "2024-25", "2025-26")
+PRIOR_SEASON = "2022-23"      # only read for what its players did the year before 2023-24
 HISTORY = HOME / "history"
 
 POS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
@@ -77,6 +78,7 @@ CREATE TABLE IF NOT EXISTS player_meta (
   price REAL, form REAL, ppg REAL, minutes INTEGER, status TEXT,
   xgi90 REAL, selected REAL,
   last_pulled TEXT);
+CREATE TABLE IF NOT EXISTS player_code (element INTEGER PRIMARY KEY, code INTEGER);
 CREATE INDEX IF NOT EXISTS ix_pgd_season ON player_gw_detail(season);
 CREATE INDEX IF NOT EXISTS ix_pgd_element ON player_gw_detail(element);
 """
@@ -324,11 +326,15 @@ def pull_history(verbose=True):
     changes, so each file is fetched once. A failure is not fatal: the
     model then trains on this season alone, as it did before."""
     HISTORY.mkdir(parents=True, exist_ok=True)
-    for season in HISTORY_SEASONS:
-        path = HISTORY / f"{season}.csv"
+    wanted = [(s, f"{s}.csv", "gws/merged_gw.csv") for s in ((PRIOR_SEASON,) + tuple(HISTORY_SEASONS) if HISTORY_SEASONS else ())]
+    # players_raw.csv gives each season's ids their permanent code, which is
+    # how a player is followed from one season to the next.
+    wanted += [(s, f"{s}-players.csv", "players_raw.csv") for s, _, _ in list(wanted)]
+    for season, name, remote in wanted:
+        path = HISTORY / name
         if path.exists() and path.stat().st_size > 100000:
             continue
-        req = urllib.request.Request(f"{HISTORY_URL}/{season}/gws/merged_gw.csv", headers={"User-Agent": UA})
+        req = urllib.request.Request(f"{HISTORY_URL}/{season}/{remote}", headers={"User-Agent": UA})
         try:
             with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context()) as r:
                 body = r.read()
@@ -336,10 +342,10 @@ def pull_history(verbose=True):
             tmp.write_bytes(body)
             tmp.replace(path)
             if verbose:
-                print(f"  Past season {season}: downloaded ({len(body) // 1024} KB).")
+                print(f"  Past season {season}: downloaded {remote} ({len(body) // 1024} KB).")
         except Exception as e:
             if verbose:
-                print(f"  Past season {season}: not available ({type(e).__name__}); training without it.")
+                print(f"  Past season {season}: {remote} not available ({type(e).__name__}); training without it.")
 
 
 def load_history():
@@ -354,21 +360,23 @@ def load_history():
     return out
 
 
-def season_samples(rows):
+def season_samples(rows, prior=None):
     """{gw: samples} for one season. Features only ever come from earlier
-    weeks of that same season: player ids are reused between seasons."""
-    return {g: samples_for(rows, g) for g in sorted({r["gw"] for r in rows}) if g >= FIRST_TRAIN_GW}
+    weeks of that same season, and from `prior` (that season's players the
+    year before, see load_priors()): player ids are reused between seasons."""
+    return {g: samples_for(rows, g, prior) for g in sorted({r["gw"] for r in rows}) if g >= FIRST_TRAIN_GW}
 
 
-def history_base(history=None, verbose=False):
+def history_base(history=None, verbose=False, priors=None):
     """What past seasons contribute to a fit, summed once (see fit()), or
     None when no past season has been downloaded."""
     history = load_history() if history is None else history
     if not history:
         return None
     base = None
+    priors = load_priors() if priors is None else priors
     for season, rows in history.items():
-        part = summarise([s for samples in season_samples(rows).values() for s in samples])
+        part = summarise([s for samples in season_samples(rows, priors.get(season)).values() for s in samples])
         base = part if base is None else add_summaries(base, part)
     base["seasons"] = sorted(history)
     if verbose:
@@ -383,6 +391,87 @@ def shrink(total, n, prior, k):
     return (total + k * prior) / (n + k)
 
 
+def _season_rows(season):
+    path = HISTORY / f"{season}.csv"
+    return parse_history(path.read_text(encoding="utf-8", errors="replace")) if path.exists() else []
+
+
+def load_codes(season):
+    """{element: code} for a past season: FPL renumbers players every
+    summer, but a player's code never changes."""
+    path = HISTORY / f"{season}-players.csv"
+    out = {}
+    if path.exists():
+        for q in csv.DictReader(io.StringIO(path.read_text(encoding="utf-8", errors="replace"))):
+            try:
+                out[int(q["id"])] = int(q["code"])
+            except (KeyError, TypeError, ValueError):
+                continue
+    return out
+
+
+def season_record(rows):
+    """What each player did over a whole season, for use as next season's
+    starting point: {element: {matches, apps, starts, minutes, points, xgi, ict}}."""
+    out = {}
+    for r in rows:
+        t = out.setdefault(r["element"], {"matches": 0, "apps": 0, "starts": 0, "minutes": 0,
+                                          "points": 0, "xgi": 0.0, "ict": 0.0})
+        t["matches"] += 1
+        if r["minutes"] > 0:
+            t["apps"] += 1
+            t["starts"] += started(r)
+            t["minutes"] += r["minutes"]
+            t["points"] += r["points"]
+            t["xgi"] += r["xgi"] or 0.0
+            t["ict"] += r["ict"] or 0.0
+    return out
+
+
+def link_prior(record, codes_then, codes_now):
+    """Last season's records keyed by this season's ids. Players who were
+    not in the league last season are simply absent."""
+    by_code = {codes_then[e]: rec for e, rec in record.items() if e in codes_then}
+    return {e: by_code[c] for e, c in codes_now.items() if c in by_code}
+
+
+def load_priors():
+    """{season: {element: last season's record}} for each downloaded season."""
+    seasons = (PRIOR_SEASON,) + tuple(HISTORY_SEASONS)
+    out = {}
+    for before, season in zip(seasons, seasons[1:]):
+        then, now = load_codes(before), load_codes(season)
+        rows = _season_rows(before)
+        if rows and then and now:
+            out[season] = link_prior(season_record(rows), then, now)
+    return out
+
+
+def save_codes(conn, boot):
+    """Keep each player's permanent code beside this season's id, so his
+    last season can be found without asking FPL again."""
+    conn.executemany("INSERT OR REPLACE INTO player_code VALUES (?,?)",
+                     [(e["id"], e["code"]) for e in boot.get("elements", []) if e.get("code")])
+    conn.commit()
+
+
+def current_prior(conn):
+    """{element: last season's record} for this season's players, from the
+    newest downloaded season. Empty when that season or the codes are missing,
+    and then every player starts from his position's average as before."""
+    if not HISTORY_SEASONS:
+        return {}
+    try:
+        now = dict(conn.execute("SELECT element, code FROM player_code"))
+    except sqlite3.OperationalError:
+        return {}
+    then, rows = load_codes(HISTORY_SEASONS[-1]), _season_rows(HISTORY_SEASONS[-1])
+    return link_prior(season_record(rows), then, now) if now and then and rows else {}
+
+
+PRIOR_FADE = 4.0      # matches after which last season counts for half in the chance of playing
+
+
 class Context:
     """Everything that was knowable before gameweek `gw` kicked off.
 
@@ -390,9 +479,10 @@ class Context:
     the answer was baked into the question. Building features through this
     class, which only ever sees earlier rows, is what prevents that."""
 
-    def __init__(self, rows, gw):
+    def __init__(self, rows, gw, prior=None):
         past = [r for r in rows if r["gw"] < gw]
         self.gw = gw
+        self.prior_record = prior or {}     # {element: season_record() of his season before}
         self.history = defaultdict(list)
         for r in past:
             self.history[r["element"]].append(r)
@@ -430,9 +520,16 @@ class Context:
         h = self.history.get(element, [])
         apps = [r for r in h if r["minutes"] > 0]
         n = len(apps)
-        ppa = shrink(sum(r["points"] for r in apps), n, self.prior.get(pos, 2.5), 5)
+        # A player starts the season as the player he was last season, pulled
+        # towards his position's average, and his new matches take over.
+        was = self.prior_record.get(element)
+        typical = self.prior.get(pos, 2.5)
+        before = shrink(was["points"], was["apps"], typical, 8) if was else typical
+        was90 = was["minutes"] / 90.0 if was else 0.0
+        ppa = shrink(sum(r["points"] for r in apps), n, before, 5)
         last4 = apps[-4:]
         nineties = sum(r["minutes"] for r in apps) / 90.0
+        carry = 3.0 if was else 0.0     # last season's rate, worth three matches of this one
 
         def share(recent):
             return mean(1.0 if r["minutes"] >= 60 else 0.0 for r in recent) if recent else 0.0
@@ -440,19 +537,19 @@ class Context:
             "known": bool(h),
             "ppa": ppa,                                   # points per appearance, season
             "ppa4": shrink(sum(r["points"] for r in last4), len(last4), ppa, 2),
-            "xgi90": sum(r["xgi"] or 0.0 for r in apps) / (nineties + 3),
-            "ict90": sum(r["ict"] or 0.0 for r in apps) / (nineties + 3),
+            "xgi90": (sum(r["xgi"] or 0.0 for r in apps) + carry * (was["xgi"] / (was90 + 3) if was else 0.0)) / (nineties + 3),
+            "ict90": (sum(r["ict"] or 0.0 for r in apps) + carry * (was["ict"] / (was90 + 3) if was else 0.0)) / (nineties + 3),
             "mins4": mean(r["minutes"] for r in last4) / 90.0 if last4 else 0.5,
             "played1": 1.0 if h and h[-1]["minutes"] > 0 else 0.0,
             "start1": 1.0 if h and h[-1]["minutes"] >= 60 else 0.0,
             "start3": share(h[-3:]),
             "start6": share(h[-6:]),
             "app_share": n / len(h) if h else 0.0,
-            "appear": self.appearance(h),
+            "appear": self.appearance(h, was),
         }
 
     @staticmethod
-    def appearance(h):
+    def appearance(h, was=None):
         """What says whether he plays next time and for how long: starts
         and minutes over his last one, three and six matches and the season,
         how many matches in a row he has missed, and whether he came off the
@@ -471,10 +568,17 @@ class Context:
                 break
             missed += 1
         n = len(h) or 1
+        # Last season's share of starts and minutes, fading as this season's
+        # matches arrive. Zero, with its flag, for a player new to the league.
+        fade = PRIOR_FADE / (PRIOR_FADE + len(h))
+        seen = was["matches"] if was and was["matches"] else 0
         return [1.0, share(st, 1), share(st, 3), share(st, 6), share(st, n),
                 share(mi, 1), share(mi, 3), share(mi, 6), share(mi, n),
                 min(missed, 4) / 4.0,
-                1.0 if h and h[-1]["minutes"] > 0 and not st[-1] else 0.0]
+                1.0 if h and h[-1]["minutes"] > 0 and not st[-1] else 0.0,
+                fade if seen else 0.0,
+                fade * was["starts"] / seen if seen else 0.0,
+                fade * was["minutes"] / (90.0 * seen) if seen else 0.0]
 
     def fixture(self, club, opp, home):
         mu = self.mu
@@ -492,7 +596,8 @@ POINTS_FEATURES = ["bias", "pts_per_app", "pts_per_app_last4", "xgi90_vs_fixture
                    "is_def", "is_mid", "is_fwd", "clean_sheet_x_defender", "xgi90_x_attacker"]
 PLAY_FEATURES = ["bias", "started_last", "start_share_last3", "start_share_last6", "start_share_season",
                  "minutes_last", "minutes_last3", "minutes_last6", "minutes_season",
-                 "matches_missed_in_a_row", "came_off_bench_last"]
+                 "matches_missed_in_a_row", "came_off_bench_last",
+                 "was_here_last_season", "start_share_last_season", "minutes_share_last_season"]
 CAMEO_DEFAULT = 1.5       # points for under an hour, before any have been seen
 
 
@@ -514,9 +619,9 @@ def play_features(pf):
     return pf["appear"]
 
 
-def samples_for(rows, gw):
+def samples_for(rows, gw, prior=None):
     """(row, player features, fixture features) for one gameweek, as of its deadline."""
-    ctx = Context(rows, gw)
+    ctx = Context(rows, gw, prior)
     return [(r, ctx.player(r["element"], r["pos"]), ctx.fixture(r["club"], r["opp"], r["home"]))
             for r in rows if r["gw"] == gw]
 
@@ -792,7 +897,7 @@ def walk_forward(rows, by_gw=None, verbose=False, base=None):
 
 # ---------------------------------------------------------------- backtest
 
-def backtest(history=None, verbose=True):
+def backtest(history=None, verbose=True, priors=None):
     """Score the model over every downloaded past season, each walked
     forward as if it were the current one: fitted on that season alone, and
     fitted with the seasons before it. Nine gameweeks cannot tell two models
@@ -803,9 +908,10 @@ def backtest(history=None, verbose=True):
             print("  No past seasons downloaded.")
         return None
     out, earlier = [], None
+    priors = load_priors() if priors is None else priors
     for season in sorted(history):
         rows = history[season]
-        by_gw = season_samples(rows)
+        by_gw = season_samples(rows, priors.get(season))
         alone = walk_forward(rows, by_gw)
         pooled = walk_forward(rows, by_gw, base=earlier) if earlier else None
         out.append({"season": season, "alone": alone, "with_earlier": pooled})
@@ -833,7 +939,10 @@ def train(conn, verbose=True):
     the old gate, and the old model passed it while losing every week."""
     rows = load_rows(conn)
     gws = sorted({r["gw"] for r in rows})
-    by_gw = {g: samples_for(rows, g) for g in gws if g >= FIRST_TRAIN_GW}
+    prior = current_prior(conn)
+    if verbose:
+        print(f"  Last season's record found for {len(prior)} of this season's players.")
+    by_gw = {g: samples_for(rows, g, prior) for g in gws if g >= FIRST_TRAIN_GW}
     # Past seasons, if they have been downloaded, join every fit. They let
     # the model work from the first weeks of a season; the gate below still
     # asks it to beat the baseline on this season's own gameweeks.
@@ -868,7 +977,7 @@ def train(conn, verbose=True):
         "maturity": {"mature": mature, "reason": reason, "real_samples": n_real,
                      "synthetic_samples": 0, "ratio": 1.0},
         "validation": val,
-        "history": {"seasons": base["seasons"]} if base else None,
+        "history": {"seasons": base["seasons"], "players_with_last_season": len(prior)} if base else None,
         "play": {**fitted["play"], "feature_names": PLAY_FEATURES},
         "sixty": {**fitted["sixty"], "feature_names": PLAY_FEATURES},
         "points": {**fitted["points"], "feature_names": POINTS_FEATURES},
@@ -947,7 +1056,7 @@ def predict_all(conn, boot, fixtures_data, horizon=5):
         fixture_map[f["team_h"]].append({"gw": ev, "opp": f["team_a"], "home": True})
         fixture_map[f["team_a"]].append({"gw": ev, "opp": f["team_h"], "home": False})
 
-    ctx = Context(load_rows(conn), upcoming)
+    ctx = Context(load_rows(conn), upcoming, current_prior(conn))
     predictions = {}
     for e in boot["elements"]:
         pos = POS.get(e.get("element_type"), "?")
@@ -1081,6 +1190,7 @@ def main():
     init_db(conn)
 
     boot = get("bootstrap-static/")
+    save_codes(conn, boot)
 
     if a.pull_if_stale and not (a.pull or a.full):
         if is_stale(conn, boot):
