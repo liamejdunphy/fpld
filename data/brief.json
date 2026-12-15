@@ -1,6 +1,6 @@
 {
  "date": "2026-12-15",
- "written": "2026-12-15T06:39:17Z",
+ "written": "2026-12-15T06:40:47Z",
  "gw": 16,
  "deadline": "2026-12-19T11:00:00Z",
  "dial": {
@@ -74,8 +74,8 @@
     "name": "Haaland"
    },
    {
-    "id": 249,
-    "name": "Barry"
+    "id": 346,
+    "name": "Calvert-Lewin"
    },
    {
     "id": 379,
@@ -107,10 +107,10 @@
      "name": "N.Jackson"
     },
     "in": {
-     "id": 249,
-     "name": "Barry"
+     "id": 346,
+     "name": "Calvert-Lewin"
     },
-    "gain": 6.42,
+    "gain": 5.72,
     "hit": false
    }
   ],
@@ -291,10 +291,10 @@
   "cost": 100.8
  },
  "title_race": {
-  "win": 0.559,
-  "top2": 0.865,
+  "win": 0.558,
+  "top2": 0.864,
   "margin": {
-   "p10": -78,
+   "p10": -77,
    "p50": 10,
    "p90": 92
   },
@@ -312,8 +312,8 @@
     "entry": 5201601,
     "name": "Jolly Rogers",
     "total": 865,
-    "win": 0.559,
-    "top2": 0.865,
+    "win": 0.558,
+    "top2": 0.864,
     "projected": 2125,
     "edge_per_gw": 1.5
    },
@@ -321,17 +321,17 @@
     "entry": 5212633,
     "name": "Everyone a winner",
     "total": 860,
-    "win": 0.34,
-    "top2": 0.753,
-    "projected": 2104,
+    "win": 0.342,
+    "top2": 0.759,
+    "projected": 2105,
     "edge_per_gw": 1.4
    },
    {
     "entry": 4649909,
     "name": "Beef Zirkzee",
     "total": 838,
-    "win": 0.096,
-    "top2": 0.34,
+    "win": 0.095,
+    "top2": 0.333,
     "projected": 2061,
     "edge_per_gw": 0.8
    },
@@ -340,7 +340,7 @@
     "name": "Senne-sational",
     "total": 782,
     "win": 0.005,
-    "top2": 0.034,
+    "top2": 0.036,
     "projected": 1991,
     "edge_per_gw": -0.7
    },
@@ -349,7 +349,7 @@
     "name": "Fc Wiberg",
     "total": 755,
     "win": 0.001,
-    "top2": 0.005,
+    "top2": 0.004,
     "projected": 1932,
     "edge_per_gw": -1.4
    },
@@ -359,7 +359,7 @@
     "total": 747,
     "win": 0.0,
     "top2": 0.004,
-    "projected": 1920,
+    "projected": 1921,
     "edge_per_gw": -1.6
    }
   ]
@@ -929,25 +929,25 @@
   ],
   "others": [
    {
-    "id": 249,
-    "name": "Barry",
-    "club": "EVE",
+    "id": 346,
+    "name": "Calvert-Lewin",
+    "club": "LEE",
     "pos": "FWD",
     "status": "Available",
-    "chance": null,
+    "chance": 100,
     "news": "",
-    "news_date": "",
+    "news_date": "5 Nov",
     "minutes": [
-     79,
      90,
-     68,
      90,
-     81,
+     76,
+     90,
+     90,
      90
     ],
     "starts": 6,
     "matches": 6,
-    "p_play": 0.98
+    "p_play": 1.0
    }
   ],
   "flagged": [
@@ -3740,7 +3740,23 @@
   ]
  },
  "facts": {
-  "applied": [],
+  "applied": [
+   {
+    "id": 249,
+    "player": "Barry",
+    "start": 0.75,
+    "weeks": 1,
+    "gw": 16,
+    "why": "Moyes said ankle problem meant he may not have started vs Brighton; subbed after about an hour; severity not given",
+    "source": "Fantasy Football Scout",
+    "date": "2026-12-14",
+    "at": "2026-12-15T06:40:24Z",
+    "url": "https://github.com/liamejdunphy/fpld/issues/159#issuecomment-7726184896",
+    "model": 0.91,
+    "before": 4.44,
+    "after": 3.66
+   }
+  ],
   "ignored": []
  },
  "squad": [
@@ -4970,513 +4986,58 @@
   ],
   "wildcard_squad": []
  },
- "shortlists": [
-  {
-   "out": {
-    "id": 112,
-    "name": "Van Hecke",
-    "pos": "DEF",
-    "club": "TOT",
-    "price": 5.3,
-    "owned": 23.9,
-    "form": 3.0,
-    "score": 17.8,
-    "fixtures": [
-     {
-      "gw": 16,
-      "opp": "LIV",
-      "home": false,
-      "fdr": 4
-     },
-     {
-      "gw": 17,
-      "opp": "BOU",
-      "home": true,
-      "fdr": 3
-     },
-     {
-      "gw": 18,
-      "opp": "BHA",
-      "home": true,
-      "fdr": 4
-     },
-     {
-      "gw": 19,
-      "opp": "MCI",
-      "home": false,
-      "fdr": 5
-     },
-     {
-      "gw": 20,
-      "opp": "FUL",
-      "home": false,
-      "fdr": 2
-     }
-    ],
-    "sell": 5.1,
-    "status": "d",
-    "news": "Illness - 75% chance of playing"
-   },
-   "budget": 5.1,
-   "ranked_by": "xPts",
-   "options": [
-    {
-     "id": 330,
-     "name": "Bogle",
-     "pos": "DEF",
-     "club": "LEE",
-     "price": 4.9,
-     "owned": 11.8,
-     "form": 3.4,
-     "score": 19.28,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "FUL",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 17,
-       "opp": "AVL",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 18,
-       "opp": "HUL",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 19,
-       "opp": "EVE",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 20,
-       "opp": "MCI",
-       "home": true,
-       "fdr": 4
-      }
-     ],
-     "gain": 1.48
-    }
-   ]
-  },
-  {
-   "out": {
-    "id": 176,
-    "name": "Dasilva",
-    "pos": "DEF",
-    "club": "COV",
-    "price": 4.0,
-    "owned": 1.1,
-    "form": 0.4,
-    "score": 11.07,
-    "fixtures": [
-     {
-      "gw": 16,
-      "opp": "BOU",
-      "home": false,
-      "fdr": 3
-     },
-     {
-      "gw": 17,
-      "opp": "CHE",
-      "home": true,
-      "fdr": 3
-     },
-     {
-      "gw": 18,
-      "opp": "BRE",
-      "home": true,
-      "fdr": 3
-     },
-     {
-      "gw": 19,
-      "opp": "LIV",
-      "home": false,
-      "fdr": 4
-     },
-     {
-      "gw": 20,
-      "opp": "IPS",
-      "home": false,
-      "fdr": 2
-     }
-    ],
-    "sell": 4.0,
-    "status": "a",
-    "news": ""
-   },
-   "budget": 4.0,
-   "ranked_by": "xPts",
-   "options": [
-    {
-     "id": 539,
-     "name": "O'Nien",
-     "pos": "DEF",
-     "club": "SUN",
-     "price": 3.9,
-     "owned": 2.7,
-     "form": 5.6,
-     "score": 14.34,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "CRY",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 17,
-       "opp": "EVE",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 18,
-       "opp": "MUN",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 19,
-       "opp": "HUL",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 20,
-       "opp": "LIV",
-       "home": true,
-       "fdr": 4
-      }
-     ],
-     "gain": 3.27
-    },
-    {
-     "id": 305,
-     "name": "Davis",
-     "pos": "DEF",
-     "club": "IPS",
-     "price": 4.0,
-     "owned": 5.4,
-     "form": 2.6,
-     "score": 14.23,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "BHA",
-       "home": false,
-       "fdr": 4
-      },
-      {
-       "gw": 17,
-       "opp": "BRE",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 18,
-       "opp": "CHE",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 19,
-       "opp": "ARS",
-       "home": false,
-       "fdr": 5
-      },
-      {
-       "gw": 20,
-       "opp": "COV",
-       "home": true,
-       "fdr": 2
-      }
-     ],
-     "gain": 3.16
-    },
-    {
-     "id": 277,
-     "name": "Egan",
-     "pos": "DEF",
-     "club": "HUL",
-     "price": 3.9,
-     "owned": 5.1,
-     "form": 3.0,
-     "score": 12.76,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "MCI",
-       "home": false,
-       "fdr": 5
-      },
-      {
-       "gw": 17,
-       "opp": "LIV",
-       "home": true,
-       "fdr": 4
-      },
-      {
-       "gw": 18,
-       "opp": "LEE",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 19,
-       "opp": "SUN",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 20,
-       "opp": "NFO",
-       "home": false,
-       "fdr": 3
-      }
-     ],
-     "gain": 1.69
-    }
-   ]
-  },
-  {
-   "out": {
-    "id": 166,
-    "name": "N.Jackson",
-    "pos": "FWD",
-    "club": "AVL",
-    "price": 7.1,
-    "owned": 31.6,
-    "form": 5.4,
-    "score": 14.13,
-    "fixtures": [
-     {
-      "gw": 16,
-      "opp": "CHE",
-      "home": false,
-      "fdr": 4
-     },
-     {
-      "gw": 17,
-      "opp": "LEE",
-      "home": true,
-      "fdr": 3
-     },
-     {
-      "gw": 18,
-      "opp": "LIV",
-      "home": true,
-      "fdr": 4
-     },
-     {
-      "gw": 19,
-      "opp": "BOU",
-      "home": false,
-      "fdr": 3
-     },
-     {
-      "gw": 20,
-      "opp": "EVE",
-      "home": false,
-      "fdr": 3
-     }
-    ],
-    "sell": 7.0,
-    "status": "a",
-    "news": ""
-   },
-   "budget": 7.0,
-   "ranked_by": "xPts",
-   "options": [
-    {
-     "id": 249,
-     "name": "Barry",
-     "pos": "FWD",
-     "club": "EVE",
-     "price": 5.7,
-     "owned": 11.4,
-     "form": 3.8,
-     "score": 24.25,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "NFO",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 17,
-       "opp": "SUN",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 18,
-       "opp": "MCI",
-       "home": true,
-       "fdr": 4
-      },
-      {
-       "gw": 19,
-       "opp": "LEE",
-       "home": false,
-       "fdr": 4
-      },
-      {
-       "gw": 20,
-       "opp": "AVL",
-       "home": true,
-       "fdr": 3
-      }
-     ],
-     "gain": 10.12
-    },
-    {
-     "id": 79,
-     "name": "Evanilson",
-     "pos": "FWD",
-     "club": "BOU",
-     "price": 6.7,
-     "owned": 31.1,
-     "form": 3.8,
-     "score": 23.7,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "COV",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 17,
-       "opp": "TOT",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 18,
-       "opp": "CRY",
-       "home": false,
-       "fdr": 2
-      },
-      {
-       "gw": 19,
-       "opp": "AVL",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 20,
-       "opp": "BHA",
-       "home": false,
-       "fdr": 4
-      }
-     ],
-     "gain": 9.57
-    },
-    {
-     "id": 346,
-     "name": "Calvert-Lewin",
-     "pos": "FWD",
-     "club": "LEE",
-     "price": 6.4,
-     "owned": 26.6,
-     "form": 6.6,
-     "score": 23.55,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "FUL",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 17,
-       "opp": "AVL",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 18,
-       "opp": "HUL",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 19,
-       "opp": "EVE",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 20,
-       "opp": "MCI",
-       "home": true,
-       "fdr": 4
-      }
-     ],
-     "gain": 9.42
-    }
-   ]
-  }
- ],
+ "shortlists": [],
  "incoming": [
   {
-   "id": 249,
-   "name": "Barry",
+   "id": 346,
+   "name": "Calvert-Lewin",
    "pos": "FWD",
-   "club": "EVE",
-   "price": 5.7,
-   "sell": 5.7,
+   "club": "LEE",
+   "price": 6.4,
+   "sell": 6.4,
    "bought": null,
-   "form": 3.8,
-   "ppg": 4.9,
-   "xgi90": 0.71,
-   "owned": 11.4,
+   "form": 6.6,
+   "ppg": 4.8,
+   "xgi90": 0.57,
+   "owned": 26.6,
    "status": "a",
-   "fdr": 3.2,
+   "fdr": 3,
    "fixtures": [
     {
      "gw": 16,
-     "opp": "NFO",
-     "home": false,
-     "fdr": 3
-    },
-    {
-     "gw": 17,
-     "opp": "SUN",
+     "opp": "FUL",
      "home": true,
      "fdr": 2
     },
     {
+     "gw": 17,
+     "opp": "AVL",
+     "home": false,
+     "fdr": 3
+    },
+    {
      "gw": 18,
-     "opp": "MCI",
-     "home": true,
-     "fdr": 4
+     "opp": "HUL",
+     "home": false,
+     "fdr": 3
     },
     {
      "gw": 19,
-     "opp": "LEE",
-     "home": false,
-     "fdr": 4
+     "opp": "EVE",
+     "home": true,
+     "fdr": 3
     },
     {
      "gw": 20,
-     "opp": "AVL",
+     "opp": "MCI",
      "home": true,
-     "fdr": 3
+     "fdr": 4
     }
    ],
-   "score": 64.8,
-   "captain_score": 55.0,
-   "xpts": 4.44,
-   "xpts_horizon": 24.25
+   "score": 71.6,
+   "captain_score": 71.2,
+   "xpts": 4.75,
+   "xpts_horizon": 23.55
   }
  ],
  "all_players": {

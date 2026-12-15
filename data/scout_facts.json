@@ -12,5 +12,21 @@
   "at": "2026-12-14T06:39:55Z",
   "agent": "fpld-radar[bot]",
   "url": "https://github.com/liamejdunphy/fpld/issues/156#issuecomment-7690014496"
+ },
+ "7726184896-0": {
+  "gw": 16,
+  "facts": [
+   {
+    "player": "Barry",
+    "start": 0.75,
+    "weeks": 1,
+    "why": "Moyes said ankle problem meant he may not have started vs Brighton; subbed after about an hour; severity not given",
+    "source": "Fantasy Football Scout",
+    "date": "2026-12-14"
+   }
+  ],
+  "at": "2026-12-15T06:40:24Z",
+  "agent": "fpld-radar[bot]",
+  "url": "https://github.com/liamejdunphy/fpld/issues/159#issuecomment-7726184896"
  }
 }

@@ -149,8 +149,8 @@
     "name": "Haaland"
    },
    {
-    "id": 249,
-    "name": "Barry"
+    "id": 346,
+    "name": "Calvert-Lewin"
    },
    {
     "id": 379,
@@ -182,10 +182,10 @@
      "name": "N.Jackson"
     },
     "in": {
-     "id": 249,
-     "name": "Barry"
+     "id": 346,
+     "name": "Calvert-Lewin"
     },
-    "gain": 6.42,
+    "gain": 5.72,
     "hit": false
    }
   ],
