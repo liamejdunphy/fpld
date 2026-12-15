@@ -705,6 +705,27 @@ MIN_TRAIN_GWS = 3
 MIN_TEST_GWS = 3
 
 
+CAL_HOUR = (0.0, 0.1, 0.3, 0.5, 0.7, 0.9)      # lower edges: the chance he plays an hour
+CAL_POINTS = (0.0, 1.0, 2.0, 3.0, 4.0, 5.0)    # lower edges: predicted points
+
+
+def _tally(edges):
+    return [{"lo": lo, "n": 0, "said": 0.0, "did": 0.0} for lo in edges]
+
+
+def _count(bins, said, did):
+    b = max((b for b in bins if said >= b["lo"]), key=lambda b: b["lo"], default=bins[0])
+    b["n"] += 1
+    b["said"] += said
+    b["did"] += did
+
+
+def _rates(bins):
+    """What the model said against what happened, band by band."""
+    return [{"lo": b["lo"], "n": b["n"], "said": round(b["said"] / b["n"], 3),
+             "did": round(b["did"] / b["n"], 3)} for b in bins if b["n"]]
+
+
 def walk_forward(rows, by_gw=None, verbose=False, base=None):
     """Score the model the way it is used: for each gameweek, fit on the
     weeks before it and predict that week for every player, including the
@@ -718,6 +739,7 @@ def walk_forward(rows, by_gw=None, verbose=False, base=None):
     per_gw = []
     summaries = {g: summarise(by_gw[g]) for g in by_gw}
     so_far, weeks = base, 0
+    cal_hour, cal_points = _tally(CAL_HOUR), _tally(CAL_POINTS)
     for g in gws:
         if g not in by_gw:
             continue
@@ -735,8 +757,12 @@ def walk_forward(rows, by_gw=None, verbose=False, base=None):
         for r, pf, fx in by_gw[g]:
             pred[r["element"]] += expected(fitted, r["pos"], pf, fx)[0]
             actual[r["element"]] += r["points"]
+            if pf["known"]:          # is a stated 70% chance of an hour right 70% of the time?
+                _count(cal_hour, chances(fitted, pf)[1], 1.0 if r["minutes"] >= 60 else 0.0)
             naive[r["element"]] = mean(recent[r["element"]]) if recent[r["element"]] else 0.0
         ids = sorted(actual)
+        for i in ids:
+            _count(cal_points, pred[i], actual[i])
         y = [actual[i] for i in ids]
         m, b = _score([pred[i] for i in ids], y), _score([naive[i] for i in ids], y)
         # Spread of real scores around a prediction, for simulating seasons:
@@ -758,6 +784,7 @@ def walk_forward(rows, by_gw=None, verbose=False, base=None):
             "weeks_better": sum(1 for w in per_gw if w["model"]["rmse"] < w["baseline"]["rmse"]),
             "dispersion": round(sum(w["sq_err"] for w in per_gw)
                                 / max(sum(w["pred_sum"] for w in per_gw), 1e-9), 3),
+            "calibration": {"hour": _rates(cal_hour), "points": _rates(cal_points)},
             "per_gw": [{"gw": w["gw"], "n": w["n"],
                         "model_rmse": round(w["model"]["rmse"], 3),
                         "baseline_rmse": round(w["baseline"]["rmse"], 3)} for w in per_gw]}
@@ -877,7 +904,7 @@ def load_model():
     maturity = dict(data["maturity"])
     if data.get("validation"):
         maturity["validation"] = {k: data["validation"][k]
-                                  for k in ("gws", "model", "baseline", "weeks_better", "dispersion")
+                                  for k in ("gws", "model", "baseline", "weeks_better", "dispersion", "calibration")
                                   if k in data["validation"]}
     return data, maturity
 

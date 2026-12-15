@@ -922,10 +922,16 @@ def recommend(cfg, model, squad, state, mode, xpts_data, using_xpts):
     rivals = league_captains(cfg["team_id"])
     cap, vice, why = pick_captain([p for p in xi if p["status"] == "a" and p["run"]],
                                   mode, plain_next, rivals, using_xpts)
+    current = None
+    if tr["moves"]:              # the same choices for the squad as it stands, before the transfer
+        xi0, bench0 = best_xi(squad, plain_next)
+        cap0, vice0, _ = pick_captain([p for p in xi0 if p["status"] == "a" and p["run"]],
+                                      mode, plain_next, rivals, using_xpts)
+        current = {"xi": xi0, "bench": bench0, "captain": cap0, "vice": vice0}
     return {"gw": model["gw"], "mode": mode, "using_xpts": using_xpts,
             "transfers": tr["moves"], "transfer_note": tr["note"],
             "xi": xi, "bench": bench, "captain": cap, "vice": vice, "captain_why": why,
-            "value_next": plain_next}
+            "current": current, "value_next": plain_next}
 
 
 def rec_json(rec):
@@ -939,7 +945,11 @@ def rec_json(rec):
             "xi": [slim(p) for p in rec["xi"]], "bench": [slim(p) for p in rec["bench"]],
             "transfers": [{"out": slim(m["out"]), "in": slim(m["in"]),
                            "gain": round(m["gain"], 2), "hit": m["hit"]} for m in rec["transfers"]],
-            "transfer_note": rec["transfer_note"]}
+            "transfer_note": rec["transfer_note"],
+            # Your squad as it stands, when the call includes a transfer you have not made yet.
+            "current": ({"xi": [slim(p) for p in cur["xi"]], "bench": [slim(p) for p in cur["bench"]],
+                         "captain": slim(cur["captain"]), "vice": slim(cur["vice"])}
+                        if (cur := rec.get("current")) else None)}
 
 
 def render_call(rec, H):
@@ -2239,7 +2249,36 @@ def log_decision(rec, squad, source):
     DECISIONS.write_text(json.dumps(log, ensure_ascii=False, indent=1))
 
 
-def grade_decision(dec, picks, entry_history, pts):
+def call_team(dec, pts, mins, pos):
+    """What the brief's whole call would have scored: its squad after its
+    transfers, its XI, bench order, captain and vice, played by FPL's own
+    rules. A starter who did not play is replaced by the first substitute
+    who did and keeps the formation legal; the vice-captain takes the
+    armband when the captain did not play; a hit costs 4. Returns
+    {"pts", "subs", "captain"} or None when the call has no XI on record."""
+    xi = [p["id"] for p in dec.get("xi", [])]
+    bench = [p["id"] for p in dec.get("bench", [])]
+    if len(xi) != 11 or not all(pos(i) for i in xi + bench):
+        return None
+    subs = []
+    for out in [i for i in xi if not mins(i)]:
+        for sub in bench:
+            if sub in xi or not mins(sub):
+                continue
+            trial = [sub if i == out else i for i in xi]
+            n = {k: sum(pos(i) == k for i in trial) for k in XI_MIN}
+            if n["GK"] == 1 and all(n[k] >= XI_MIN[k] for k in XI_MIN):
+                xi = trial
+                subs.append((out, sub))
+                break
+    cap, vice = (dec.get("captain") or {}).get("id"), (dec.get("vice") or {}).get("id")
+    band = cap if cap in xi and mins(cap) else vice if vice in xi and mins(vice) else None
+    hits = sum(1 for m in dec.get("transfers", []) if m.get("hit"))
+    return {"pts": sum(pts(i) for i in xi) + (pts(band) if band else 0) - 4 * hits,
+            "subs": subs, "captain": band}
+
+
+def grade_decision(dec, picks, entry_history, pts, mins=None, pos=None, chip=None):
     """Score one gameweek's call against what you did. Pure function of its
     inputs so it can be tested without the API."""
     final = {p["element"] for p in picks}
@@ -2268,6 +2307,16 @@ def grade_decision(dec, picks, entry_history, pts):
     out["transfers"] = moves
     out["rolled"] = not moves
     out["hits_taken"] = int(num(entry_history.get("event_transfers_cost")))
+    # The whole call against your whole week. Only fair when the call started from the squad you
+    # had (so the only differences are decisions) and you played no chip.
+    team = call_team(dec, pts, mins, pos) if mins and pos else None
+    if team:
+        made = {m["out"]["id"] for m in dec.get("transfers", [])}
+        base = (rec_15 - {m["in"]["id"] for m in dec.get("transfers", [])}) | made
+        out["team"] = {"brief_pts": team["pts"],
+                       "your_pts": int(num(entry_history.get("points"))) - out["hits_taken"],
+                       "subs": len(team["subs"]), "chip": chip,
+                       "same_start": set(dec.get("squad") or base) == base}
     return out
 
 
@@ -2318,13 +2367,14 @@ def grade_agent(pick, dec, final, pts, resolve):
     return out
 
 
-def scorecard_lines(gw, picks, entry_history, pts, name, agent_pick=None, resolve=None, made=()):
+def scorecard_lines(gw, picks, entry_history, pts, name, agent_pick=None, resolve=None, made=(),
+                    mins=None, pos=None, chip=None):
     """Grade this gameweek's call, save it, and report the season so far."""
     dec = _load(DECISIONS).get(str(gw))
     if not dec:
         return []
     card = _load(SCORECARD)
-    card[str(gw)] = g = grade_decision(dec, picks, entry_history, pts)
+    card[str(gw)] = g = grade_decision(dec, picks, entry_history, pts, mins, pos, chip)
     final = {p["element"] for p in picks}
     if agent_pick and resolve:
         g["coach"] = grade_agent(agent_pick, dec, final, pts, resolve)
@@ -2332,6 +2382,17 @@ def scorecard_lines(gw, picks, entry_history, pts, name, agent_pick=None, resolv
     SCORECARD.write_text(json.dumps(card, indent=1))
 
     L = ["### How the brief's call did" + (", and the staff's" if g.get("coach") else ""), ""]
+    t = g.get("team")
+    if t:
+        diff = t["brief_pts"] - t["your_pts"]
+        L.append(f"- **Whole week: the brief's call would have scored {t['brief_pts']}, you scored "
+                 f"{t['your_pts']}** ({'following it was worth %+d' % diff if diff else 'level'}). "
+                 f"Its transfers, XI, bench order and captain, with auto-subs"
+                 + (f" ({t['subs']} made)" if t["subs"] else "") + " and hits."
+                 + (f" You played {CHIP_NAMES.get(t['chip'], t['chip'])}, so the two are not like for like."
+                    if t.get("chip") else "")
+                 + ("" if t.get("same_start") else " The call was looking at a different squad from the one "
+                    "you started the week with, so part of the difference is not a decision."))
     c = g.get("captain")
     if c:
         if c["same"]:
@@ -2341,7 +2402,7 @@ def scorecard_lines(gw, picks, entry_history, pts, name, agent_pick=None, resolv
                      f"{name(c['yours'])} ({c['your_pts']}pts) — "
                      f"{2 * (c['your_pts'] - c['brief_pts']):+d} to you.")
     x = g.get("xi")
-    if x:
+    if x and not t:
         L.append(f"- XI: the brief's eleven and captain would have scored {x['brief_pts']}, "
                  f"yours scored {x['your_pts']} (the brief's figure has no auto-subs).")
     for m in g["transfers"]:
@@ -2378,6 +2439,15 @@ def scorecard_lines(gw, picks, entry_history, pts, name, agent_pick=None, resolv
     trs = [m for w in weeks for m in w.get("transfers", [])]
     if len(weeks) > 1:
         L += ["", f"**Season scorecard ({len(weeks)} gameweeks graded)**", ""]
+        fair = [w["team"] for w in weeks if w.get("team") and not w["team"].get("chip")
+                and w["team"].get("same_start")]
+        if fair:
+            xis = []            # the whole-week figure replaces the XI-only one
+            ahead = sum(w["brief_pts"] > w["your_pts"] for w in fair)
+            L.append(f"- Whole weeks, no chip played: the brief's call {sum(w['brief_pts'] for w in fair)}, "
+                     f"you {sum(w['your_pts'] for w in fair)} over {len(fair)} week{'s' if len(fair) != 1 else ''} "
+                     f"({sum(w['brief_pts'] - w['your_pts'] for w in fair):+d} for following it; "
+                     f"the call ahead in {ahead}).")
         if caps:
             L.append(f"- Captain points (before doubling): brief {sum(c['brief_pts'] for c in caps)}, "
                      f"you {sum(c['your_pts'] for c in caps)}; "
@@ -2408,6 +2478,40 @@ def scorecard_lines(gw, picks, entry_history, pts, name, agent_pick=None, resolv
             L.append(f"- Staff transfers: {len(smoves)}, worth {sum(m['delta'] for m in smoves):+d} "
                      f"in their first week before hits.")
     L.append("")
+    return L
+
+
+def model_check_lines(maturity=None):
+    """Is the model honest? What it said against what happened, out of
+    sample, from the walk-forward validation saved with the predictions."""
+    if maturity is None:
+        maturity = _load(HOME / "xpts_predictions.json").get("_maturity") or {}
+    val = maturity.get("validation") or {}
+    cal = val.get("calibration") or {}
+    hour, points = cal.get("hour") or [], cal.get("points") or []
+    if not hour and not points:
+        return []
+    gws = val.get("gws") or []
+    span = f"GW{gws[0]}–{gws[-1]}" if gws else "this season"
+    L = ["### Is the model honest?", ""]
+    edges = [b["lo"] for b in hour]
+    if hour:
+        L += ["| Chance of an hour | Model said | Happened | Times |", "|---|---|---|---|"]
+        for b in hour:
+            hi = min([e for e in edges if e > b["lo"]] + [1.0])
+            L.append(f"| {b['lo'] * 100:.0f}–{hi * 100:.0f}% | {b['said'] * 100:.0f}% | {b['did'] * 100:.0f}% | {b['n']} |")
+        L.append("")
+    if points:
+        L += ["| xPts | Model said | Scored | Times |", "|---|---|---|---|"]
+        for b in points:
+            band = f"{b['lo']:.0f}+" if b is points[-1] else f"{b['lo']:.0f}–{b['lo'] + 1:.0f}"
+            L.append(f"| {band} | {b['said']:.1f} | {b['did']:.1f} | {b['n']} |")
+        L.append("")
+    worst = max((b for b in hour if b["n"] >= 30), key=lambda b: abs(b["said"] - b["did"]), default=None)
+    L += [f"_Out of sample over {span}: each prediction used earlier gameweeks only. The two middle columns "
+          f"should match."
+          + (f" Widest gap in playing time: {abs(worst['said'] - worst['did']) * 100:.0f} percentage points."
+             if worst else "") + "_", ""]
     return L
 
 
@@ -2525,11 +2629,17 @@ def review(cfg, boot, fixtures):
 
     # Grade the brief's own call for this gameweek and keep the running score.
     squad_now = {p["element"] for p in picks}
+    live = get(f"event/{gw}/live/", optional=True) or {}       # who actually played, for auto-subs
+    live_mins = {e["id"]: int(num((e.get("stats") or {}).get("minutes"))) for e in live.get("elements", [])}
     L += scorecard_lines(gw, picks, entry_history, player_gw_points,
                          lambda i: elements.get(i, {}).get("web_name", "?"),
                          agent_pick=agent_pick_for(gw, cur.get("deadline_time")),
                          resolve=lambda raw: resolve_name(raw, elements, teams, squad_now),
-                         made=[(t["element_out"], t["element_in"]) for t in gw_transfers])
+                         made=[(t["element_out"], t["element_in"]) for t in gw_transfers],
+                         mins=(lambda i: live_mins.get(i, 0)) if live_mins else None,
+                         pos=lambda i: POS.get(elements.get(i, {}).get("element_type")),
+                         chip=picks_data.get("active_chip"))
+    L += model_check_lines()
 
     return "\n".join(L)
 

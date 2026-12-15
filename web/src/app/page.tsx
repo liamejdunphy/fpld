@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Panel, Shell } from "@/components/Shell";
 import { StaffLine } from "@/components/Staff";
 import { Paged } from "@/components/Tabs";
-import { loadBrief, loadStaffNotes } from "@/lib/brief";
+import { LiveOffice } from "@/components/LiveViews";
+import { loadBrief, loadLive, loadStaffNotes } from "@/lib/brief";
 import { pct, signed } from "@/lib/view";
 
 export default function Office() {
@@ -13,8 +14,9 @@ export default function Office() {
   const best = fh?.weeks.find((w) => w.gw === fh.play_gw), now = fh?.weeks.find((w) => w.gw === brief.gw);
   const facts = (brief.facts?.applied ?? []).filter((x) => !x.skipped);   // what the scout reported, already in the call
   const flagged = (brief.availability?.flagged ?? []).slice(0, 12);   // the most-owned dozen
+  const live = loadLive();
   return (
-    <Shell title="OFFICE">
+    <Shell title="OFFICE" live={live ? <LiveOffice live={live} /> : undefined}>
       <Panel title={`THE CALL · GAMEWEEK ${rec.gw}`}>
         <div className="cells">
           <div><div className="label">TRANSFER</div><div className="big">{move ? `${move.out.name} → ${move.in.name}`.toUpperCase() : "NONE. ROLL."}</div><div className="soft">{rec.transfer_note || (move ? `Worth ${signed(move.gain ?? 0)} xPts over five gameweeks${move.hit ? ", for a hit" : ""}.` : "")}</div></div>

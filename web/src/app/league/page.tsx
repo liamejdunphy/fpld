@@ -1,6 +1,7 @@
 import { Panel, Shell } from "@/components/Shell";
 import { StaffNotes } from "@/components/Staff";
-import { loadBrief, loadStaffNotes, teamId } from "@/lib/brief";
+import { LiveLeague } from "@/components/LiveViews";
+import { loadBrief, loadLive, loadStaffNotes, teamId } from "@/lib/brief";
 import { pct, signed, standings } from "@/lib/view";
 
 export default function League() {
@@ -8,8 +9,9 @@ export default function League() {
   if (!brief) return <Shell title="LEAGUE">{null}</Shell>;
   const race = brief.title_race;
   const rows = standings(race?.table ?? [], teamId());
+  const live = loadLive();
   return (
-    <Shell title="LEAGUE">
+    <Shell title="LEAGUE" live={live ? <LiveLeague live={live} /> : undefined}>
       <StaffNotes notes={loadStaffNotes()} about="league" />
       <Panel title={`LEAGUE TABLE · BEFORE GAMEWEEK ${brief.gw}`}>
         {rows.length ? (

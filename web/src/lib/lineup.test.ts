@@ -101,6 +101,11 @@ describe("kits", () => {
 import { parseReport, runs } from "./report";
 describe("board report", () => {
   const md = "## GW14 board report\n\n**42 pts** (bench 6)\n\n### The league\n\n| | Team | GW |\n|---|---|---|\n| 1 ▲1 | A | 60 |\n| 2 | **B** | 42 |\n\n### Your decisions\n\n**Captain:** Haaland\n- X → Y 📈 +2pts\n- Z → W ➡️ +0pts\n\n_A note._\n";
+  it("keeps two tables apart when only a blank line separates them", () => {
+    const two = parseReport("## T\n\n### S\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n| C | D |\n|---|---|\n| 3 | 4 |\n");
+    const tables = two.sections[0].blocks.filter((b) => b.kind === "table");
+    expect(tables.map((t) => (t.kind === "table" ? [t.head, t.rows] : null))).toEqual([[["A", "B"], [["1", "2"]]], [["C", "D"], [["3", "4"]]]]);
+  });
   it("splits the markdown into a title, a lead and sections", () => {
     const r = parseReport(md);
     expect(r.title).toBe("GW14 board report");
