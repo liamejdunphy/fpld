@@ -1,0 +1,42 @@
+{
+ "15": {
+  "mode": "SAFE",
+  "using_xpts": true,
+  "captain": {
+   "brief": 411,
+   "brief_pts": 6,
+   "yours": 411,
+   "your_pts": 6,
+   "same": true
+  },
+  "xi": {
+   "brief_pts": 64,
+   "your_pts": 64
+  },
+  "transfers": [],
+  "rolled": true,
+  "hits_taken": 0,
+  "team": {
+   "brief_pts": 67,
+   "your_pts": 64,
+   "subs": 1,
+   "chip": null,
+   "same_start": true
+  },
+  "coach": {
+   "agent": "fpld-coach[bot]",
+   "at": "2026-12-12T13:01:50Z",
+   "chip": null,
+   "captain": 411,
+   "captain_pts": 6,
+   "overruled_captain": false,
+   "unmatched": [],
+   "transfers": [],
+   "overruled_transfers": false
+  },
+  "your_moves": {
+   "n": 1,
+   "delta": 3
+  }
+ }
+}

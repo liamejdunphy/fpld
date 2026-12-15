@@ -1,0 +1,345 @@
+{
+ "gw": 15,
+ "status": "finished",
+ "written": "2026-12-15T06:39:28Z",
+ "deadline": "2026-12-12T13:30:00Z",
+ "fixtures": [
+  {
+   "home": "FUL",
+   "away": "BRE",
+   "home_goals": 0,
+   "away_goals": 2,
+   "kickoff": "2026-12-12T15:00:00Z",
+   "state": "done"
+  },
+  {
+   "home": "IPS",
+   "away": "NEW",
+   "home_goals": 0,
+   "away_goals": 3,
+   "kickoff": "2026-12-12T15:00:00Z",
+   "state": "done"
+  },
+  {
+   "home": "LIV",
+   "away": "LEE",
+   "home_goals": 0,
+   "away_goals": 0,
+   "kickoff": "2026-12-12T15:00:00Z",
+   "state": "done"
+  },
+  {
+   "home": "MCI",
+   "away": "CHE",
+   "home_goals": 3,
+   "away_goals": 3,
+   "kickoff": "2026-12-12T17:30:00Z",
+   "state": "done"
+  },
+  {
+   "home": "ARS",
+   "away": "BOU",
+   "home_goals": 4,
+   "away_goals": 1,
+   "kickoff": "2026-12-13T14:00:00Z",
+   "state": "done"
+  },
+  {
+   "home": "BHA",
+   "away": "EVE",
+   "home_goals": 2,
+   "away_goals": 1,
+   "kickoff": "2026-12-13T14:00:00Z",
+   "state": "done"
+  },
+  {
+   "home": "SUN",
+   "away": "NFO",
+   "home_goals": 2,
+   "away_goals": 2,
+   "kickoff": "2026-12-13T14:00:00Z",
+   "state": "done"
+  },
+  {
+   "home": "COV",
+   "away": "AVL",
+   "home_goals": 0,
+   "away_goals": 6,
+   "kickoff": "2026-12-13T16:30:00Z",
+   "state": "done"
+  },
+  {
+   "home": "CRY",
+   "away": "MUN",
+   "home_goals": 2,
+   "away_goals": 1,
+   "kickoff": "2026-12-13T19:00:00Z",
+   "state": "done"
+  },
+  {
+   "home": "HUL",
+   "away": "TOT",
+   "home_goals": 2,
+   "away_goals": 0,
+   "kickoff": "2026-12-14T20:00:00Z",
+   "state": "done"
+  }
+ ],
+ "team": {
+  "points": 67,
+  "hit": 0,
+  "left": 0,
+  "chip": null,
+  "captain": 411,
+  "times": 2,
+  "vice": 115,
+  "picked_captain": 411,
+  "xi": [
+   {
+    "id": 109,
+    "name": "Verbruggen",
+    "club": "BHA",
+    "pos": "GK",
+    "pts": 2,
+    "mins": 90,
+    "state": "done",
+    "fixture": "EVE (H)"
+   },
+   {
+    "id": 60,
+    "name": "Hill",
+    "club": "BOU",
+    "pos": "DEF",
+    "pts": 8,
+    "mins": 90,
+    "state": "done",
+    "fixture": "ARS (A)"
+   },
+   {
+    "id": 115,
+    "name": "De Cuyper",
+    "club": "BHA",
+    "pos": "DEF",
+    "pts": 2,
+    "mins": 90,
+    "state": "done",
+    "fixture": "EVE (H)"
+   },
+   {
+    "id": 391,
+    "name": "Gvardiol",
+    "club": "MCI",
+    "pos": "DEF",
+    "pts": 3,
+    "mins": 90,
+    "state": "done",
+    "fixture": "CHE (H)"
+   },
+   {
+    "id": 480,
+    "name": "Gibbs-White",
+    "club": "NFO",
+    "pos": "MID",
+    "pts": 2,
+    "mins": 90,
+    "state": "done",
+    "fixture": "SUN (A)"
+   },
+   {
+    "id": 366,
+    "name": "Wirtz",
+    "club": "LIV",
+    "pos": "MID",
+    "pts": 3,
+    "mins": 90,
+    "state": "done",
+    "fixture": "LEE (H)"
+   },
+   {
+    "id": 453,
+    "name": "Barnes",
+    "club": "NEW",
+    "pos": "MID",
+    "pts": 3,
+    "mins": 75,
+    "state": "done",
+    "fixture": "IPS (A)"
+   },
+   {
+    "id": 124,
+    "name": "Groß",
+    "club": "BHA",
+    "pos": "MID",
+    "pts": 10,
+    "mins": 90,
+    "state": "done",
+    "fixture": "EVE (H)"
+   },
+   {
+    "id": 411,
+    "name": "Haaland",
+    "club": "MCI",
+    "pos": "FWD",
+    "pts": 6,
+    "mins": 90,
+    "state": "done",
+    "fixture": "CHE (H)"
+   },
+   {
+    "id": 166,
+    "name": "N.Jackson",
+    "club": "AVL",
+    "pos": "FWD",
+    "pts": 20,
+    "mins": 90,
+    "state": "done",
+    "fixture": "COV (A)"
+   },
+   {
+    "id": 379,
+    "name": "Isak",
+    "club": "LIV",
+    "pos": "FWD",
+    "pts": 2,
+    "mins": 79,
+    "state": "done",
+    "fixture": "LEE (H)"
+   }
+  ],
+  "bench": [
+   {
+    "id": 112,
+    "name": "Van Hecke",
+    "club": "TOT",
+    "pos": "DEF",
+    "pts": 0,
+    "mins": 0,
+    "state": "done",
+    "fixture": "HUL (A)"
+   },
+   {
+    "id": 58,
+    "name": "Forster",
+    "club": "BOU",
+    "pos": "GK",
+    "pts": 0,
+    "mins": 0,
+    "state": "done",
+    "fixture": "ARS (A)"
+   },
+   {
+    "id": 68,
+    "name": "Tavernier",
+    "club": "BOU",
+    "pos": "MID",
+    "pts": 2,
+    "mins": 71,
+    "state": "done",
+    "fixture": "ARS (A)"
+   },
+   {
+    "id": 176,
+    "name": "Dasilva",
+    "club": "COV",
+    "pos": "DEF",
+    "pts": 1,
+    "mins": 64,
+    "state": "done",
+    "fixture": "AVL (H)"
+   }
+  ],
+  "subs": [
+   {
+    "off": "Van Hecke",
+    "on": "Gvardiol"
+   }
+  ],
+  "total": 868
+ },
+ "league": [
+  {
+   "entry": 5201601,
+   "name": "Jolly Rogers",
+   "before": 801,
+   "gw_points": 67,
+   "hit": 0,
+   "total": 868,
+   "left": 0,
+   "captain": "Haaland",
+   "chip": null,
+   "mine": true,
+   "rank": 1,
+   "gap": 8
+  },
+  {
+   "entry": 5212633,
+   "name": "Everyone a winner",
+   "before": 811,
+   "gw_points": 49,
+   "hit": 0,
+   "total": 860,
+   "left": 0,
+   "captain": "Haaland",
+   "chip": null,
+   "mine": false,
+   "rank": 2,
+   "gap": -8
+  },
+  {
+   "entry": 4649909,
+   "name": "Beef Zirkzee",
+   "before": 789,
+   "gw_points": 47,
+   "hit": 0,
+   "total": 836,
+   "left": 0,
+   "captain": "Haaland",
+   "chip": null,
+   "mine": false,
+   "rank": 3,
+   "gap": -32
+  },
+  {
+   "entry": 2200885,
+   "name": "Senne-sational",
+   "before": 738,
+   "gw_points": 44,
+   "hit": 0,
+   "total": 782,
+   "left": 0,
+   "captain": "Haaland",
+   "chip": null,
+   "mine": false,
+   "rank": 4,
+   "gap": -86
+  },
+  {
+   "entry": 1978531,
+   "name": "Fc Wiberg",
+   "before": 680,
+   "gw_points": 79,
+   "hit": 0,
+   "total": 759,
+   "left": 0,
+   "captain": "Isak",
+   "chip": null,
+   "mine": false,
+   "rank": 5,
+   "gap": -109
+  },
+  {
+   "entry": 2276961,
+   "name": "SakaPotatoes",
+   "before": 706,
+   "gw_points": 41,
+   "hit": 0,
+   "total": 747,
+   "left": 0,
+   "captain": "Evanilson",
+   "chip": null,
+   "mine": false,
+   "rank": 6,
+   "gap": -121
+  }
+ ]
+}
