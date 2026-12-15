@@ -2313,8 +2313,20 @@ def grade_decision(dec, picks, entry_history, pts, mins=None, pos=None, chip=Non
     if team:
         made = {m["out"]["id"] for m in dec.get("transfers", [])}
         base = (rec_15 - {m["in"]["id"] for m in dec.get("transfers", [])}) | made
+        # FPL adds its own substitutions a day or so after the last match. Until
+        # then its figure for you has none while the call's has, so your picks
+        # are scored the same way as the call. A chip week keeps FPL's figure.
+        yours = int(num(entry_history.get("points")))
+        order = sorted(picks, key=lambda p: p.get("position", 0))
+        if not chip and len(order) == 15 and all("position" in p for p in order):
+            mine = call_team({"xi": [{"id": p["element"]} for p in order[:11]],
+                              "bench": [{"id": p["element"]} for p in order[11:]],
+                              "captain": {"id": cap},
+                              "vice": {"id": next((p["element"] for p in order if p.get("is_vice_captain")), None)}},
+                             pts, mins, pos)
+            yours = mine["pts"] if mine else yours
         out["team"] = {"brief_pts": team["pts"],
-                       "your_pts": int(num(entry_history.get("points"))) - out["hits_taken"],
+                       "your_pts": yours - out["hits_taken"],
                        "subs": len(team["subs"]), "chip": chip,
                        "same_start": set(dec.get("squad") or base) == base}
     return out

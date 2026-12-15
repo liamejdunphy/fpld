@@ -946,6 +946,15 @@ def test_call_scoring():
     other = grade_decision({**dec, "squad": list(range(2, 17))}, picks, {"points": 100}, pts, played(), pos, "bboost")
     assert other["team"]["same_start"] is False and other["team"]["chip"] == "bboost"
     assert "team" not in grade_decision(dec, picks, {"points": 100}, pts), "no minutes, no whole-week figure"
+    # Before FPL has made its own substitutions its figure for you lacks them; your picks are
+    # then scored the way the call is, so the same team gives the same score.
+    order = [p["id"] for p in dec["xi"]] + [p["id"] for p in dec["bench"]]
+    placed = [{"element": i, "position": n, "multiplier": 0 if n > 11 else 2 if i == 15 else 1,
+               "is_captain": i == 15, "is_vice_captain": i == 14} for n, i in enumerate(order, 1)]
+    early = grade_decision(dec, placed, {"points": sum(xi) + 15 - 13, "event_transfers_cost": 0}, pts, played({13}), pos, None)
+    assert early["team"]["your_pts"] == early["team"]["brief_pts"] == sub["pts"], early["team"]
+    chip = grade_decision(dec, placed, {"points": 100, "event_transfers_cost": 0}, pts, played({13}), pos, "3xc")
+    assert chip["team"]["your_pts"] == 100, "a chip week keeps FPL's own figure"
 
     cal = {"validation": {"gws": [3, 4, 5], "calibration": {
         "hour": [{"lo": 0.0, "n": 50, "said": 0.02, "did": 0.03}, {"lo": 0.7, "n": 40, "said": 0.8, "did": 0.7}],

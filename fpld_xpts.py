@@ -974,6 +974,7 @@ def train(conn, verbose=True):
         "version": MODEL_VERSION,
         "trained": datetime.now().strftime("%Y-%m-%d"),
         "trained_through_gw": gws[-1],
+        "rows": len(rows),
         "maturity": {"mature": mature, "reason": reason, "real_samples": n_real,
                      "synthetic_samples": 0, "ratio": 1.0},
         "validation": val,
@@ -1211,7 +1212,10 @@ def main():
         # Fitting takes seconds, so never predict from a model older than the data.
         saved, _ = load_model()
         have = conn.execute("SELECT MAX(gw) FROM player_gw_detail").fetchone()[0]
-        if not a.train and (not saved or saved.get("trained_through_gw") != have):
+        # Rows, not just the gameweek: a model fitted halfway through a gameweek
+        # is stale once the rest of its matches are in.
+        if not a.train and (not saved or saved.get("trained_through_gw") != have
+                            or saved.get("rows") != len(load_rows(conn))):
             print("Saved model is missing or older than the data — retraining…")
             pull_history()
             train(conn)
