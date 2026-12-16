@@ -28,5 +28,21 @@
   "at": "2026-12-15T06:40:24Z",
   "agent": "fpld-radar[bot]",
   "url": "https://github.com/liamejdunphy/fpld/issues/159#issuecomment-7726184896"
+ },
+ "7761871651-0": {
+  "gw": 16,
+  "facts": [
+   {
+    "player": "Van Hecke",
+    "start": 0.5,
+    "weeks": 1,
+    "why": "missed Hull matchday squad through illness, no return date given; Spurs defence short of cover",
+    "source": "Fantasy Football Scout",
+    "date": "2026-12-15"
+   }
+  ],
+  "at": "2026-12-16T06:45:32Z",
+  "agent": "fpld-radar[bot]",
+  "url": "https://github.com/liamejdunphy/fpld/issues/160#issuecomment-7761871651"
  }
 }
