@@ -133,12 +133,12 @@
     "name": "Groß"
    },
    {
-    "id": 480,
-    "name": "Gibbs-White"
+    "id": 15,
+    "name": "Ødegaard"
    },
    {
-    "id": 68,
-    "name": "Tavernier"
+    "id": 480,
+    "name": "Gibbs-White"
    },
    {
     "id": 366,
@@ -149,8 +149,8 @@
     "name": "Haaland"
    },
    {
-    "id": 346,
-    "name": "Calvert-Lewin"
+    "id": 166,
+    "name": "N.Jackson"
    },
    {
     "id": 379,
@@ -163,12 +163,12 @@
     "name": "Barnes"
    },
    {
-    "id": 112,
-    "name": "Van Hecke"
-   },
-   {
     "id": 176,
     "name": "Dasilva"
+   },
+   {
+    "id": 112,
+    "name": "Van Hecke"
    },
    {
     "id": 58,
@@ -178,14 +178,14 @@
   "transfers": [
    {
     "out": {
-     "id": 166,
-     "name": "N.Jackson"
+     "id": 68,
+     "name": "Tavernier"
     },
     "in": {
-     "id": 346,
-     "name": "Calvert-Lewin"
+     "id": 15,
+     "name": "Ødegaard"
     },
-    "gain": 5.72,
+    "gain": 6.31,
     "hit": false
    }
   ],
@@ -217,20 +217,20 @@
      "name": "Gibbs-White"
     },
     {
-     "id": 68,
-     "name": "Tavernier"
-    },
-    {
      "id": 366,
      "name": "Wirtz"
     },
     {
-     "id": 453,
-     "name": "Barnes"
+     "id": 68,
+     "name": "Tavernier"
     },
     {
      "id": 411,
      "name": "Haaland"
+    },
+    {
+     "id": 166,
+     "name": "N.Jackson"
     },
     {
      "id": 379,
@@ -239,16 +239,16 @@
    ],
    "bench": [
     {
-     "id": 166,
-     "name": "N.Jackson"
-    },
-    {
-     "id": 112,
-     "name": "Van Hecke"
+     "id": 453,
+     "name": "Barnes"
     },
     {
      "id": 176,
      "name": "Dasilva"
+    },
+    {
+     "id": 112,
+     "name": "Van Hecke"
     },
     {
      "id": 58,
@@ -264,22 +264,22 @@
     "name": "Groß"
    }
   },
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "squad": [
    109,
+   391,
    60,
-   112,
    115,
-   480,
-   366,
-   453,
    124,
+   480,
+   453,
+   366,
    411,
-   166,
    379,
+   166,
    58,
    68,
-   391,
+   112,
    176
   ],
   "squad_source": "API (GW15 picks) — transfers made since that deadline are not visible; record them with --squad-swap"

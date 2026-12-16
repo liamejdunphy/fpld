@@ -1,6 +1,6 @@
 {
- "date": "2026-12-15",
- "written": "2026-12-15T06:40:47Z",
+ "date": "2026-12-16",
+ "written": "2026-12-16T06:44:36Z",
  "gw": 16,
  "deadline": "2026-12-19T11:00:00Z",
  "dial": {
@@ -58,12 +58,12 @@
     "name": "Gro\u00df"
    },
    {
-    "id": 480,
-    "name": "Gibbs-White"
+    "id": 15,
+    "name": "\u00d8degaard"
    },
    {
-    "id": 68,
-    "name": "Tavernier"
+    "id": 480,
+    "name": "Gibbs-White"
    },
    {
     "id": 366,
@@ -74,8 +74,8 @@
     "name": "Haaland"
    },
    {
-    "id": 346,
-    "name": "Calvert-Lewin"
+    "id": 166,
+    "name": "N.Jackson"
    },
    {
     "id": 379,
@@ -88,12 +88,12 @@
     "name": "Barnes"
    },
    {
-    "id": 112,
-    "name": "Van Hecke"
-   },
-   {
     "id": 176,
     "name": "Dasilva"
+   },
+   {
+    "id": 112,
+    "name": "Van Hecke"
    },
    {
     "id": 58,
@@ -103,14 +103,14 @@
   "transfers": [
    {
     "out": {
-     "id": 166,
-     "name": "N.Jackson"
+     "id": 68,
+     "name": "Tavernier"
     },
     "in": {
-     "id": 346,
-     "name": "Calvert-Lewin"
+     "id": 15,
+     "name": "\u00d8degaard"
     },
-    "gain": 5.72,
+    "gain": 6.31,
     "hit": false
    }
   ],
@@ -142,20 +142,20 @@
      "name": "Gibbs-White"
     },
     {
-     "id": 68,
-     "name": "Tavernier"
-    },
-    {
      "id": 366,
      "name": "Wirtz"
     },
     {
-     "id": 453,
-     "name": "Barnes"
+     "id": 68,
+     "name": "Tavernier"
     },
     {
      "id": 411,
      "name": "Haaland"
+    },
+    {
+     "id": 166,
+     "name": "N.Jackson"
     },
     {
      "id": 379,
@@ -164,16 +164,16 @@
    ],
    "bench": [
     {
-     "id": 166,
-     "name": "N.Jackson"
-    },
-    {
-     "id": 112,
-     "name": "Van Hecke"
+     "id": 453,
+     "name": "Barnes"
     },
     {
      "id": 176,
      "name": "Dasilva"
+    },
+    {
+     "id": 112,
+     "name": "Van Hecke"
     },
     {
      "id": 58,
@@ -191,33 +191,33 @@
   }
  },
  "free_hit": {
-  "play_gw": 17,
+  "play_gw": 19,
   "play_now": false,
-  "why": "GW17 looks best at +4.7 xPts against +3.4 this week. Later weeks are less certain, so this is re-checked every day.",
+  "why": "GW19 looks best at +5.7 xPts against +2.7 this week. Later weeks are less certain, so this is re-checked every day.",
   "weeks": [
    {
     "gw": 16,
-    "own": 56.8,
-    "free_hit": 60.2,
-    "gain": 3.4
+    "own": 58.5,
+    "free_hit": 61.2,
+    "gain": 2.7
    },
    {
     "gw": 17,
-    "own": 50.5,
-    "free_hit": 55.2,
-    "gain": 4.7
+    "own": 51.7,
+    "free_hit": 54.7,
+    "gain": 3.0
    },
    {
     "gw": 18,
-    "own": 50.5,
-    "free_hit": 54.3,
-    "gain": 3.8
+    "own": 50.7,
+    "free_hit": 53.9,
+    "gain": 3.2
    },
    {
     "gw": 19,
-    "own": 54.5,
-    "free_hit": 58.9,
-    "gain": 4.4
+    "own": 55.2,
+    "free_hit": 61.0,
+    "gain": 5.7
    }
   ],
   "xi": [
@@ -226,44 +226,44 @@
     "name": "Raya"
    },
    {
+    "id": 115,
+    "name": "De Cuyper"
+   },
+   {
     "id": 4,
     "name": "Gabriel"
    },
    {
-    "id": 112,
-    "name": "Van Hecke"
+    "id": 330,
+    "name": "Bogle"
    },
    {
-    "id": 502,
-    "name": "Robertson"
+    "id": 124,
+    "name": "Gro\u00df"
    },
    {
-    "id": 480,
-    "name": "Gibbs-White"
-   },
-   {
-    "id": 426,
-    "name": "B.Fernandes"
+    "id": 15,
+    "name": "\u00d8degaard"
    },
    {
     "id": 366,
     "name": "Wirtz"
    },
    {
-    "id": 236,
-    "name": "Dewsbury-Hall"
-   },
-   {
-    "id": 183,
-    "name": "Rudoni"
-   },
-   {
-    "id": 249,
-    "name": "Barry"
+    "id": 368,
+    "name": "Szoboszlai"
    },
    {
     "id": 411,
     "name": "Haaland"
+   },
+   {
+    "id": 346,
+    "name": "Calvert-Lewin"
+   },
+   {
+    "id": 379,
+    "name": "Isak"
    }
   ],
   "bench": [
@@ -276,8 +276,8 @@
     "name": "Greaves"
    },
    {
-    "id": 272,
-    "name": "Kusi-Asare"
+    "id": 212,
+    "name": "Hughes"
    },
    {
     "id": 111,
@@ -285,18 +285,18 @@
    }
   ],
   "captain": {
-   "id": 249,
-   "name": "Barry"
+   "id": 124,
+   "name": "Gro\u00df"
   },
-  "cost": 100.8
+  "cost": 100.1
  },
  "title_race": {
-  "win": 0.558,
-  "top2": 0.864,
+  "win": 0.567,
+  "top2": 0.865,
   "margin": {
-   "p10": -77,
-   "p50": 10,
-   "p90": 92
+   "p10": -74,
+   "p50": 12,
+   "p90": 96
   },
   "as_of_gw": 15,
   "simulated_gws": [
@@ -311,46 +311,46 @@
    {
     "entry": 5201601,
     "name": "Jolly Rogers",
-    "total": 865,
-    "win": 0.558,
-    "top2": 0.864,
-    "projected": 2125,
+    "total": 868,
+    "win": 0.567,
+    "top2": 0.865,
+    "projected": 2131,
     "edge_per_gw": 1.5
    },
    {
     "entry": 5212633,
     "name": "Everyone a winner",
     "total": 860,
-    "win": 0.342,
-    "top2": 0.759,
-    "projected": 2105,
+    "win": 0.336,
+    "top2": 0.742,
+    "projected": 2107,
     "edge_per_gw": 1.4
    },
    {
     "entry": 4649909,
     "name": "Beef Zirkzee",
-    "total": 838,
-    "win": 0.095,
-    "top2": 0.333,
-    "projected": 2061,
+    "total": 836,
+    "win": 0.092,
+    "top2": 0.339,
+    "projected": 2063,
     "edge_per_gw": 0.8
    },
    {
     "entry": 2200885,
     "name": "Senne-sational",
     "total": 782,
-    "win": 0.005,
-    "top2": 0.036,
-    "projected": 1991,
+    "win": 0.004,
+    "top2": 0.043,
+    "projected": 1994,
     "edge_per_gw": -0.7
    },
    {
     "entry": 1978531,
     "name": "Fc Wiberg",
-    "total": 755,
+    "total": 759,
     "win": 0.001,
-    "top2": 0.004,
-    "projected": 1932,
+    "top2": 0.01,
+    "projected": 1953,
     "edge_per_gw": -1.4
    },
    {
@@ -358,8 +358,8 @@
     "name": "SakaPotatoes",
     "total": 747,
     "win": 0.0,
-    "top2": 0.004,
-    "projected": 1921,
+    "top2": 0.002,
+    "projected": 1924,
     "edge_per_gw": -1.6
    }
   ]
@@ -467,19 +467,19 @@
     "set_pieces": {}
    },
    {
+    "id": 391,
+    "name": "Gvardiol",
+    "team_goals": null,
+    "clean_sheet": null,
+    "to_score": 0.125,
+    "set_pieces": {}
+   },
+   {
     "id": 60,
     "name": "Hill",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
-    "set_pieces": {}
-   },
-   {
-    "id": 112,
-    "name": "Van Hecke",
-    "team_goals": null,
-    "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.077,
     "set_pieces": {}
    },
    {
@@ -487,43 +487,10 @@
     "name": "De Cuyper",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.345,
     "set_pieces": {
      "free kicks": 4,
      "corners": 2
-    }
-   },
-   {
-    "id": 480,
-    "name": "Gibbs-White",
-    "team_goals": null,
-    "clean_sheet": null,
-    "to_score": null,
-    "set_pieces": {
-     "pens": 1,
-     "free kicks": 1,
-     "corners": 2
-    }
-   },
-   {
-    "id": 366,
-    "name": "Wirtz",
-    "team_goals": null,
-    "clean_sheet": null,
-    "to_score": null,
-    "set_pieces": {
-     "free kicks": 2,
-     "corners": 3
-    }
-   },
-   {
-    "id": 453,
-    "name": "Barnes",
-    "team_goals": null,
-    "clean_sheet": null,
-    "to_score": null,
-    "set_pieces": {
-     "pens": 1
     }
    },
    {
@@ -531,7 +498,7 @@
     "name": "Gro\u00df",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.364,
     "set_pieces": {
      "pens": 1,
      "free kicks": 1,
@@ -539,23 +506,46 @@
     }
    },
    {
-    "id": 411,
-    "name": "Haaland",
+    "id": 480,
+    "name": "Gibbs-White",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.352,
+    "set_pieces": {
+     "pens": 1,
+     "free kicks": 1,
+     "corners": 2
+    }
+   },
+   {
+    "id": 453,
+    "name": "Barnes",
+    "team_goals": null,
+    "clean_sheet": null,
+    "to_score": 0.357,
     "set_pieces": {
      "pens": 1
     }
    },
    {
-    "id": 166,
-    "name": "N.Jackson",
+    "id": 366,
+    "name": "Wirtz",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.238,
     "set_pieces": {
-     "pens": 3
+     "free kicks": 2,
+     "corners": 3
+    }
+   },
+   {
+    "id": 411,
+    "name": "Haaland",
+    "team_goals": null,
+    "clean_sheet": null,
+    "to_score": 0.735,
+    "set_pieces": {
+     "pens": 1
     }
    },
    {
@@ -563,9 +553,19 @@
     "name": "Isak",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.488,
     "set_pieces": {
      "pens": 2
+    }
+   },
+   {
+    "id": 166,
+    "name": "N.Jackson",
+    "team_goals": null,
+    "clean_sheet": null,
+    "to_score": 0.435,
+    "set_pieces": {
+     "pens": 3
     }
    },
    {
@@ -581,7 +581,7 @@
     "name": "Tavernier",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.465,
     "set_pieces": {
      "pens": 3,
      "free kicks": 1,
@@ -589,11 +589,11 @@
     }
    },
    {
-    "id": 391,
-    "name": "Gvardiol",
+    "id": 112,
+    "name": "Van Hecke",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.095,
     "set_pieces": {}
    },
    {
@@ -601,13 +601,104 @@
     "name": "Dasilva",
     "team_goals": null,
     "clean_sheet": null,
-    "to_score": null,
+    "to_score": 0.038,
     "set_pieces": {}
    }
   ],
-  "top_scorers": [],
+  "top_scorers": [
+   {
+    "id": 411,
+    "name": "Haaland",
+    "club": "MCI",
+    "to_score": 0.735
+   },
+   {
+    "id": 25,
+    "name": "Gy\u00f6keres",
+    "club": "ARS",
+    "to_score": 0.556
+   },
+   {
+    "id": 346,
+    "name": "Calvert-Lewin",
+    "club": "LEE",
+    "to_score": 0.524
+   },
+   {
+    "id": 79,
+    "name": "Evanilson",
+    "club": "BOU",
+    "to_score": 0.524
+   },
+   {
+    "id": 138,
+    "name": "Kostoulas",
+    "club": "BHA",
+    "to_score": 0.513
+   },
+   {
+    "id": 653,
+    "name": "Samba",
+    "club": "MCI",
+    "to_score": 0.5
+   },
+   {
+    "id": 78,
+    "name": "Kroupi.Jr",
+    "club": "BOU",
+    "to_score": 0.5
+   },
+   {
+    "id": 26,
+    "name": "Havertz",
+    "club": "ARS",
+    "to_score": 0.496
+   },
+   {
+    "id": 379,
+    "name": "Isak",
+    "club": "LIV",
+    "to_score": 0.488
+   },
+   {
+    "id": 165,
+    "name": "Jo\u00e3o Pedro",
+    "club": "CHE",
+    "to_score": 0.488
+   },
+   {
+    "id": 170,
+    "name": "Emegha",
+    "club": "CHE",
+    "to_score": 0.476
+   },
+   {
+    "id": 594,
+    "name": "David",
+    "club": "BHA",
+    "to_score": 0.465
+   },
+   {
+    "id": 81,
+    "name": "Rodr\u00edguez",
+    "club": "BOU",
+    "to_score": 0.465
+   },
+   {
+    "id": 68,
+    "name": "Tavernier",
+    "club": "BOU",
+    "to_score": 0.465
+   },
+   {
+    "id": 106,
+    "name": "Thiago",
+    "club": "BRE",
+    "to_score": 0.444
+   }
+  ],
   "matches_pulled": "2026-12-15T06:39:07.739086+00:00",
-  "scorers_pulled": null
+  "scorers_pulled": "2026-12-16T06:44:27.255819+00:00"
  },
  "availability": {
   "squad": [
@@ -633,6 +724,27 @@
     "p_play": 1.0
    },
    {
+    "id": 391,
+    "name": "Gvardiol",
+    "club": "MCI",
+    "pos": "DEF",
+    "status": "Available",
+    "chance": 100,
+    "news": "",
+    "news_date": "7 Nov",
+    "minutes": [
+     45,
+     12,
+     90,
+     90,
+     24,
+     90
+    ],
+    "starts": 3,
+    "matches": 6,
+    "p_play": 0.94
+   },
+   {
     "id": 60,
     "name": "Hill",
     "club": "BOU",
@@ -654,27 +766,6 @@
     "p_play": 1.0
    },
    {
-    "id": 112,
-    "name": "Van Hecke",
-    "club": "TOT",
-    "pos": "DEF",
-    "status": "Doubtful",
-    "chance": 75,
-    "news": "Illness - 75% chance of playing",
-    "news_date": "14 Dec",
-    "minutes": [
-     90,
-     90,
-     90,
-     90,
-     45,
-     90
-    ],
-    "starts": 5,
-    "matches": 6,
-    "p_play": 0.71
-   },
-   {
     "id": 115,
     "name": "De Cuyper",
     "club": "BHA",
@@ -684,79 +775,16 @@
     "news": "",
     "news_date": "",
     "minutes": [
-     71,
      81,
      90,
      90,
      69,
-     67
-    ],
-    "starts": 6,
-    "matches": 6,
-    "p_play": 0.85
-   },
-   {
-    "id": 480,
-    "name": "Gibbs-White",
-    "club": "NFO",
-    "pos": "MID",
-    "status": "Available",
-    "chance": 100,
-    "news": "",
-    "news_date": "16 Oct",
-    "minutes": [
-     90,
-     90,
-     90,
-     90,
-     90,
+     67,
      90
     ],
     "starts": 6,
     "matches": 6,
-    "p_play": 0.99
-   },
-   {
-    "id": 366,
-    "name": "Wirtz",
-    "club": "LIV",
-    "pos": "MID",
-    "status": "Available",
-    "chance": 100,
-    "news": "",
-    "news_date": "25 Oct",
-    "minutes": [
-     90,
-     90,
-     88,
-     90,
-     82,
-     90
-    ],
-    "starts": 6,
-    "matches": 6,
-    "p_play": 0.97
-   },
-   {
-    "id": 453,
-    "name": "Barnes",
-    "club": "NEW",
-    "pos": "MID",
-    "status": "Available",
-    "chance": null,
-    "news": "",
-    "news_date": "",
-    "minutes": [
-     90,
-     90,
-     90,
-     90,
-     90,
-     75
-    ],
-    "starts": 6,
-    "matches": 6,
-    "p_play": 0.93
+    "p_play": 0.94
    },
    {
     "id": 124,
@@ -780,6 +808,69 @@
     "p_play": 1.0
    },
    {
+    "id": 480,
+    "name": "Gibbs-White",
+    "club": "NFO",
+    "pos": "MID",
+    "status": "Available",
+    "chance": 100,
+    "news": "",
+    "news_date": "16 Oct",
+    "minutes": [
+     90,
+     90,
+     90,
+     90,
+     90,
+     90
+    ],
+    "starts": 6,
+    "matches": 6,
+    "p_play": 0.99
+   },
+   {
+    "id": 453,
+    "name": "Barnes",
+    "club": "NEW",
+    "pos": "MID",
+    "status": "Available",
+    "chance": null,
+    "news": "",
+    "news_date": "",
+    "minutes": [
+     90,
+     90,
+     90,
+     90,
+     90,
+     75
+    ],
+    "starts": 6,
+    "matches": 6,
+    "p_play": 0.93
+   },
+   {
+    "id": 366,
+    "name": "Wirtz",
+    "club": "LIV",
+    "pos": "MID",
+    "status": "Available",
+    "chance": 100,
+    "news": "",
+    "news_date": "25 Oct",
+    "minutes": [
+     90,
+     90,
+     88,
+     90,
+     82,
+     90
+    ],
+    "starts": 6,
+    "matches": 6,
+    "p_play": 0.97
+   },
+   {
     "id": 411,
     "name": "Haaland",
     "club": "MCI",
@@ -801,27 +892,6 @@
     "p_play": 1.0
    },
    {
-    "id": 166,
-    "name": "N.Jackson",
-    "club": "AVL",
-    "pos": "FWD",
-    "status": "Available",
-    "chance": null,
-    "news": "",
-    "news_date": "",
-    "minutes": [
-     90,
-     85,
-     72,
-     82,
-     73,
-     59
-    ],
-    "starts": 5,
-    "matches": 6,
-    "p_play": 0.78
-   },
-   {
     "id": 379,
     "name": "Isak",
     "club": "LIV",
@@ -841,6 +911,27 @@
     "starts": 6,
     "matches": 6,
     "p_play": 0.89
+   },
+   {
+    "id": 166,
+    "name": "N.Jackson",
+    "club": "AVL",
+    "pos": "FWD",
+    "status": "Available",
+    "chance": null,
+    "news": "",
+    "news_date": "",
+    "minutes": [
+     85,
+     72,
+     82,
+     73,
+     59,
+     90
+    ],
+    "starts": 5,
+    "matches": 6,
+    "p_play": 0.91
    },
    {
     "id": 58,
@@ -876,34 +967,34 @@
      90,
      90,
      90,
-     90,
      28,
-     75
+     75,
+     71
     ],
     "starts": 5,
     "matches": 6,
-    "p_play": 0.91
+    "p_play": 0.87
    },
    {
-    "id": 391,
-    "name": "Gvardiol",
-    "club": "MCI",
+    "id": 112,
+    "name": "Van Hecke",
+    "club": "TOT",
     "pos": "DEF",
-    "status": "Available",
-    "chance": 100,
-    "news": "",
-    "news_date": "7 Nov",
+    "status": "Doubtful",
+    "chance": 75,
+    "news": "Illness - 75% chance of playing",
+    "news_date": "14 Dec",
     "minutes": [
+     90,
+     90,
+     90,
      45,
-     12,
      90,
-     90,
-     24,
-     90
+     0
     ],
-    "starts": 3,
+    "starts": 4,
     "matches": 6,
-    "p_play": 0.94
+    "p_play": 0.38
    },
    {
     "id": 176,
@@ -916,38 +1007,38 @@
     "news_date": "",
     "minutes": [
      90,
-     90,
      0,
      90,
      0,
-     45
+     45,
+     64
     ],
     "starts": 3,
     "matches": 6,
-    "p_play": 0.97
+    "p_play": 0.83
    }
   ],
   "others": [
    {
-    "id": 346,
-    "name": "Calvert-Lewin",
-    "club": "LEE",
-    "pos": "FWD",
+    "id": 15,
+    "name": "\u00d8degaard",
+    "club": "ARS",
+    "pos": "MID",
     "status": "Available",
-    "chance": 100,
+    "chance": null,
     "news": "",
-    "news_date": "5 Nov",
+    "news_date": "",
     "minutes": [
      90,
      90,
-     76,
+     57,
      90,
-     90,
+     61,
      90
     ],
-    "starts": 6,
+    "starts": 5,
     "matches": 6,
-    "p_play": 1.0
+    "p_play": 0.95
    }
   ],
   "flagged": [
@@ -991,7 +1082,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.62
+    "p_play": 0.36
    },
    {
     "id": 87,
@@ -1033,7 +1124,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.41
+    "p_play": 0.59
    },
    {
     "id": 204,
@@ -1047,7 +1138,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.38
+    "p_play": 0.28
    },
    {
     "id": 142,
@@ -1145,7 +1236,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.74
+    "p_play": 0.41
    },
    {
     "id": 605,
@@ -1204,20 +1295,6 @@
     "p_play": 0.0
    },
    {
-    "id": 170,
-    "name": "Emegha",
-    "club": "CHE",
-    "pos": "FWD",
-    "status": "Doubtful",
-    "chance": 50,
-    "news": "Hamstring injury - 50% chance of playing",
-    "news_date": "12 Dec",
-    "minutes": [],
-    "starts": 0,
-    "matches": 0,
-    "p_play": 0.26
-   },
-   {
     "id": 491,
     "name": "Igor Jesus",
     "club": "NFO",
@@ -1229,7 +1306,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.59
+    "p_play": 0.31
    },
    {
     "id": 116,
@@ -1244,6 +1321,20 @@
     "starts": 0,
     "matches": 0,
     "p_play": 0.0
+   },
+   {
+    "id": 170,
+    "name": "Emegha",
+    "club": "CHE",
+    "pos": "FWD",
+    "status": "Doubtful",
+    "chance": 50,
+    "news": "Hamstring injury - 50% chance of playing",
+    "news_date": "12 Dec",
+    "minutes": [],
+    "starts": 0,
+    "matches": 0,
+    "p_play": 0.26
    },
    {
     "id": 556,
@@ -1285,7 +1376,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.11
+    "p_play": 0.09
    },
    {
     "id": 439,
@@ -1322,7 +1413,7 @@
     "pos": "DEF",
     "status": "Injured",
     "chance": 0,
-    "news": "Hamstring injury - Unknown return date",
+    "news": "Hamstring injury - Expected back 2 Jan",
     "news_date": "25 Sep",
     "minutes": [],
     "starts": 0,
@@ -1383,7 +1474,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.62
+    "p_play": 0.51
    },
    {
     "id": 37,
@@ -1397,7 +1488,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.74
+    "p_play": 0.62
    },
    {
     "id": 171,
@@ -1789,7 +1880,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.74
+    "p_play": 0.41
    },
    {
     "id": 18,
@@ -1845,7 +1936,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.58
+    "p_play": 0.32
    },
    {
     "id": 59,
@@ -2044,6 +2135,20 @@
     "p_play": 0.0
    },
    {
+    "id": 374,
+    "name": "Endo",
+    "club": "LIV",
+    "pos": "MID",
+    "status": "Injured",
+    "chance": 0,
+    "news": "Muscular injury - Expected back 30 Jan",
+    "news_date": "15 Dec",
+    "minutes": [],
+    "starts": 0,
+    "matches": 0,
+    "p_play": 0.0
+   },
+   {
     "id": 380,
     "name": "Ekitik\u00e9",
     "club": "LIV",
@@ -2111,7 +2216,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.75
+    "p_play": 0.33
    },
    {
     "id": 450,
@@ -2204,12 +2309,12 @@
     "pos": "DEF",
     "status": "Doubtful",
     "chance": 75,
-    "news": "Unspecified injury - 75% chance of playing",
+    "news": "Calf injury - 75% chance of playing",
     "news_date": "14 Dec",
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.03
+    "p_play": 0.4
    },
    {
     "id": 494,
@@ -2307,7 +2412,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.53
+    "p_play": 0.44
    },
    {
     "id": 22,
@@ -2783,7 +2888,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.59
+    "p_play": 0.54
    },
    {
     "id": 215,
@@ -3324,7 +3429,7 @@
     "pos": "DEF",
     "status": "Injured",
     "chance": 0,
-    "news": "Knee injury - Unknown return date",
+    "news": "Knee injury - Expected back 30 Dec",
     "news_date": "23 Jul",
     "minutes": [],
     "starts": 0,
@@ -3730,8 +3835,22 @@
     "pos": "MID",
     "status": "Injured",
     "chance": 0,
-    "news": "Knee injury - Unknown return date",
+    "news": "Knee injury - Expected back 2 Jan",
     "news_date": "9 Sep",
+    "minutes": [],
+    "starts": 0,
+    "matches": 0,
+    "p_play": 0.0
+   },
+   {
+    "id": 673,
+    "name": "Browne",
+    "club": "SUN",
+    "pos": "MID",
+    "status": "Injured",
+    "chance": 0,
+    "news": "Ankle injury - Unknown return date",
+    "news_date": "15 Dec",
     "minutes": [],
     "starts": 0,
     "matches": 0,
@@ -3752,9 +3871,9 @@
     "date": "2026-12-14",
     "at": "2026-12-15T06:40:24Z",
     "url": "https://github.com/liamejdunphy/fpld/issues/159#issuecomment-7726184896",
-    "model": 0.91,
-    "before": 4.44,
-    "after": 3.66
+    "model": 0.66,
+    "before": 3.37,
+    "after": 3.83
    }
   ],
   "ignored": []
@@ -3771,7 +3890,7 @@
    "form": 5.0,
    "ppg": 5.5,
    "xgi90": 0.02,
-   "owned": 27.6,
+   "owned": 27.7,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -3808,8 +3927,59 @@
    ],
    "score": 60.2,
    "captain_score": 13.6,
-   "xpts": 4.37,
-   "xpts_horizon": 19.24
+   "xpts": 4.38,
+   "xpts_horizon": 19.29
+  },
+  {
+   "id": 391,
+   "name": "Gvardiol",
+   "pos": "DEF",
+   "club": "MCI",
+   "price": 5.5,
+   "sell": 5.5,
+   "bought": 5.7,
+   "form": 3.4,
+   "ppg": 4.1,
+   "xgi90": 0.22,
+   "owned": 17.5,
+   "status": "a",
+   "fdr": 3.2,
+   "fixtures": [
+    {
+     "gw": 16,
+     "opp": "HUL",
+     "home": true,
+     "fdr": 3
+    },
+    {
+     "gw": 17,
+     "opp": "NEW",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 18,
+     "opp": "EVE",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 19,
+     "opp": "TOT",
+     "home": true,
+     "fdr": 3
+    },
+    {
+     "gw": 20,
+     "opp": "LEE",
+     "home": false,
+     "fdr": 4
+    }
+   ],
+   "score": 49.8,
+   "captain_score": 18.9,
+   "xpts": 3.93,
+   "xpts_horizon": 17.38
   },
   {
    "id": 60,
@@ -3822,7 +3992,7 @@
    "form": 7.0,
    "ppg": 5.1,
    "xgi90": 0.14,
-   "owned": 10.6,
+   "owned": 11.1,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -3859,59 +4029,8 @@
    ],
    "score": 77.8,
    "captain_score": 34.5,
-   "xpts": 4.39,
-   "xpts_horizon": 19.18
-  },
-  {
-   "id": 112,
-   "name": "Van Hecke",
-   "pos": "DEF",
-   "club": "TOT",
-   "price": 5.3,
-   "sell": 5.1,
-   "bought": 5.0,
-   "form": 3.0,
-   "ppg": 5.1,
-   "xgi90": 0.2,
-   "owned": 23.9,
-   "status": "d",
-   "fdr": 3.6,
-   "fixtures": [
-    {
-     "gw": 16,
-     "opp": "LIV",
-     "home": false,
-     "fdr": 4
-    },
-    {
-     "gw": 17,
-     "opp": "BOU",
-     "home": true,
-     "fdr": 3
-    },
-    {
-     "gw": 18,
-     "opp": "BHA",
-     "home": true,
-     "fdr": 4
-    },
-    {
-     "gw": 19,
-     "opp": "MCI",
-     "home": false,
-     "fdr": 5
-    },
-    {
-     "gw": 20,
-     "opp": "FUL",
-     "home": false,
-     "fdr": 2
-    }
-   ],
-   "score": 0.0,
-   "captain_score": 0.0,
-   "xpts": 2.56,
-   "xpts_horizon": 17.8
+   "xpts": 4.45,
+   "xpts_horizon": 18.85
   },
   {
    "id": 115,
@@ -3924,7 +4043,7 @@
    "form": 3.2,
    "ppg": 6.1,
    "xgi90": 0.47,
-   "owned": 53.3,
+   "owned": 53.4,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -3961,161 +4080,8 @@
    ],
    "score": 56.4,
    "captain_score": 22.7,
-   "xpts": 4.56,
-   "xpts_horizon": 18.95
-  },
-  {
-   "id": 480,
-   "name": "Gibbs-White",
-   "pos": "MID",
-   "club": "NFO",
-   "price": 8.0,
-   "sell": 7.9,
-   "bought": 7.9,
-   "form": 5.6,
-   "ppg": 4.8,
-   "xgi90": 0.6,
-   "owned": 16.2,
-   "status": "a",
-   "fdr": 2.8,
-   "fixtures": [
-    {
-     "gw": 16,
-     "opp": "EVE",
-     "home": true,
-     "fdr": 3
-    },
-    {
-     "gw": 17,
-     "opp": "MUN",
-     "home": false,
-     "fdr": 3
-    },
-    {
-     "gw": 18,
-     "opp": "NEW",
-     "home": false,
-     "fdr": 3
-    },
-    {
-     "gw": 19,
-     "opp": "FUL",
-     "home": true,
-     "fdr": 2
-    },
-    {
-     "gw": 20,
-     "opp": "HUL",
-     "home": true,
-     "fdr": 3
-    }
-   ],
-   "score": 66.0,
-   "captain_score": 58.4,
-   "xpts": 4.93,
-   "xpts_horizon": 24.03
-  },
-  {
-   "id": 366,
-   "name": "Wirtz",
-   "pos": "MID",
-   "club": "LIV",
-   "price": 8.1,
-   "sell": 7.9,
-   "bought": 7.8,
-   "form": 7.2,
-   "ppg": 5.5,
-   "xgi90": 0.51,
-   "owned": 36.4,
-   "status": "a",
-   "fdr": 2.8,
-   "fixtures": [
-    {
-     "gw": 16,
-     "opp": "TOT",
-     "home": true,
-     "fdr": 3
-    },
-    {
-     "gw": 17,
-     "opp": "HUL",
-     "home": false,
-     "fdr": 3
-    },
-    {
-     "gw": 18,
-     "opp": "AVL",
-     "home": false,
-     "fdr": 3
-    },
-    {
-     "gw": 19,
-     "opp": "COV",
-     "home": true,
-     "fdr": 2
-    },
-    {
-     "gw": 20,
-     "opp": "SUN",
-     "home": false,
-     "fdr": 3
-    }
-   ],
-   "score": 72.3,
-   "captain_score": 57.9,
-   "xpts": 4.36,
-   "xpts_horizon": 23.07
-  },
-  {
-   "id": 453,
-   "name": "Barnes",
-   "pos": "MID",
-   "club": "NEW",
-   "price": 6.5,
-   "sell": 6.3,
-   "bought": 6.2,
-   "form": 7.2,
-   "ppg": 5.3,
-   "xgi90": 0.44,
-   "owned": 24.3,
-   "status": "a",
-   "fdr": 3.4,
-   "fixtures": [
-    {
-     "gw": 16,
-     "opp": "BRE",
-     "home": false,
-     "fdr": 4
-    },
-    {
-     "gw": 17,
-     "opp": "MCI",
-     "home": true,
-     "fdr": 4
-    },
-    {
-     "gw": 18,
-     "opp": "NFO",
-     "home": true,
-     "fdr": 2
-    },
-    {
-     "gw": 19,
-     "opp": "CHE",
-     "home": false,
-     "fdr": 4
-    },
-    {
-     "gw": 20,
-     "opp": "MUN",
-     "home": false,
-     "fdr": 3
-    }
-   ],
-   "score": 69.8,
-   "captain_score": 40.8,
-   "xpts": 3.61,
-   "xpts_horizon": 18.48
+   "xpts": 5.58,
+   "xpts_horizon": 23.2
   },
   {
    "id": 124,
@@ -4128,7 +4094,7 @@
    "form": 4.4,
    "ppg": 6.1,
    "xgi90": 0.56,
-   "owned": 48.4,
+   "owned": 48.6,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -4165,8 +4131,161 @@
    ],
    "score": 70.4,
    "captain_score": 62.0,
-   "xpts": 5.68,
-   "xpts_horizon": 23.65
+   "xpts": 5.86,
+   "xpts_horizon": 24.58
+  },
+  {
+   "id": 480,
+   "name": "Gibbs-White",
+   "pos": "MID",
+   "club": "NFO",
+   "price": 8.0,
+   "sell": 7.9,
+   "bought": 7.9,
+   "form": 5.6,
+   "ppg": 4.8,
+   "xgi90": 0.6,
+   "owned": 16.1,
+   "status": "a",
+   "fdr": 2.8,
+   "fixtures": [
+    {
+     "gw": 16,
+     "opp": "EVE",
+     "home": true,
+     "fdr": 3
+    },
+    {
+     "gw": 17,
+     "opp": "MUN",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 18,
+     "opp": "NEW",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 19,
+     "opp": "FUL",
+     "home": true,
+     "fdr": 2
+    },
+    {
+     "gw": 20,
+     "opp": "HUL",
+     "home": true,
+     "fdr": 3
+    }
+   ],
+   "score": 66.0,
+   "captain_score": 58.4,
+   "xpts": 4.92,
+   "xpts_horizon": 23.71
+  },
+  {
+   "id": 453,
+   "name": "Barnes",
+   "pos": "MID",
+   "club": "NEW",
+   "price": 6.5,
+   "sell": 6.3,
+   "bought": 6.2,
+   "form": 7.2,
+   "ppg": 5.3,
+   "xgi90": 0.44,
+   "owned": 24.2,
+   "status": "a",
+   "fdr": 3.4,
+   "fixtures": [
+    {
+     "gw": 16,
+     "opp": "BRE",
+     "home": false,
+     "fdr": 4
+    },
+    {
+     "gw": 17,
+     "opp": "MCI",
+     "home": true,
+     "fdr": 4
+    },
+    {
+     "gw": 18,
+     "opp": "NFO",
+     "home": true,
+     "fdr": 2
+    },
+    {
+     "gw": 19,
+     "opp": "CHE",
+     "home": false,
+     "fdr": 4
+    },
+    {
+     "gw": 20,
+     "opp": "MUN",
+     "home": false,
+     "fdr": 3
+    }
+   ],
+   "score": 69.8,
+   "captain_score": 40.8,
+   "xpts": 3.6,
+   "xpts_horizon": 18.46
+  },
+  {
+   "id": 366,
+   "name": "Wirtz",
+   "pos": "MID",
+   "club": "LIV",
+   "price": 8.1,
+   "sell": 7.9,
+   "bought": 7.8,
+   "form": 7.2,
+   "ppg": 5.5,
+   "xgi90": 0.51,
+   "owned": 36.5,
+   "status": "a",
+   "fdr": 2.8,
+   "fixtures": [
+    {
+     "gw": 16,
+     "opp": "TOT",
+     "home": true,
+     "fdr": 3
+    },
+    {
+     "gw": 17,
+     "opp": "HUL",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 18,
+     "opp": "AVL",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 19,
+     "opp": "COV",
+     "home": true,
+     "fdr": 2
+    },
+    {
+     "gw": 20,
+     "opp": "SUN",
+     "home": false,
+     "fdr": 3
+    }
+   ],
+   "score": 72.3,
+   "captain_score": 57.9,
+   "xpts": 4.38,
+   "xpts_horizon": 23.15
   },
   {
    "id": 411,
@@ -4179,7 +4298,7 @@
    "form": 6.2,
    "ppg": 6.7,
    "xgi90": 0.84,
-   "owned": 77.9,
+   "owned": 78.0,
    "status": "a",
    "fdr": 3.2,
    "fixtures": [
@@ -4217,7 +4336,58 @@
    "score": 65.8,
    "captain_score": 75.0,
    "xpts": 6.18,
-   "xpts_horizon": 27.2
+   "xpts_horizon": 27.27
+  },
+  {
+   "id": 379,
+   "name": "Isak",
+   "pos": "FWD",
+   "club": "LIV",
+   "price": 9.3,
+   "sell": 9.2,
+   "bought": 9.1,
+   "form": 2.6,
+   "ppg": 5.3,
+   "xgi90": 0.65,
+   "owned": 26.6,
+   "status": "a",
+   "fdr": 2.8,
+   "fixtures": [
+    {
+     "gw": 16,
+     "opp": "TOT",
+     "home": true,
+     "fdr": 3
+    },
+    {
+     "gw": 17,
+     "opp": "HUL",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 18,
+     "opp": "AVL",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 19,
+     "opp": "COV",
+     "home": true,
+     "fdr": 2
+    },
+    {
+     "gw": 20,
+     "opp": "SUN",
+     "home": false,
+     "fdr": 3
+    }
+   ],
+   "score": 54.4,
+   "captain_score": 56.5,
+   "xpts": 3.98,
+   "xpts_horizon": 21.18
   },
   {
    "id": 166,
@@ -4267,59 +4437,8 @@
    ],
    "score": 66.9,
    "captain_score": 47.3,
-   "xpts": 2.94,
-   "xpts_horizon": 14.13
-  },
-  {
-   "id": 379,
-   "name": "Isak",
-   "pos": "FWD",
-   "club": "LIV",
-   "price": 9.3,
-   "sell": 9.2,
-   "bought": 9.1,
-   "form": 2.6,
-   "ppg": 5.3,
-   "xgi90": 0.65,
-   "owned": 27.0,
-   "status": "a",
-   "fdr": 2.8,
-   "fixtures": [
-    {
-     "gw": 16,
-     "opp": "TOT",
-     "home": true,
-     "fdr": 3
-    },
-    {
-     "gw": 17,
-     "opp": "HUL",
-     "home": false,
-     "fdr": 3
-    },
-    {
-     "gw": 18,
-     "opp": "AVL",
-     "home": false,
-     "fdr": 3
-    },
-    {
-     "gw": 19,
-     "opp": "COV",
-     "home": true,
-     "fdr": 2
-    },
-    {
-     "gw": 20,
-     "opp": "SUN",
-     "home": false,
-     "fdr": 3
-    }
-   ],
-   "score": 54.4,
-   "captain_score": 56.5,
-   "xpts": 3.97,
-   "xpts_horizon": 21.14
+   "xpts": 4.38,
+   "xpts_horizon": 21.12
   },
   {
    "id": 58,
@@ -4383,7 +4502,7 @@
    "form": 4.6,
    "ppg": 5.4,
    "xgi90": 0.57,
-   "owned": 36.8,
+   "owned": 36.9,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -4420,59 +4539,59 @@
    ],
    "score": 65.8,
    "captain_score": 62.9,
-   "xpts": 4.63,
-   "xpts_horizon": 20.32
+   "xpts": 4.26,
+   "xpts_horizon": 18.3
   },
   {
-   "id": 391,
-   "name": "Gvardiol",
+   "id": 112,
+   "name": "Van Hecke",
    "pos": "DEF",
-   "club": "MCI",
-   "price": 5.5,
-   "sell": 5.5,
-   "bought": 5.7,
-   "form": 3.4,
-   "ppg": 4.1,
-   "xgi90": 0.22,
-   "owned": 17.5,
-   "status": "a",
-   "fdr": 3.2,
+   "club": "TOT",
+   "price": 5.3,
+   "sell": 5.1,
+   "bought": 5.0,
+   "form": 3.0,
+   "ppg": 5.1,
+   "xgi90": 0.2,
+   "owned": 23.2,
+   "status": "d",
+   "fdr": 3.6,
    "fixtures": [
     {
      "gw": 16,
-     "opp": "HUL",
-     "home": true,
-     "fdr": 3
+     "opp": "LIV",
+     "home": false,
+     "fdr": 4
     },
     {
      "gw": 17,
-     "opp": "NEW",
-     "home": false,
+     "opp": "BOU",
+     "home": true,
      "fdr": 3
     },
     {
      "gw": 18,
-     "opp": "EVE",
-     "home": false,
-     "fdr": 3
+     "opp": "BHA",
+     "home": true,
+     "fdr": 4
     },
     {
      "gw": 19,
-     "opp": "TOT",
-     "home": true,
-     "fdr": 3
+     "opp": "MCI",
+     "home": false,
+     "fdr": 5
     },
     {
      "gw": 20,
-     "opp": "LEE",
+     "opp": "FUL",
      "home": false,
-     "fdr": 4
+     "fdr": 2
     }
    ],
-   "score": 49.8,
-   "captain_score": 18.9,
-   "xpts": 3.94,
-   "xpts_horizon": 17.32
+   "score": 0.0,
+   "captain_score": 0.0,
+   "xpts": 1.08,
+   "xpts_horizon": 7.49
   },
   {
    "id": 176,
@@ -4522,8 +4641,8 @@
    ],
    "score": 35.0,
    "captain_score": 12.0,
-   "xpts": 1.98,
-   "xpts_horizon": 11.07
+   "xpts": 1.61,
+   "xpts_horizon": 8.88
   }
  ],
  "captain_shortlist": [
@@ -4538,7 +4657,7 @@
    "form": 6.2,
    "ppg": 6.7,
    "xgi90": 0.84,
-   "owned": 77.9,
+   "owned": 78.0,
    "status": "a",
    "fdr": 3.2,
    "fixtures": [
@@ -4576,7 +4695,7 @@
    "score": 65.8,
    "captain_score": 75.0,
    "xpts": 6.18,
-   "xpts_horizon": 27.2
+   "xpts_horizon": 27.27
   },
   {
    "id": 124,
@@ -4589,7 +4708,7 @@
    "form": 4.4,
    "ppg": 6.1,
    "xgi90": 0.56,
-   "owned": 48.4,
+   "owned": 48.6,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -4626,8 +4745,59 @@
    ],
    "score": 70.4,
    "captain_score": 62.0,
-   "xpts": 5.68,
-   "xpts_horizon": 23.65
+   "xpts": 5.86,
+   "xpts_horizon": 24.58
+  },
+  {
+   "id": 115,
+   "name": "De Cuyper",
+   "pos": "DEF",
+   "club": "BHA",
+   "price": 5.7,
+   "sell": 5.3,
+   "bought": 4.9,
+   "form": 3.2,
+   "ppg": 6.1,
+   "xgi90": 0.47,
+   "owned": 53.4,
+   "status": "a",
+   "fdr": 2.4,
+   "fixtures": [
+    {
+     "gw": 16,
+     "opp": "IPS",
+     "home": true,
+     "fdr": 2
+    },
+    {
+     "gw": 17,
+     "opp": "FUL",
+     "home": false,
+     "fdr": 2
+    },
+    {
+     "gw": 18,
+     "opp": "TOT",
+     "home": false,
+     "fdr": 3
+    },
+    {
+     "gw": 19,
+     "opp": "MUN",
+     "home": true,
+     "fdr": 2
+    },
+    {
+     "gw": 20,
+     "opp": "BOU",
+     "home": true,
+     "fdr": 3
+    }
+   ],
+   "score": 56.4,
+   "captain_score": 22.7,
+   "xpts": 5.58,
+   "xpts_horizon": 23.2
   },
   {
    "id": 480,
@@ -4640,7 +4810,7 @@
    "form": 5.6,
    "ppg": 4.8,
    "xgi90": 0.6,
-   "owned": 16.2,
+   "owned": 16.1,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -4677,59 +4847,8 @@
    ],
    "score": 66.0,
    "captain_score": 58.4,
-   "xpts": 4.93,
-   "xpts_horizon": 24.03
-  },
-  {
-   "id": 68,
-   "name": "Tavernier",
-   "pos": "MID",
-   "club": "BOU",
-   "price": 6.9,
-   "sell": 6.7,
-   "bought": 6.5,
-   "form": 4.6,
-   "ppg": 5.4,
-   "xgi90": 0.57,
-   "owned": 36.8,
-   "status": "a",
-   "fdr": 2.8,
-   "fixtures": [
-    {
-     "gw": 16,
-     "opp": "COV",
-     "home": true,
-     "fdr": 2
-    },
-    {
-     "gw": 17,
-     "opp": "TOT",
-     "home": false,
-     "fdr": 3
-    },
-    {
-     "gw": 18,
-     "opp": "CRY",
-     "home": false,
-     "fdr": 2
-    },
-    {
-     "gw": 19,
-     "opp": "AVL",
-     "home": true,
-     "fdr": 3
-    },
-    {
-     "gw": 20,
-     "opp": "BHA",
-     "home": false,
-     "fdr": 4
-    }
-   ],
-   "score": 65.8,
-   "captain_score": 62.9,
-   "xpts": 4.63,
-   "xpts_horizon": 20.32
+   "xpts": 4.92,
+   "xpts_horizon": 23.71
   }
  ],
  "plans": {
@@ -4738,160 +4857,68 @@
     {
      "gw": 16,
      "out": {
-      "id": 166,
-      "name": "N.Jackson",
-      "pos": "FWD",
-      "club": "AVL",
-      "price": 7.1
+      "id": 68,
+      "name": "Tavernier",
+      "pos": "MID",
+      "club": "BOU",
+      "price": 6.9
      },
      "in": {
-      "id": 346,
-      "name": "Calvert-Lewin",
-      "pos": "FWD",
-      "club": "LEE",
-      "price": 6.4,
-      "owned": 26.6
-     },
-     "gain": 6.0,
-     "is_hit": false,
-     "reason": "+6.0 xPts over the rest of the plan"
-    },
-    {
-     "gw": 17,
-     "out": {
-      "id": 379,
-      "name": "Isak",
-      "pos": "FWD",
-      "club": "LIV",
-      "price": 9.3
-     },
-     "in": {
-      "id": 249,
-      "name": "Barry",
-      "pos": "FWD",
-      "club": "EVE",
-      "price": 5.7,
-      "owned": 11.4
-     },
-     "gain": 2.9,
-     "is_hit": false,
-     "reason": "+2.9 xPts over the rest of the plan"
-    },
-    {
-     "gw": 18,
-     "out": {
-      "id": 391,
-      "name": "Gvardiol",
-      "pos": "DEF",
-      "club": "MCI",
-      "price": 5.5
-     },
-     "in": {
-      "id": 4,
-      "name": "Gabriel",
-      "pos": "DEF",
+      "id": 15,
+      "name": "\u00d8degaard",
+      "pos": "MID",
       "club": "ARS",
-      "price": 8.3,
-      "owned": 29.5
+      "price": 6.6,
+      "owned": 16.2
      },
-     "gain": 3.7,
+     "gain": 5.6,
      "is_hit": false,
-     "reason": "+3.7 xPts over the rest of the plan"
-    }
-   ],
-   "ft_sequence": [
-    {
-     "gw": 16,
-     "ft_avail": 1,
-     "used": 1,
-     "rolled": false,
-     "hits": 0,
-     "xi_xpts": 57.9
-    },
-    {
-     "gw": 17,
-     "ft_avail": 1,
-     "used": 1,
-     "rolled": false,
-     "hits": 0,
-     "xi_xpts": 53.0
+     "reason": "+5.6 xPts over the rest of the plan"
     },
     {
      "gw": 18,
-     "ft_avail": 1,
-     "used": 1,
-     "rolled": false,
-     "hits": 0,
-     "xi_xpts": 53.0
-    },
-    {
-     "gw": 19,
-     "ft_avail": 1,
-     "used": 0,
-     "rolled": true,
-     "hits": 0,
-     "xi_xpts": 56.9
-    },
-    {
-     "gw": 20,
-     "ft_avail": 2,
-     "used": 0,
-     "rolled": true,
-     "hits": 0,
-     "xi_xpts": 53.2
-    }
-   ],
-   "summary": "3 transfers over GW16\u201320: +11.9 xPts against making none",
-   "gain": 11.9,
-   "points": 274.0,
-   "roll_points": 262.1
-  },
-  "alternative": {
-   "moves": [
-    {
-     "gw": 16,
      "out": {
-      "id": 379,
-      "name": "Isak",
-      "pos": "FWD",
-      "club": "LIV",
-      "price": 9.3
+      "id": 112,
+      "name": "Van Hecke",
+      "pos": "DEF",
+      "club": "TOT",
+      "price": 5.3
      },
      "in": {
-      "id": 346,
-      "name": "Calvert-Lewin",
-      "pos": "FWD",
+      "id": 330,
+      "name": "Bogle",
+      "pos": "DEF",
       "club": "LEE",
-      "price": 6.4,
-      "owned": 26.6
+      "price": 4.9,
+      "owned": 11.8
      },
      "gain": 2.4,
      "is_hit": false,
      "reason": "+2.4 xPts over the rest of the plan"
     },
     {
-     "gw": 17,
+     "gw": 18,
      "out": {
-      "id": 166,
-      "name": "N.Jackson",
+      "id": 379,
+      "name": "Isak",
       "pos": "FWD",
-      "club": "AVL",
-      "price": 7.1
+      "club": "LIV",
+      "price": 9.3
      },
      "in": {
-      "id": 249,
-      "name": "Barry",
+      "id": 346,
+      "name": "Calvert-Lewin",
       "pos": "FWD",
-      "club": "EVE",
-      "price": 5.7,
-      "owned": 11.4
+      "club": "LEE",
+      "price": 6.4,
+      "owned": 26.8
      },
-     "gain": 6.0,
+     "gain": 1.2,
      "is_hit": false,
-     "reason": "+6.0 xPts over the rest of the plan"
+     "reason": "+1.2 xPts over the rest of the plan"
     },
     {
-     "gw": 18,
+     "gw": 19,
      "out": {
       "id": 391,
       "name": "Gvardiol",
@@ -4905,11 +4932,11 @@
       "pos": "DEF",
       "club": "ARS",
       "price": 8.3,
-      "owned": 29.5
+      "owned": 29.6
      },
-     "gain": 3.7,
+     "gain": 2.4,
      "is_hit": false,
-     "reason": "+3.7 xPts over the rest of the plan"
+     "reason": "+2.4 xPts over the rest of the plan"
     }
    ],
    "ft_sequence": [
@@ -4919,7 +4946,141 @@
      "used": 1,
      "rolled": false,
      "hits": 0,
-     "xi_xpts": 57.6
+     "xi_xpts": 59.5
+    },
+    {
+     "gw": 17,
+     "ft_avail": 1,
+     "used": 0,
+     "rolled": true,
+     "hits": 0,
+     "xi_xpts": 52.9
+    },
+    {
+     "gw": 18,
+     "ft_avail": 2,
+     "used": 2,
+     "rolled": false,
+     "hits": 0,
+     "xi_xpts": 52.3
+    },
+    {
+     "gw": 19,
+     "ft_avail": 1,
+     "used": 1,
+     "rolled": false,
+     "hits": 0,
+     "xi_xpts": 59.0
+    },
+    {
+     "gw": 20,
+     "ft_avail": 1,
+     "used": 0,
+     "rolled": true,
+     "hits": 0,
+     "xi_xpts": 53.6
+    }
+   ],
+   "summary": "4 transfers over GW16\u201320: +10.6 xPts against making none",
+   "gain": 10.6,
+   "points": 277.3,
+   "roll_points": 266.7
+  },
+  "alternative": {
+   "moves": [
+    {
+     "gw": 16,
+     "out": {
+      "id": 112,
+      "name": "Van Hecke",
+      "pos": "DEF",
+      "club": "TOT",
+      "price": 5.3
+     },
+     "in": {
+      "id": 330,
+      "name": "Bogle",
+      "pos": "DEF",
+      "club": "LEE",
+      "price": 4.9,
+      "owned": 11.8
+     },
+     "gain": 3.4,
+     "is_hit": false,
+     "reason": "+3.4 xPts over the rest of the plan"
+    },
+    {
+     "gw": 17,
+     "out": {
+      "id": 68,
+      "name": "Tavernier",
+      "pos": "MID",
+      "club": "BOU",
+      "price": 6.9
+     },
+     "in": {
+      "id": 15,
+      "name": "\u00d8degaard",
+      "pos": "MID",
+      "club": "ARS",
+      "price": 6.6,
+      "owned": 16.2
+     },
+     "gain": 4.6,
+     "is_hit": false,
+     "reason": "+4.6 xPts over the rest of the plan"
+    },
+    {
+     "gw": 19,
+     "out": {
+      "id": 166,
+      "name": "N.Jackson",
+      "pos": "FWD",
+      "club": "AVL",
+      "price": 7.1
+     },
+     "in": {
+      "id": 346,
+      "name": "Calvert-Lewin",
+      "pos": "FWD",
+      "club": "LEE",
+      "price": 6.4,
+      "owned": 26.8
+     },
+     "gain": 1.5,
+     "is_hit": false,
+     "reason": "+1.5 xPts over the rest of the plan"
+    },
+    {
+     "gw": 19,
+     "out": {
+      "id": 176,
+      "name": "Dasilva",
+      "pos": "DEF",
+      "club": "COV",
+      "price": 4.0
+     },
+     "in": {
+      "id": 469,
+      "name": "N.Williams",
+      "pos": "DEF",
+      "club": "NFO",
+      "price": 4.8,
+      "owned": 4.4
+     },
+     "gain": 1.2,
+     "is_hit": false,
+     "reason": "+1.2 xPts over the rest of the plan"
+    }
+   ],
+   "ft_sequence": [
+    {
+     "gw": 16,
+     "ft_avail": 1,
+     "used": 1,
+     "rolled": false,
+     "hits": 0,
+     "xi_xpts": 58.7
     },
     {
      "gw": 17,
@@ -4927,37 +5088,37 @@
      "used": 1,
      "rolled": false,
      "hits": 0,
-     "xi_xpts": 53.0
+     "xi_xpts": 52.9
     },
     {
      "gw": 18,
      "ft_avail": 1,
-     "used": 1,
-     "rolled": false,
+     "used": 0,
+     "rolled": true,
      "hits": 0,
-     "xi_xpts": 53.0
+     "xi_xpts": 51.6
     },
     {
      "gw": 19,
+     "ft_avail": 2,
+     "used": 2,
+     "rolled": false,
+     "hits": 0,
+     "xi_xpts": 58.9
+    },
+    {
+     "gw": 20,
      "ft_avail": 1,
      "used": 0,
      "rolled": true,
      "hits": 0,
-     "xi_xpts": 56.9
-    },
-    {
-     "gw": 20,
-     "ft_avail": 2,
-     "used": 0,
-     "rolled": true,
-     "hits": 0,
-     "xi_xpts": 53.2
+     "xi_xpts": 53.0
     }
    ],
-   "summary": "3 transfers over GW16\u201320: +11.6 xPts against making none",
-   "gain": 11.6,
-   "points": 273.7,
-   "roll_points": 262.1
+   "summary": "4 transfers over GW16\u201320: +8.5 xPts against making none",
+   "gain": 8.5,
+   "points": 275.1,
+   "roll_points": 266.7
   }
  },
  "chips": {
@@ -4972,72 +5133,613 @@
   "chips": [
    {
     "chip": "Free Hit",
-    "play_gw": 17,
+    "play_gw": 19,
     "play_now": false,
     "consider_gw": null,
-    "why": "worth most in GW17 (+4.7 xPts) of the gameweeks left before it expires after GW19.",
+    "why": "worth most in GW19 (+5.7 xPts) of the gameweeks left before it expires after GW19.",
     "gains": {
-     "16": 3.4,
-     "17": 4.7,
-     "18": 3.8,
-     "19": 4.4
+     "16": 2.7,
+     "17": 3.0,
+     "18": 3.2,
+     "19": 5.7
     }
    }
   ],
   "wildcard_squad": []
  },
- "shortlists": [],
+ "shortlists": [
+  {
+   "out": {
+    "id": 112,
+    "name": "Van Hecke",
+    "pos": "DEF",
+    "club": "TOT",
+    "price": 5.3,
+    "owned": 23.2,
+    "form": 3.0,
+    "score": 7.49,
+    "fixtures": [
+     {
+      "gw": 16,
+      "opp": "LIV",
+      "home": false,
+      "fdr": 4
+     },
+     {
+      "gw": 17,
+      "opp": "BOU",
+      "home": true,
+      "fdr": 3
+     },
+     {
+      "gw": 18,
+      "opp": "BHA",
+      "home": true,
+      "fdr": 4
+     },
+     {
+      "gw": 19,
+      "opp": "MCI",
+      "home": false,
+      "fdr": 5
+     },
+     {
+      "gw": 20,
+      "opp": "FUL",
+      "home": false,
+      "fdr": 2
+     }
+    ],
+    "sell": 5.1,
+    "status": "d",
+    "news": "Illness - 75% chance of playing"
+   },
+   "budget": 5.1,
+   "ranked_by": "xPts",
+   "options": [
+    {
+     "id": 330,
+     "name": "Bogle",
+     "pos": "DEF",
+     "club": "LEE",
+     "price": 4.9,
+     "owned": 11.8,
+     "form": 3.4,
+     "score": 19.24,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "FUL",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "AVL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "HUL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "EVE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "MCI",
+       "home": true,
+       "fdr": 4
+      }
+     ],
+     "gain": 11.75
+    },
+    {
+     "id": 469,
+     "name": "N.Williams",
+     "pos": "DEF",
+     "club": "NFO",
+     "price": 4.8,
+     "owned": 4.4,
+     "form": 2.2,
+     "score": 17.8,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "EVE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 17,
+       "opp": "MUN",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "NEW",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "FUL",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 20,
+       "opp": "HUL",
+       "home": true,
+       "fdr": 3
+      }
+     ],
+     "gain": 10.31
+    },
+    {
+     "id": 332,
+     "name": "Justin",
+     "pos": "DEF",
+     "club": "LEE",
+     "price": 4.6,
+     "owned": 3.3,
+     "form": 3.4,
+     "score": 17.4,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "FUL",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "AVL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "HUL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "EVE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "MCI",
+       "home": true,
+       "fdr": 4
+      }
+     ],
+     "gain": 9.91
+    }
+   ]
+  },
+  {
+   "out": {
+    "id": 176,
+    "name": "Dasilva",
+    "pos": "DEF",
+    "club": "COV",
+    "price": 4.0,
+    "owned": 1.1,
+    "form": 0.4,
+    "score": 8.88,
+    "fixtures": [
+     {
+      "gw": 16,
+      "opp": "BOU",
+      "home": false,
+      "fdr": 3
+     },
+     {
+      "gw": 17,
+      "opp": "CHE",
+      "home": true,
+      "fdr": 3
+     },
+     {
+      "gw": 18,
+      "opp": "BRE",
+      "home": true,
+      "fdr": 3
+     },
+     {
+      "gw": 19,
+      "opp": "LIV",
+      "home": false,
+      "fdr": 4
+     },
+     {
+      "gw": 20,
+      "opp": "IPS",
+      "home": false,
+      "fdr": 2
+     }
+    ],
+    "sell": 4.0,
+    "status": "a",
+    "news": ""
+   },
+   "budget": 4.0,
+   "ranked_by": "xPts",
+   "options": [
+    {
+     "id": 539,
+     "name": "O'Nien",
+     "pos": "DEF",
+     "club": "SUN",
+     "price": 3.9,
+     "owned": 2.8,
+     "form": 5.6,
+     "score": 16.11,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "CRY",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "EVE",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "MUN",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "HUL",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "LIV",
+       "home": true,
+       "fdr": 4
+      }
+     ],
+     "gain": 7.23
+    },
+    {
+     "id": 305,
+     "name": "Davis",
+     "pos": "DEF",
+     "club": "IPS",
+     "price": 4.0,
+     "owned": 5.4,
+     "form": 2.6,
+     "score": 14.25,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "BHA",
+       "home": false,
+       "fdr": 4
+      },
+      {
+       "gw": 17,
+       "opp": "BRE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "CHE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "ARS",
+       "home": false,
+       "fdr": 5
+      },
+      {
+       "gw": 20,
+       "opp": "COV",
+       "home": true,
+       "fdr": 2
+      }
+     ],
+     "gain": 5.37
+    },
+    {
+     "id": 277,
+     "name": "Egan",
+     "pos": "DEF",
+     "club": "HUL",
+     "price": 3.9,
+     "owned": 5.1,
+     "form": 3.0,
+     "score": 12.67,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "MCI",
+       "home": false,
+       "fdr": 5
+      },
+      {
+       "gw": 17,
+       "opp": "LIV",
+       "home": true,
+       "fdr": 4
+      },
+      {
+       "gw": 18,
+       "opp": "LEE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "SUN",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "NFO",
+       "home": false,
+       "fdr": 3
+      }
+     ],
+     "gain": 3.79
+    }
+   ]
+  },
+  {
+   "out": {
+    "id": 391,
+    "name": "Gvardiol",
+    "pos": "DEF",
+    "club": "MCI",
+    "price": 5.5,
+    "owned": 17.5,
+    "form": 3.4,
+    "score": 17.38,
+    "fixtures": [
+     {
+      "gw": 16,
+      "opp": "HUL",
+      "home": true,
+      "fdr": 3
+     },
+     {
+      "gw": 17,
+      "opp": "NEW",
+      "home": false,
+      "fdr": 3
+     },
+     {
+      "gw": 18,
+      "opp": "EVE",
+      "home": false,
+      "fdr": 3
+     },
+     {
+      "gw": 19,
+      "opp": "TOT",
+      "home": true,
+      "fdr": 3
+     },
+     {
+      "gw": 20,
+      "opp": "LEE",
+      "home": false,
+      "fdr": 4
+     }
+    ],
+    "sell": 5.5,
+    "status": "a",
+    "news": ""
+   },
+   "budget": 5.5,
+   "ranked_by": "xPts",
+   "options": [
+    {
+     "id": 504,
+     "name": "Vuskovic",
+     "pos": "DEF",
+     "club": "BHA",
+     "price": 5.5,
+     "owned": 13.7,
+     "form": 3.8,
+     "score": 20.22,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "IPS",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "FUL",
+       "home": false,
+       "fdr": 2
+      },
+      {
+       "gw": 18,
+       "opp": "TOT",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "MUN",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 20,
+       "opp": "BOU",
+       "home": true,
+       "fdr": 3
+      }
+     ],
+     "gain": 2.84
+    },
+    {
+     "id": 330,
+     "name": "Bogle",
+     "pos": "DEF",
+     "club": "LEE",
+     "price": 4.9,
+     "owned": 11.8,
+     "form": 3.4,
+     "score": 19.24,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "FUL",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "AVL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "HUL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "EVE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "MCI",
+       "home": true,
+       "fdr": 4
+      }
+     ],
+     "gain": 1.86
+    },
+    {
+     "id": 334,
+     "name": "Muharemovi\u0107",
+     "pos": "DEF",
+     "club": "LEE",
+     "price": 5.4,
+     "owned": 13.2,
+     "form": 4.6,
+     "score": 18.96,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "FUL",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "AVL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "HUL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "EVE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "MCI",
+       "home": true,
+       "fdr": 4
+      }
+     ],
+     "gain": 1.58
+    }
+   ]
+  }
+ ],
  "incoming": [
   {
-   "id": 346,
-   "name": "Calvert-Lewin",
-   "pos": "FWD",
-   "club": "LEE",
-   "price": 6.4,
-   "sell": 6.4,
+   "id": 15,
+   "name": "\u00d8degaard",
+   "pos": "MID",
+   "club": "ARS",
+   "price": 6.6,
+   "sell": 6.6,
    "bought": null,
-   "form": 6.6,
-   "ppg": 4.8,
-   "xgi90": 0.57,
-   "owned": 26.6,
+   "form": 5.0,
+   "ppg": 5.0,
+   "xgi90": 0.55,
+   "owned": 16.2,
    "status": "a",
-   "fdr": 3,
+   "fdr": 2.2,
    "fixtures": [
     {
      "gw": 16,
-     "opp": "FUL",
+     "opp": "MUN",
      "home": true,
      "fdr": 2
     },
     {
      "gw": 17,
-     "opp": "AVL",
+     "opp": "CRY",
      "home": false,
-     "fdr": 3
+     "fdr": 2
     },
     {
      "gw": 18,
-     "opp": "HUL",
+     "opp": "FUL",
      "home": false,
-     "fdr": 3
+     "fdr": 2
     },
     {
      "gw": 19,
-     "opp": "EVE",
+     "opp": "IPS",
      "home": true,
-     "fdr": 3
+     "fdr": 2
     },
     {
      "gw": 20,
-     "opp": "MCI",
+     "opp": "BRE",
      "home": true,
-     "fdr": 4
+     "fdr": 3
     }
    ],
-   "score": 71.6,
-   "captain_score": 71.2,
-   "xpts": 4.75,
-   "xpts_horizon": 23.55
+   "score": 70.5,
+   "captain_score": 62.9,
+   "xpts": 5.31,
+   "xpts_horizon": 24.75
   }
  ],
  "all_players": {

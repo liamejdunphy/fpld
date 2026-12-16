@@ -1,6 +1,6 @@
 ## GW15 board report
 
-**64 pts** (bench 6, hits 0)
+**67 pts** (bench 3, hits 0)
 
 ### The league after GW15
 
@@ -28,7 +28,7 @@
 
 _A plus is points in your favour. A player counts for you when he was in your XI and not theirs, against you the other way round; points you both had cancel out._
 
-**Title chance: 56%**, from 55% a week ago (top two 86%).
+**Title chance: 57%**, from 55% a week ago (top two 86%).
 
 ### Your decisions
 
@@ -36,9 +36,8 @@ _A plus is points in your favour. A player counts for you when he was in your XI
 **Vice:** De Cuyper — 2pts
 **Best captain would have been:** N.Jackson (20pts, +28pts swing)
 
-**Bench leak:** 6pts left on the bench
+**Bench leak:** 3pts left on the bench
 - Tavernier: 2pts (bench 2)
-- Gvardiol: 3pts (bench 3)
 - Dasilva: 1pts (bench 4)
 
 **Transfers:** 1 made (free)
@@ -46,7 +45,7 @@ _A plus is points in your favour. A player counts for you when he was in your XI
 
 ### How the brief's call did, and the staff's
 
-- **Whole week: the brief's call would have scored 67, you scored 64** (following it was worth +3). Its transfers, XI, bench order and captain, with auto-subs (1 made) and hits.
+- **Whole week: the brief's call would have scored 67, you scored 67** (level). Its transfers, XI, bench order and captain, with auto-subs (1 made) and hits.
 - Captain: you and the brief both had Haaland (6pts).
 - Transfer: brief said roll.
 - Staff (fpld-coach[bot]): captain Haaland (6pts) — agreed with the brief.
