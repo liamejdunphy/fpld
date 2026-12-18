@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   // In play from a deadline to the last whistle; the switch in the header changes it for the visit.
   return (
-    <html lang="en-GB" data-skin="touchline" data-view={loadLive()?.status === "in_play" ? "live" : "next"} suppressHydrationWarning>
+    <html lang="en-GB" data-skin="ninetyeight" data-view={loadLive()?.status === "in_play" ? "live" : "next"} suppressHydrationWarning>
       <head>
         {/* The look chosen on this device, set before the first paint so the page doesn't flash the default. */}
         <script dangerouslySetInnerHTML={{ __html: `try{var s=localStorage.getItem("fpld-skin");if(s==="touchline"||s==="ninetyeight")document.documentElement.dataset.skin=s}catch(e){}` }} />

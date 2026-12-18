@@ -1,4 +1,4 @@
-/* Every colour and face is a variable under data-skin, so a skin is a block of variables plus a few shapes. Touchline is the default; "ninetyeight" is at the end. */
+/* Every colour and face is a variable under data-skin, so a skin is a block of variables plus a few shapes. "ninetyeight" ('98) is the default and is at the end; Touchline is the fallback block here. */
 :root, :root[data-skin="touchline"] {
   --ground: #0b1f4d; --panel: #12306e; --panel-deep: #061233; --panel-note: #0e2659;
   --edge-light: #5c86e0; --edge-dark: #061233; --button: #1b418f; --button-hover: #2a56b5; --button-edge: #7fa4f0;
