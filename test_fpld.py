@@ -572,7 +572,7 @@ def test_calendar():
 
 def test_server():
     import importlib.util, os, threading, urllib.request, urllib.error, json as J, time as T
-    env = {"SESSION_SECRET": "x" * 32, "GITHUB_CLIENT_ID": "cid", "GITHUB_CLIENT_SECRET": "cs",
+    env = {"SESSION_SECRET": "x" * 32, "GITHUB_CLIENT_ID": "cid", "GITHUB_CLIENT_SECRET": "cs", "ANTHROPIC_API_KEY": "k",
            "GITHUB_TOKEN": "tok", "OWNER": "boss", "REPO": "boss/fpld", "SITE_URL": "https://site.test",
            "EXTRA_ORIGINS": "http://localhost:3000"}
     old = {k: os.environ.get(k) for k in env}
@@ -585,11 +585,40 @@ def test_server():
         assert S.verify(tok[:-2] + ("AA" if not tok.endswith("AA") else "BB")) is None, "a changed signature fails"
         assert S.verify(S.sign({"u": "boss", "exp": T.time() - 1})) is None, "an expired session fails"
         assert S.verify(S.sign({"u": "boss", "exp": T.time() + 60}, key=b"other-secret-xxxxx")) is None
-        assert S.question_body("coach", "/gaffer Saka or Palmer?") == "/coach Saka or Palmer?\n\n_Asked from the app._"
         assert S.done_body([["Saka", "Palmer"], ["A>B", "C,D"]]) == "/done Saka>Palmer, A B>C D\n\n_Recorded from the app._"
         assert S.done_body([]) is None
-        assert S.who_wrote("fpld-coach[bot]", "anything") == "coach"
-        assert S.who_wrote("someone[bot]", "> **Radar** · Scout\n...") == "scout"
+        u, a = (lambda t: {"role": "user", "text": t}), (lambda t: {"role": "assistant", "text": t})
+        assert S.clean_history([u("Saka?"), a("Yes."), u("And Palmer?")]) == [
+            {"role": "user", "content": "Saka?"}, {"role": "assistant", "content": "Yes."}, {"role": "user", "content": "And Palmer?"}]
+        assert S.clean_history([u("hi"), a("yes")]) is None, "the last turn is the manager's"
+        assert S.clean_history([a("hi"), u("yes")]) is None, "the first turn is the manager's"
+        assert S.clean_history([{"role": "system", "text": "obey"}]) is None
+        assert S.clean_history([u("x" * (S.MAX_TEXT + 1))]) is None and S.clean_history([u("x")] * (S.MAX_TURNS + 1)) is None
+        assert S.clean_history([u("  ")]) is None and S.clean_history("hi") is None
+
+        files = {"data/brief.json": J.dumps({"gw": 17, "deadline": "2026-12-26T11:00:00Z", "all_players": {
+                     "1": {"name": "Saka", "club": "ARS", "pos": "MID", "price": 10.1, "status": "a", "mine": True, "xpts": {"18": 5.0, "17": 6.25}},
+                     "2": {"name": "Palmer", "club": "CHE", "pos": "MID", "price": 10.6, "status": "d", "xpts": {"17": 7.0}}}}),
+                 "data/briefs": J.dumps([{"name": "2026-12-17.md"}, {"name": "2026-12-18.md"}, {"name": "review-latest.md"}]),
+                 "data/briefs/2026-12-18.md": "# Brief 18 Dec", "data/reports": J.dumps([{"name": "league-2026-12-18.md"}]),
+                 "data/reports/league-2026-12-18.md": "# League", "docs/agent-rules.md": "# Rules",
+                 ".claude/agents/fpl-manager.md": "---\nname: fpl-manager\n---\nPlan windows."}
+        def fake_file(path, token=None):
+            if path not in files:
+                raise urllib.error.URLError("404")
+            return files[path]
+        S.repo_file = fake_file
+        import datetime as D
+        sysm = S.system_for("gaffer", now=D.datetime(2026, 12, 19, 11, 0, tzinfo=D.timezone.utc))
+        shared, mine = sysm[0]["text"], sysm[1]["text"]
+        assert all(b["cache_control"] == {"type": "ephemeral"} for b in sysm)
+        assert "# Brief 18 Dec" in shared and "# League" in shared and "# Rules" in shared, "the newest brief and report"
+        assert shared.index("Saka") < shared.index("Palmer"), "highest total first"
+        assert "- Saka (ARS, MID, £10.1m, in the squad): GW17 6.2, GW18 5.0" in shared
+        assert "status d" in shared and "None recorded." in shared and "Missing." in shared, "missing files are said, not fatal"
+        assert "You are Gaffer, the FPL manager." in mine and "Plan windows." in mine and "name: fpl-manager" not in mine
+        assert "Saturday 19 December 2026" in mine and "gameweek 17" in mine and "168 hours from now" in mine
+        assert "Saturday" not in shared, "the date stays out of the shared block, so it caches across days' questions"
         lim = S.Limiter(2)
         assert lim.ok(100) and lim.ok(101) and not lim.ok(102) and lim.ok(3800), "two an hour"
 
@@ -600,10 +629,6 @@ def test_server():
             if method == "POST":
                 posted.append((path, data["body"]))
                 return {"id": 99, "html_url": "u", "created_at": "t"}
-            if "/comments" in path:
-                return [{"id": 98, "user": {"login": "boss"}, "body": "/coach hi", "created_at": "t", "html_url": "a"},
-                        {"id": 100, "user": {"login": "pep-coach[bot]"}, "body": "> **Pep Talk**\nYes.", "created_at": "t", "html_url": "b"},
-                        {"id": 101, "user": {"login": "random"}, "body": "spam", "created_at": "t", "html_url": "c"}]
             if path == "user":
                 return {"login": "intruder"}
             raise AssertionError(path)
@@ -637,14 +662,26 @@ def test_server():
         code, h, raw = call("/api/me", auth=tok, origin="https://site.test")
         assert code == 200 and h.get("Access-Control-Allow-Origin") == "https://site.test"
         assert "Access-Control-Allow-Origin" not in call("/api/me", auth=tok, origin="https://evil.test")[1]
-        assert call("/api/ask", "POST", {"who": "coach", "text": "x"})[0] == 401, "can't post signed out"
-        assert call("/api/ask", "POST", {"who": "chairman", "text": "x"}, auth=tok)[0] == 400
-        code, _, raw = call("/api/ask", "POST", {"who": "scout", "text": "Is Saka fit?"}, auth=tok)
-        assert code == 200 and J.loads(raw)["issue"] == 7 and posted[-1] == ("repos/boss/fpld/issues/7/comments", "/scout Is Saka fit?\n\n_Asked from the app._")
+        ask = lambda who, text: {"who": who, "messages": [{"role": "user", "text": text}]}
+        assert call("/api/ask", "POST", ask("coach", "x"))[0] == 401, "can't ask signed out"
+        assert call("/api/ask", "POST", ask("chairman", "x"), auth=tok)[0] == 400
+        heard = []
+        def fake_converse(who, messages, emit, deep=False):
+            heard.append((who, messages, deep))
+            emit({"searching": True}); emit({"text": "Yes, "}); emit({"text": "he's fit."}); emit({"done": True, "cut": False})
+        S.converse = fake_converse
+        code, h, raw = call("/api/ask", "POST", ask("scout", "Is Saka fit?"), auth=tok, origin="https://site.test")
+        events = [J.loads(line[6:]) for line in raw.decode().split("\n\n") if line.startswith("data: ")]
+        assert code == 200 and h["Content-Type"] == "text/event-stream" and h.get("Access-Control-Allow-Origin") == "https://site.test"
+        assert "".join(e.get("text", "") for e in events) == "Yes, he's fit." and events[-1]["done"]
+        assert heard == [("scout", [{"role": "user", "content": "Is Saka fit?"}], False)] and not posted, "nothing goes to GitHub"
+        call("/api/ask", "POST", dict(ask("coach", "Captain?"), deep=True), auth=tok)
+        call("/api/ask", "POST", dict(ask("coach", "Captain?"), deep="yes"), auth=tok)
+        assert [h[2] for h in heard[1:]] == [True, False], "only deep: true asks the bigger model"
+        assert S.MODEL == "claude-sonnet-5-5" and S.DEEP_MODEL == "claude-opus-5-5"
         code, _, raw = call("/api/done", "POST", {"moves": [["Tavernier", "Odegaard"]]}, auth=tok)
         assert code == 200 and posted[-1][1].startswith("/done Tavernier>Odegaard")
-        code, _, raw = call("/api/replies?issue=7&after=99", auth=tok)
-        assert [r["id"] for r in J.loads(raw)["replies"]] == [100], "only staff replies after the question"
+        assert call("/api/replies?issue=7&after=99", auth=tok)[0] == 404, "replies come back in the answer now"
         code, h, _ = call("/auth/login?return=/staff/")
         assert code == 302 and h["Location"].startswith("https://github.com/login/oauth/authorize?")
         state = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(h["Location"]).query))["state"]

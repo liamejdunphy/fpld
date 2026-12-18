@@ -56,7 +56,7 @@ export default function Office() {
           {notes.length
             ? <Paged per={1} rows={notes.map((n, i) => <StaffLine key={i} who={n.who} when={n.when} text={n.text} url={n.url} />)} />
             : <div className="empty">No staff reports on file yet.</div>}
-          <div className="soft foot">Ask on the brief issue: /coach, /scout, /gaffer, /analyst, /quant.</div>
+          <div className="soft foot">Ask them in the Staff room, or on the brief issue with /coach, /scout, /gaffer, /analyst or /quant.</div>
         </Panel>
       </div>
     </Shell>

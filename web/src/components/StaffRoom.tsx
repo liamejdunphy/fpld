@@ -1,18 +1,19 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Avatar, STAFF } from "./Staff";
 import type { StaffNote } from "@/lib/brief";
 import { blocks, question, search, span, strong, whatIf, type Pick } from "@/lib/whatif";
 
 type Who = StaffNote["who"];
-type Reply = { id: number; who: Who; at: string; url: string; body: string };
-type Asked = { id: number; issue: number; who: Who; text: string; at: string; url: string; replies: Reply[] };
+type Line = { role: "user" | "assistant"; text: string; deep?: boolean };
+/** One conversation with one member of staff. Kept on the device; the server keeps nothing. */
+type Thread = { id: number; who: Who; lines: Line[] };
 
 /** The Railway service's address, fixed when the site is built. Without it the room is read-only for everyone. */
 const API = (process.env.NEXT_PUBLIC_FPLD_API ?? "").replace(/\/$/, "");
-const SESSION = "fpld-session", TALK = "fpld-talk";
+const SESSION = "fpld-session", TALK = "fpld-talk-2"; // conversations; "fpld-talk" held the GitHub-era questions
 const WHO: Who[] = ["coach", "gaffer", "scout", "analyst", "quant"];
-const POLL_MS = 20000, POLL_FOR_MS = 25 * 60000;
+const KEEP = 8, MAX_LINES = 16;
 
 /** The session the sign-in left in the address, or the one kept on this device. */
 function takeSession(): string | null {
@@ -36,6 +37,39 @@ async function call<T>(path: string, session: string, body?: unknown): Promise<T
   return data as T;
 }
 
+type Event = { text?: string; searching?: boolean; done?: boolean; cut?: boolean; error?: string };
+
+/** Ask, and hand each piece of the answer to onEvent as it arrives (server-sent events). */
+async function ask(session: string, who: Who, lines: Line[], deep: boolean, onEvent: (e: Event) => void) {
+  const r = await fetch(API + "/api/ask", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${session}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ who, deep, messages: lines.map(({ role, text }) => ({ role, text })) }),
+  });
+  if (!r.ok || !r.body) {
+    const data = await r.json().catch(() => ({}));
+    throw Object.assign(new Error(data.error ?? `error ${r.status}`), { status: r.status });
+  }
+  const reader = r.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let cut;
+    while ((cut = buf.indexOf("\n\n")) >= 0) {
+      const chunk = buf.slice(0, cut); buf = buf.slice(cut + 2);
+      if (chunk.startsWith("data: ")) try { onEvent(JSON.parse(chunk.slice(6))); } catch { /* a broken line */ }
+    }
+  }
+}
+
+function Said({ text }: { text: string }) {
+  return <>{blocks(text).map((b, i) => b.kind === "ul"
+    ? <ul key={i}>{b.items.map((t, j) => <li key={j}>{strong(t).map(([s, bold], k) => bold ? <strong key={k}>{s}</strong> : s)}</li>)}</ul>
+    : <p key={i} className={b.kind === "h" ? "accent" : undefined}>{strong(b.text).map(([s, bold], k) => bold ? <strong key={k}>{s}</strong> : s)}</p>)}</>;
+}
+
 export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: Pick[]; players: Pick[]; weeks: number[]; bank: number | null; publicView: ReactNode }) {
   const [session, setSession] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -46,18 +80,21 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
   const [captain, setCaptain] = useState<number | 0>(0);
   const [who, setWho] = useState<Who>("coach");
   const [text, setText] = useState("");
-  const [talk, setTalk] = useState<Asked[]>([]);
+  const [talk, setTalk] = useState<Thread[]>([]);
+  const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [deep, setDeep] = useState(false);
   const [note, setNote] = useState("");
 
   useEffect(() => {
     const s = takeSession();
     setSession(s);
-    try { setTalk(JSON.parse(localStorage.getItem(TALK) ?? "[]")); } catch { /* nothing kept */ }
+    try { localStorage.removeItem("fpld-talk"); setTalk((JSON.parse(localStorage.getItem(TALK) ?? "[]") as Thread[]).filter((t) => Array.isArray(t.lines))); } catch { /* nothing kept */ }
     setReady(true);
     if (s && API) call("/api/me", s).catch((e) => { if (e.status === 401) { localStorage.removeItem(SESSION); setSession(null); } });
   }, []);
-  useEffect(() => { if (ready) try { localStorage.setItem(TALK, JSON.stringify(talk.slice(0, 12))); } catch { /* full */ } }, [talk, ready]);
+  useEffect(() => { if (ready) try { localStorage.setItem(TALK, JSON.stringify(talk.slice(0, KEEP))); } catch { /* full */ } }, [talk, ready]);
 
   const byId = useMemo(() => new Map([...squad, ...players].map((p) => [p.id, p])), [squad, players]);
   const owned = useMemo(() => new Set(squad.map((p) => p.id)), [squad]);
@@ -67,30 +104,33 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
   const capName = captain ? byId.get(captain)?.name ?? null : null;
   const draft = question(w, capName, text);
 
-  // Ask for the staff's replies until each question has its answer, or it has been long enough.
-  const poll = useCallback(async () => {
-    if (!session) return;
-    const open = talk.filter((a) => !a.replies.some((r) => r.who === a.who) && Date.now() - Date.parse(a.at) < POLL_FOR_MS);
-    if (!open.length) return;
-    for (const a of open) {
-      try {
-        const { replies } = await call<{ replies: Reply[] }>(`/api/replies?issue=${a.issue}&after=${a.id}`, session);
-        if (replies.length) setTalk((t) => t.map((x) => (x.id === a.id ? { ...x, replies: replies.filter((r) => r.who === a.who).slice(0, 1) } : x)));
-      } catch { /* try again next time */ }
-    }
-  }, [session, talk]);
-  useEffect(() => { const t = setInterval(poll, POLL_MS); return () => clearInterval(t); }, [poll]);
+  // A follow-up goes to the open conversation when it is with the same member of staff; otherwise a new one starts.
+  const current = talk.find((t) => t.id === open && t.who === who) ?? null;
+  const full = !!current && current.lines.length >= MAX_LINES - 1;
+  // The first question carries the what-if numbers; a follow-up is just what you type.
+  const outgoing = current ? text.trim() : draft;
 
-  async function ask() {
-    if (!session || !draft.trim()) return;
-    setBusy(true); setNote("");
+  async function send() {
+    if (!session || !outgoing.trim() || busy || full) return;
+    const id = current?.id ?? Date.now();
+    const lines: Line[] = [...(current?.lines ?? []), { role: "user", text: outgoing }];
+    const put = (ls: Line[]) => setTalk((t) => [{ id, who, lines: ls }, ...t.filter((x) => x.id !== id)].slice(0, KEEP));
+    put(lines); setOpen(id); setText(""); setBusy(true); setNote("");
+    let said = "";
     try {
-      const r = await call<{ issue: number; id: number; url: string; at: string }>("/api/ask", session, { who, text: draft });
-      setTalk((t) => [{ ...r, who, text: draft, at: new Date().toISOString(), replies: [] }, ...t]);
-      setText("");
-      setNote(`Sent to ${STAFF[who].name}. Replies take a few minutes.`);
-    } catch (e) { setNote(`Not sent: ${(e as Error).message}.`); }
-    setBusy(false);
+      await ask(session, who, lines, deep, (e) => {
+        if (e.searching) setSearching(true);
+        if (e.text) { setSearching(false); said += e.text; put([...lines, { role: "assistant", text: said, deep }]); }
+        if (e.cut) setNote("The answer was cut off at its length limit.");
+        if (e.error) throw new Error(e.error);
+      });
+      if (!said) throw new Error("no answer came back");
+    } catch (e) {
+      setNote(`${said ? "The answer stopped" : "Not answered"}: ${(e as Error).message}.`);
+      if (!said) put(lines.slice(0, -1).length ? lines.slice(0, -1) : []);
+      if (!said) setText(current ? outgoing : text);
+    }
+    setSearching(false); setBusy(false); setDeep(false);
   }
 
   async function done() {
@@ -133,13 +173,13 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
           {found.map((p) => <button key={p.id} type="button" className="chip" onClick={() => { setIns([...ins, p.id]); setQ(""); }}>+ {p.name} <span className="soft">{p.club} £{p.price.toFixed(1)}m</span></button>)}
         </div>
         {w.rows.length ? (
-          <table className="t room-t">
-            <thead><tr><th scope="col">PLAYER</th><th scope="col" className="r">£M</th>{span_.map((g) => <th scope="col" className="r" key={g}>GW{g}</th>)}<th scope="col" className="r">TOTAL</th></tr></thead>
+          <div className="room-wrap"><table className="t room-t">
+            <thead><tr><th scope="col">PLAYER</th><th scope="col" className="r phonecut">£M</th>{span_.map((g) => <th scope="col" className="r" key={g}><span className="phonecut">GW</span>{g}</th>)}<th scope="col" className="r">T<span className="phonecut">OTAL</span></th></tr></thead>
             <tbody>{w.rows.map((r) => (
               <tr key={r.side + r.id}><th scope="row"><span className={r.side === "out" ? "bad" : "good"}>{r.side === "out" ? "−" : "+"}</span> {r.name} <span className="soft">{r.club}</span></th>
-                <td className="r">{r.cost.toFixed(1)}</td>{span_.map((g) => <td className="r" key={g}>{(r.xpts[String(g)] ?? 0).toFixed(1)}</td>)}<td className="r">{r.total.toFixed(1)}</td></tr>
+                <td className="r phonecut">{r.cost.toFixed(1)}</td>{span_.map((g) => <td className="r" key={g}>{(r.xpts[String(g)] ?? 0).toFixed(1)}</td>)}<td className="r">{r.total.toFixed(1)}</td></tr>
             ))}</tbody>
-          </table>
+          </table></div>
         ) : <div className="soft room-gap">Pick players to see the model&apos;s expected points.</div>}
         {outs.length && ins.length ? (
           <div className="room-gap"><span className={w.gain >= 0 ? "good" : "bad"}>{w.gain >= 0 ? "+" : ""}{w.gain.toFixed(1)} xPts</span>
@@ -158,23 +198,24 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
             {[...squad.filter((p) => !outs.includes(p.id)), ...ins.map((i) => byId.get(i)!).filter(Boolean)].map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
-        <textarea className="field" rows={2} placeholder="Your question, e.g. worth it before the double?" value={text} onChange={(e) => setText(e.target.value)} aria-label="Question" />
+        <textarea className="field" rows={2} placeholder={current ? `Reply to ${STAFF[who].name}` : "Your question, e.g. worth it before the double?"} value={text} onChange={(e) => setText(e.target.value)} aria-label="Question" />
         <div className="btns room-gap">
-          <button type="button" className="tab" onClick={ask} disabled={busy || !draft.trim()}>ASK {STAFF[who].name}</button>
+          <button type="button" className="tab" onClick={send} disabled={busy || full || !outgoing.trim()}>{current ? "REPLY" : `ASK ${STAFF[who].name}`}</button>
+          <button type="button" className="tab" aria-pressed={deep} onClick={() => setDeep(!deep)} disabled={busy} title="Asks Opus instead of Sonnet: slower and dearer, for the big calls. Applies to the next question only.">THINK HARDER</button>
+          {current ? <button type="button" className="tab" onClick={() => setOpen(null)} disabled={busy}>NEW QUESTION</button> : null}
           <button type="button" className="tab" onClick={done} disabled={busy || !outs.length}>I MADE THIS TRANSFER</button>
         </div>
+        {busy ? <div className="soft room-gap" aria-live="polite">{searching ? "Searching the web…" : `${STAFF[who].name} is thinking${deep ? " hard" : ""}…`}</div>
+          : deep ? <div className="soft room-gap">The next answer comes from Opus: slower, and about twice the cost.</div> : null}
+        {full ? <div className="soft room-gap">This conversation is at its length limit. Start a new question.</div> : null}
         {note ? <div className="soft room-gap">{note}</div> : null}
         <div className="talk">
-          {talk.length ? talk.map((a) => (
-            <div key={a.id} className="ask">
-              <div className="soft small">You to {STAFF[a.who].name}: {a.text.split("\n")[0]}</div>
-              {a.replies.length ? a.replies.map((r) => (
-                <div key={r.id} className="staff"><Avatar who={r.who} size={36} />
-                  <div className="reply">{blocks(r.body).map((b, i) => b.kind === "ul"
-                    ? <ul key={i}>{b.items.map((t, j) => <li key={j}>{strong(t).map(([s, bold], k) => bold ? <strong key={k}>{s}</strong> : s)}</li>)}</ul>
-                    : <p key={i} className={b.kind === "h" ? "accent" : undefined}>{strong(b.text).map(([s, bold], k) => bold ? <strong key={k}>{s}</strong> : s)}</p>)}
-                    <a className="lnk small" href={r.url} target="_blank" rel="noreferrer">On GitHub</a></div></div>
-              )) : <div className="soft small">{Date.now() - Date.parse(a.at) < POLL_FOR_MS ? "Waiting for a reply…" : <>No reply yet. <a className="lnk" href={a.url} target="_blank" rel="noreferrer">See the thread</a></>}</div>}
+          {talk.length ? talk.map((t) => (
+            <div key={t.id} className="ask">
+              {t.lines.map((l, i) => l.role === "user"
+                ? <div key={i} className="soft small" style={{ whiteSpace: "pre-line" }}>You to {STAFF[t.who].name}: {l.text}</div>
+                : <div key={i} className="staff"><Avatar who={t.who} size={36} /><div className="reply"><Said text={l.text} />{l.deep ? <div className="soft small">Thought harder (Opus)</div> : null}</div></div>)}
+              {t.id !== open ? <button type="button" className="lnk small" onClick={() => { setWho(t.who); setOpen(t.id); }} disabled={busy}>Carry on with {STAFF[t.who].name}</button> : null}
             </div>
           )) : <div className="soft">Questions and answers appear here.</div>}
         </div>

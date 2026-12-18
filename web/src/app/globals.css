@@ -160,6 +160,8 @@ h1, h2, p { margin: 0; font-weight: 400; }
 select.field { width: auto; margin-top: 0; }
 textarea.field { resize: vertical; }
 .room-t { margin-top: 6px; }
+.room-wrap { max-width: 100%; overflow-x: auto; }
+@media (max-width: 640px) { .room-t .phonecut, .room-t th[scope="row"] .soft { display: none; } .room-t th, .room-t td { padding-left: 3px; padding-right: 3px; } }
 .talk { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
 .reply p { margin: 0 0 4px; } .reply ul { margin: 0 0 4px; padding-left: 1.1em; }
 [data-skin="ninetyeight"] .chip, [data-skin="ninetyeight"] .field { border-radius: 8px; border-color: rgba(157, 140, 255, 0.6); }

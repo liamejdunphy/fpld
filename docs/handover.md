@@ -4,7 +4,8 @@ Written 18 December 2026, before the GW16 deadline (Sat 19 Dec, 11:00 UTC). It l
 
 ## Where things stand
 
-- **`main`** has everything up to PR #158: the starts-and-minutes xPts model with three past seasons and last season's record per player, the call and the multi-gameweek plan, the chip planner, chips in the title race, the whole-week scorecard, the live "in play" view and the web app on GitHub Pages at `fpld.youmecicd.com`.
+- **Since this was written:** PRs #163 to #166 merged the safety net, title chance by decision, the '98 skin (now the default), the calendar, the price log, the shortlist and odds fixes, and the Staff room with its Railway service (`server/`). A later branch has the Staff room talk to Claude directly instead of through the brief issue.
+- **`main`** at the time of writing had everything up to PR #158: the starts-and-minutes xPts model with three past seasons and last season's record per player, the call and the multi-gameweek plan, the chip planner, chips in the title race, the whole-week scorecard, the live "in play" view and the web app on GitHub Pages at `fpld.youmecicd.com`.
 - **Branch `claude/amazing-mayer-e293hn`** is one commit ahead of `main`, with no pull request: `bdaaa29 Add a deadline safety net` (`fpld_check.py`, its test, a step in the `recall` job of `daily.yml`, and a line on the Office). Tests pass (22 Python groups, 16 app). The workflow step has not run on GitHub.
 - **Scheduled task** "Start the FPL daily brief" (`trig_01PLZhTRApbJkLpmC28LUnmf`, on Haiku) dispatches `daily.yml` with `gated=true` every two hours from 06:38 to 22:38 UTC. The gate decides which runs write a brief; the rest refresh the live view. GitHub's own hourly schedule is a patchy backup.
 - **Secrets on the repo:** `ODDS_API_KEY` (The Odds API, free plan, 500 credits a month). No FPL login secret.
@@ -13,7 +14,8 @@ Written 18 December 2026, before the GW16 deadline (Sat 19 Dec, 11:00 UTC). It l
 
 1. **Merge the deadline safety net** (open a PR for `bdaaa29` first; ask before opening it).
 2. **The risk dial and rivals' chips.** The dial sets SAFE from the points gap alone. Everyone a winner holds first-set chips worth about 25 xPts (Triple Captain, Bench Boost, Free Hit, all due by GW19) against about 5 for your Free Hit. Accounting for that would change the playbook's rule, and `docs/playbook.md` is the owner's document: don't edit it without being asked.
-3. **FPL login for the deadline check.** Parked. See "Reading your real team before the deadline" below.
+3. **Railway setup for the Staff room** (steps in `server/README.md`): GitHub OAuth app, Anthropic API key, fine-grained token, the service with root directory `server`, its variables, and the repo variable `FPLD_API_URL`. Until then the Staff room is read-only.
+4. **FPL login for the deadline check.** Parked. See "Reading your real team before the deadline" below.
 
 ## Ideas not started, in the order I'd do them
 
@@ -54,7 +56,7 @@ Deadline countdown, the move, captain, bench order and anything flagged, each ti
 Make the site installable to the home screen (a web manifest), with notifications for the deadline check and the rival feed. Notifications need a push service; GitHub Pages can't send them alone.
 
 ### 11. Record a move from the app
-Today that is a `/done` comment on the brief issue. Doing it from the app needs a small server (Vercel's free tier would do), which also enables "ask the staff" from the app.
+Done: the Staff room's I MADE THIS TRANSFER button, through the Railway service. The staff answer in the app too, straight from Claude.
 
 ### 12. Teletext skin
 Done differently on 18 December: the owner chose a late-90s console football menu look instead, now the "'98" skin with a switch in the header. A teletext skin would be a third block in the same place.
