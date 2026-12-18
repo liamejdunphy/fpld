@@ -73,7 +73,8 @@ LABELS = ("daily-brief", "deadline-pack")     # the labels the daily run gives a
 MAX_TEXT = 4000                             # one message
 MAX_TURNS = 16                              # messages in one conversation
 POSTS_PER_HOUR = 30                         # each question is a paid model call
-MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")          # every question
+DEEP_MODEL = os.environ.get("CLAUDE_DEEP_MODEL", "claude-opus-5-5")  # "think harder", one question at a time
 EFFORT = "medium"
 CONTEXT_TTL = 600                           # seconds a fetched repository file is kept
 
@@ -286,9 +287,11 @@ def clean_history(history):
     return out
 
 
-def converse(who, messages, emit):
+def converse(who, messages, emit, deep=False):
     """Stream one answer from a member of staff. emit() gets {"text": ...},
-    {"searching": true} while a web search runs, then {"done": ...} or {"error": ...}."""
+    {"searching": true} while a web search runs, then {"done": ...} or {"error": ...}.
+    deep=True asks DEEP_MODEL instead of MODEL. Only text goes back in the
+    history, so a conversation can switch models between questions."""
     import anthropic                               # only the staff's answers need it
     client = anthropic.Anthropic()
     system = system_for(who)
@@ -296,7 +299,7 @@ def converse(who, messages, emit):
     try:
         for _ in range(4):                         # a long search pauses the turn; carry on from it
             with client.beta.messages.stream(
-                    model=MODEL, max_tokens=16000, system=system, messages=messages,
+                    model=DEEP_MODEL if deep else MODEL, max_tokens=16000, system=system, messages=messages,
                     thinking={"type": "adaptive"}, output_config={"effort": EFFORT},
                     tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": 5}],
                     betas=["server-side-fallback-2026-07-01"], fallbacks="default") as stream:
@@ -317,7 +320,7 @@ def converse(who, messages, emit):
         return emit({"error": "couldn't reach Claude"})
     if final.stop_reason == "refusal":
         return emit({"error": "Claude declined to answer that"})
-    emit({"done": True, "cut": final.stop_reason == "max_tokens"})
+    emit({"done": True, "cut": final.stop_reason == "max_tokens", "model": final.model})
 
 
 class Limiter:
@@ -366,7 +369,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def stream(self, who, messages):
+    def stream(self, who, messages, deep=False):
         """Server-sent events: one "data:" line of JSON per piece of the answer."""
         self.send_response(200)
         self.cors()
@@ -382,7 +385,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:                        # the phone went away; nothing to tell it
                 pass
         try:
-            converse(who, messages, emit)
+            converse(who, messages, emit, deep)
         except (urllib.error.URLError, KeyError, ValueError) as e:
             emit({"error": f"couldn't read the brief from GitHub ({type(e).__name__})"})
 
@@ -467,7 +470,7 @@ class Handler(BaseHTTPRequestHandler):
                                                  f"assistant, start and end with user, at most {MAX_TURNS}"})
             if not LIMIT.ok():
                 return self.reply(429, {"error": f"more than {POSTS_PER_HOUR} questions this hour; try again later"})
-            return self.stream(who, messages)
+            return self.stream(who, messages, data.get("deep") is True)
         body = done_body(data.get("moves") or [])
         if not body:
             return self.reply(400, {"error": "moves is a list of [out, in] names"})

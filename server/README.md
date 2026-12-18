@@ -24,7 +24,7 @@ These conversations are what-ifs. Nothing is posted on GitHub, the server keeps 
    - Homepage URL: `https://fpld.youmecicd.com`
    - Authorization callback URL: `https://<your Railway domain>/auth/callback` (fill it in after step 4, or use a custom domain).
    - Keep its client ID, and generate a client secret.
-2. **An Anthropic API key**, from the Claude Console (console.anthropic.com → API keys). Answers are billed to that account. Opus 5.5 at medium effort, with the shared context cached, costs a few cents a question; a question with web searches costs more.
+2. **An Anthropic API key**, from the Claude Console (console.anthropic.com → API keys). Answers are billed to that account. Answers come from Sonnet 5.5 at medium effort: a few cents a question with the shared context cached, more when it searches the web. THINK HARDER in the app sends one question to Opus 5.5 instead, at about twice the cost.
 3. **A fine-grained personal access token** from your account (Settings → Developer settings → Fine-grained tokens):
    - Repository access: only `liamejdunphy/fpld`.
    - Permissions: Contents, read (the staff's files); Issues, read and write (for `/done`). Nothing else.
@@ -53,7 +53,7 @@ These conversations are what-ifs. Nothing is posted on GitHub, the server keeps 
 | `GET /health` | anyone | `{"ok": true}` for Railway's health check |
 | `GET /auth/login`, `/auth/callback` | anyone | GitHub sign-in; any account but `OWNER` is turned away |
 | `GET /api/me` | you | who is signed in |
-| `POST /api/ask` `{who, messages: [{role, text}]}` | you | `who` is coach, gaffer, scout, analyst or quant; `messages` is the conversation so far, ending with your question. The answer comes back as server-sent events: `{"text": …}` pieces, `{"searching": true}` during a web search, then `{"done": true}` or `{"error": …}`. |
+| `POST /api/ask` `{who, messages: [{role, text}]}` | you | `who` is coach, gaffer, scout, analyst or quant; `messages` is the conversation so far, ending with your question; `deep: true` asks Opus instead of Sonnet. The answer comes back as server-sent events: `{"text": …}` pieces, `{"searching": true}` during a web search, then `{"done": true}` or `{"error": …}`. |
 | `POST /api/done` `{moves: [[out, in]]}` | you | records a transfer, as `/done Out>In` |
 
-At most 30 questions and transfers an hour between them, because each question is a paid call. A conversation holds up to 16 messages. `CLAUDE_MODEL` overrides the model (default `claude-opus-5-5`). The session lasts 30 days on each device; "Sign out" forgets it there. Tests: the `server` group in `python3 test_fpld.py`.
+At most 30 questions and transfers an hour between them, because each question is a paid call. A conversation holds up to 16 messages. `CLAUDE_MODEL` overrides the usual model (default `claude-sonnet-5-5`) and `CLAUDE_DEEP_MODEL` the THINK HARDER one (default `claude-opus-5-5`). The session lasts 30 days on each device; "Sign out" forgets it there. Tests: the `server` group in `python3 test_fpld.py`.

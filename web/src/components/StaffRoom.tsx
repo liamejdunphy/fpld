@@ -5,7 +5,7 @@ import type { StaffNote } from "@/lib/brief";
 import { blocks, question, search, span, strong, whatIf, type Pick } from "@/lib/whatif";
 
 type Who = StaffNote["who"];
-type Line = { role: "user" | "assistant"; text: string };
+type Line = { role: "user" | "assistant"; text: string; deep?: boolean };
 /** One conversation with one member of staff. Kept on the device; the server keeps nothing. */
 type Thread = { id: number; who: Who; lines: Line[] };
 
@@ -40,11 +40,11 @@ async function call<T>(path: string, session: string, body?: unknown): Promise<T
 type Event = { text?: string; searching?: boolean; done?: boolean; cut?: boolean; error?: string };
 
 /** Ask, and hand each piece of the answer to onEvent as it arrives (server-sent events). */
-async function ask(session: string, who: Who, lines: Line[], onEvent: (e: Event) => void) {
+async function ask(session: string, who: Who, lines: Line[], deep: boolean, onEvent: (e: Event) => void) {
   const r = await fetch(API + "/api/ask", {
     method: "POST",
     headers: { Authorization: `Bearer ${session}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ who, messages: lines }),
+    body: JSON.stringify({ who, deep, messages: lines.map(({ role, text }) => ({ role, text })) }),
   });
   if (!r.ok || !r.body) {
     const data = await r.json().catch(() => ({}));
@@ -84,6 +84,7 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
   const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [deep, setDeep] = useState(false);
   const [note, setNote] = useState("");
 
   useEffect(() => {
@@ -117,9 +118,9 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
     put(lines); setOpen(id); setText(""); setBusy(true); setNote("");
     let said = "";
     try {
-      await ask(session, who, lines, (e) => {
+      await ask(session, who, lines, deep, (e) => {
         if (e.searching) setSearching(true);
-        if (e.text) { setSearching(false); said += e.text; put([...lines, { role: "assistant", text: said }]); }
+        if (e.text) { setSearching(false); said += e.text; put([...lines, { role: "assistant", text: said, deep }]); }
         if (e.cut) setNote("The answer was cut off at its length limit.");
         if (e.error) throw new Error(e.error);
       });
@@ -129,7 +130,7 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
       if (!said) put(lines.slice(0, -1).length ? lines.slice(0, -1) : []);
       if (!said) setText(current ? outgoing : text);
     }
-    setSearching(false); setBusy(false);
+    setSearching(false); setBusy(false); setDeep(false);
   }
 
   async function done() {
@@ -200,10 +201,12 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
         <textarea className="field" rows={2} placeholder={current ? `Reply to ${STAFF[who].name}` : "Your question, e.g. worth it before the double?"} value={text} onChange={(e) => setText(e.target.value)} aria-label="Question" />
         <div className="btns room-gap">
           <button type="button" className="tab" onClick={send} disabled={busy || full || !outgoing.trim()}>{current ? "REPLY" : `ASK ${STAFF[who].name}`}</button>
+          <button type="button" className="tab" aria-pressed={deep} onClick={() => setDeep(!deep)} disabled={busy} title="Asks Opus instead of Sonnet: slower and dearer, for the big calls. Applies to the next question only.">THINK HARDER</button>
           {current ? <button type="button" className="tab" onClick={() => setOpen(null)} disabled={busy}>NEW QUESTION</button> : null}
           <button type="button" className="tab" onClick={done} disabled={busy || !outs.length}>I MADE THIS TRANSFER</button>
         </div>
-        {busy ? <div className="soft room-gap" aria-live="polite">{searching ? "Searching the web…" : `${STAFF[who].name} is thinking…`}</div> : null}
+        {busy ? <div className="soft room-gap" aria-live="polite">{searching ? "Searching the web…" : `${STAFF[who].name} is thinking${deep ? " hard" : ""}…`}</div>
+          : deep ? <div className="soft room-gap">The next answer comes from Opus: slower, and about twice the cost.</div> : null}
         {full ? <div className="soft room-gap">This conversation is at its length limit. Start a new question.</div> : null}
         {note ? <div className="soft room-gap">{note}</div> : null}
         <div className="talk">
@@ -211,7 +214,7 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
             <div key={t.id} className="ask">
               {t.lines.map((l, i) => l.role === "user"
                 ? <div key={i} className="soft small" style={{ whiteSpace: "pre-line" }}>You to {STAFF[t.who].name}: {l.text}</div>
-                : <div key={i} className="staff"><Avatar who={t.who} size={36} /><div className="reply"><Said text={l.text} /></div></div>)}
+                : <div key={i} className="staff"><Avatar who={t.who} size={36} /><div className="reply"><Said text={l.text} />{l.deep ? <div className="soft small">Thought harder (Opus)</div> : null}</div></div>)}
               {t.id !== open ? <button type="button" className="lnk small" onClick={() => { setWho(t.who); setOpen(t.id); }} disabled={busy}>Carry on with {STAFF[t.who].name}</button> : null}
             </div>
           )) : <div className="soft">Questions and answers appear here.</div>}

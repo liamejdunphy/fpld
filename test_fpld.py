@@ -666,15 +666,19 @@ def test_server():
         assert call("/api/ask", "POST", ask("coach", "x"))[0] == 401, "can't ask signed out"
         assert call("/api/ask", "POST", ask("chairman", "x"), auth=tok)[0] == 400
         heard = []
-        def fake_converse(who, messages, emit):
-            heard.append((who, messages))
+        def fake_converse(who, messages, emit, deep=False):
+            heard.append((who, messages, deep))
             emit({"searching": True}); emit({"text": "Yes, "}); emit({"text": "he's fit."}); emit({"done": True, "cut": False})
         S.converse = fake_converse
         code, h, raw = call("/api/ask", "POST", ask("scout", "Is Saka fit?"), auth=tok, origin="https://site.test")
         events = [J.loads(line[6:]) for line in raw.decode().split("\n\n") if line.startswith("data: ")]
         assert code == 200 and h["Content-Type"] == "text/event-stream" and h.get("Access-Control-Allow-Origin") == "https://site.test"
         assert "".join(e.get("text", "") for e in events) == "Yes, he's fit." and events[-1]["done"]
-        assert heard == [("scout", [{"role": "user", "content": "Is Saka fit?"}])] and not posted, "nothing goes to GitHub"
+        assert heard == [("scout", [{"role": "user", "content": "Is Saka fit?"}], False)] and not posted, "nothing goes to GitHub"
+        call("/api/ask", "POST", dict(ask("coach", "Captain?"), deep=True), auth=tok)
+        call("/api/ask", "POST", dict(ask("coach", "Captain?"), deep="yes"), auth=tok)
+        assert [h[2] for h in heard[1:]] == [True, False], "only deep: true asks the bigger model"
+        assert S.MODEL == "claude-sonnet-5-5" and S.DEEP_MODEL == "claude-opus-5-5"
         code, _, raw = call("/api/done", "POST", {"moves": [["Tavernier", "Odegaard"]]}, auth=tok)
         assert code == 200 and posted[-1][1].startswith("/done Tavernier>Odegaard")
         assert call("/api/replies?issue=7&after=99", auth=tok)[0] == 404, "replies come back in the answer now"
