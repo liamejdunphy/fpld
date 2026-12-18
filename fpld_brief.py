@@ -856,26 +856,12 @@ def recommend_transfers(squad, model, state, mode, xp, using_xpts, H, bars=None)
     by_pos = {pos: sorted([p for p in pool if p["pos"] == pos], key=lambda p: -xp(p))[:40]
               for pos in POS_QUOTA}
 
-    def best_move(sq, money):
-        base, owned = worth(sq), {p["id"] for p in sq}
-        clubs = {}
-        for p in sq:
-            clubs[p["club"]] = clubs.get(p["club"], 0) + 1
-        best = None
-        for out in sq:
-            for cand in by_pos[out["pos"]]:
-                if cand["id"] in owned or cand["price"] > sell(out) + money + 1e-9:
-                    continue
-                if cand["club"] != out["club"] and clubs.get(cand["club"], 0) >= 3:
-                    continue
-                gain = worth([cand if p["id"] == out["id"] else p for p in sq]) - base
-                if best is None or gain > best["gain"]:
-                    best = {"out": out, "in": cand, "gain": gain}
-        return best
-
-    moves, sq, money, notes = [], list(squad), bank or 0.0, []
+    moves, sq, money, notes, options = [], list(squad), bank or 0.0, [], []
     for n in range(2):                         # at most two moves a week
-        m = best_move(sq, money)
+        opts = move_options(sq, money, by_pos, worth)
+        if n == 0:
+            options = opts
+        m = opts[0] if opts else None
         if not m:
             break
         free = n < ft
@@ -907,7 +893,28 @@ def recommend_transfers(squad, model, state, mode, xp, using_xpts, H, bars=None)
         notes.append("Bank is unknown, so targets are limited to the outgoing player's price.")
     if ft >= 4 and not moves:
         notes.append("You are at or near the five-transfer cap; a rolled transfer is wasted at five.")
-    return {"moves": moves, "note": " ".join(notes), "squad_after": sq}
+    return {"moves": moves, "note": " ".join(notes), "squad_after": sq, "options": options}
+
+
+def move_options(sq, money, by_pos, worth):
+    """Every legal single swap for a squad and what it adds, best first.
+    Equal gains keep the order they were found in, so the first is the move
+    recommend_transfers() has always taken."""
+    base, owned = worth(sq), {p["id"] for p in sq}
+    clubs = {}
+    for p in sq:
+        clubs[p["club"]] = clubs.get(p["club"], 0) + 1
+    out_list = []
+    for out in sq:
+        for cand in by_pos[out["pos"]]:
+            if cand["id"] in owned or cand["price"] > sell(out) + money + 1e-9:
+                continue
+            if cand["club"] != out["club"] and clubs.get(cand["club"], 0) >= 3:
+                continue
+            gain = worth([cand if p["id"] == out["id"] else p for p in sq]) - base
+            out_list.append({"out": out, "in": cand, "gain": gain})
+    out_list.sort(key=lambda m: -m["gain"])
+    return out_list
 
 
 def recommend(cfg, model, squad, state, mode, xpts_data, using_xpts):
@@ -918,6 +925,7 @@ def recommend(cfg, model, squad, state, mode, xpts_data, using_xpts):
     plain_next = (lambda p: (xpts_data.get(p["id"]) or {}).get("xpts", 0.0)) if using_xpts else captain_score
     tr = recommend_transfers(squad, model, state, mode, xp, using_xpts, H)
     after = tr.pop("squad_after", squad)
+    options = tr.pop("options", [])
     xi, bench = best_xi(after, plain_next)
     rivals = league_captains(cfg["team_id"])
     cap, vice, why = pick_captain([p for p in xi if p["status"] == "a" and p["run"]],
@@ -931,7 +939,8 @@ def recommend(cfg, model, squad, state, mode, xpts_data, using_xpts):
     return {"gw": model["gw"], "mode": mode, "using_xpts": using_xpts,
             "transfers": tr["moves"], "transfer_note": tr["note"],
             "xi": xi, "bench": bench, "captain": cap, "vice": vice, "captain_why": why,
-            "current": current, "value_next": plain_next}
+            "current": current, "value_next": plain_next, "squad_after": after,
+            "move_options": options, "rival_caps": rivals}
 
 
 def rec_json(rec):
@@ -1604,13 +1613,23 @@ def league_state(team_id):
         squads = {}
         for e, el in conn.execute("SELECT entry_id, element FROM picks WHERE gw = ?", (pgw,)):
             squads.setdefault(e, []).append(el)
+        caps = dict(conn.execute("SELECT entry_id, element FROM picks WHERE gw = ? AND is_captain = 1", (pgw,)))
         conn.close()
     except Exception:
         return None
     if not gw or len(totals) < 2 or team_id not in totals:
         return None
     return {"gw": gw, "names": names, "totals": totals, "weekly": weekly, "squads": squads,
-            "chips": chips, "money": money}
+            "chips": chips, "money": money, "caps": caps}
+
+
+def set_captain(line, pid):
+    """Move the armband in a line-up [(player id, weight)] to pid, keeping
+    its weight (3 in a Triple Captain week). Unchanged if pid is not in it."""
+    top = max((w for _, w in line), default=1)
+    if top < 2 or not any(i == pid and w >= 1 for i, w in line):
+        return line
+    return [(i, top if i == pid else (1 if w == top else w)) for i, w in line]
 
 
 RACE_CHIPS = ("Free Hit", "Bench Boost", "Triple Captain")
@@ -1675,7 +1694,8 @@ def race_chips(sq, held, weeks, vals, pool, budget):
     return {g: (c, opts[(c, g)][0], opts[(c, g)][1]) for c, g in plan.items() if g is not None}
 
 
-def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None, state=None):
+def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None, state=None,
+               decisions=None):
     """Chance of each manager finishing first, by simulating the rest of the season.
 
     The weeks the model can see are played out player by player, so two
@@ -1691,7 +1711,18 @@ def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None, s
     played by everyone in their best weeks in view, before GW19: see
     race_chips(). Wildcards are not, because their worth is in transfers,
     which are not modelled for anyone; nor is the second set from GW20,
-    which every manager gets alike."""
+    which every manager gets alike.
+
+    Each rival captains whoever they captained last gameweek while he is in
+    their XI (in this league that named the rivals' next captain 56 times
+    in 70 over GW2-15), else their top pick.
+
+    decisions: [{"label", "kind", "squad", "captain": player id or None}].
+    Each is your squad and this week's captain under one choice; every
+    simulated season is played once and scored for all of them with the
+    same draws, so the differences in title chance come from the decision,
+    not from luck. Results in race["decisions"], with each one's difference
+    from the first and its standard error."""
     if not using_xpts or not squad:
         return None
     lg = league_state(cfg["team_id"])
@@ -1715,32 +1746,47 @@ def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None, s
     # Line-ups for the weeks in view: {week: {entry: [(player id, weight)]}}
     vals = {g: {pid: ((v.get("by_gw") or {}).get(str(g), 0.0))
                 for pid, v in xpts_data.items() if isinstance(v, dict)} for g in weeks}
-    lineups, means = {}, {}
-    for g in weeks:
-        v = lambda p, g=g: vals[g].get(p["id"], 0.0)
-        lineups[g] = {}
-        for e in entries:
-            xi, _ = best_xi(squads[e], v)
-            cap = max(xi, key=v)
-            lineups[g][e] = [(p["id"], 2 if p is cap else 1) for p in xi]
-
-    # Chips each side still holds, played in their best weeks.
     pool = [p for p in model["players"].values() if p["pos"] in POS_QUOTA and p.get("status") == "a"]
-    chip_plays = {}
+
+    def lines_for(sq, held, budget, captain=None, first_week_only=False):
+        """{week: [(player id, weight)]} with chips played, and the chip plan."""
+        out = {}
+        for g in weeks:
+            v = lambda p, g=g: vals[g].get(p["id"], 0.0)
+            xi, _ = best_xi(sq, v)
+            cap = max(xi, key=v)
+            out[g] = [(p["id"], 2 if p is cap else 1) for p in xi]
+        plays = race_chips(sq, held, weeks, vals, pool, budget)
+        for g, (_, _, line) in plays.items():
+            out[g] = line
+        if captain is not None:
+            for g in weeks[:1] if first_week_only else weeks:
+                if vals[g].get(captain, 0.0) > 0:
+                    out[g] = set_captain(out[g], captain)
+        return {g: [(pid, w) for pid, w in line if vals[g].get(pid, 0.0) > 0]
+                for g, line in out.items()}, plays
+
+    # Line-ups for the weeks in view, with the chips each side still holds
+    # played in their best weeks: {week: {entry: [(player id, weight)]}}
+    my_held = (state or {}).get("chips")
+    my_held = (list(my_held) if my_held is not None and model["gw"] <= 19
+               else chips_held(lg["chips"].get(me), model["gw"]))
+    my_budget = squad_budget(squad, state) if state else lg["money"].get(me)
+    lineups, means, chip_plays = {g: {} for g in weeks}, {}, {}
     for e in entries:
         if e == me:
-            held = (state or {}).get("chips")
-            held = list(held) if held is not None and model["gw"] <= 19 else chips_held(lg["chips"].get(e), model["gw"])
-            budget = squad_budget(squad, state) if state else lg["money"].get(e)
+            lines, chip_plays[e] = lines_for(squad, my_held, my_budget)
         else:
-            held, budget = chips_held(lg["chips"].get(e), model["gw"]), lg["money"].get(e)
-        chip_plays[e] = race_chips(squads[e], held, weeks, vals, pool, budget)
-        for g, (_, _, line) in chip_plays[e].items():
-            lineups[g][e] = line
+            lines, chip_plays[e] = lines_for(squads[e], chips_held(lg["chips"].get(e), model["gw"]),
+                                             lg["money"].get(e), captain=lg.get("caps", {}).get(e))
+        for g in weeks:
+            lineups[g][e] = lines[g]
+    alts = [lines_for(d["squad"], my_held, my_budget, d.get("captain"), first_week_only=True)[0]
+            for d in decisions or []]
     for g in weeks:
-        for e in entries:
-            lineups[g][e] = [(pid, w) for pid, w in lineups[g][e] if vals[g].get(pid, 0.0) > 0]
-        means[g] = {pid: vals[g].get(pid, 0.0) for e in entries for pid, _ in lineups[g][e]}
+        means[g] = {pid: vals[g].get(pid, 0.0)
+                    for line in list(lineups[g].values()) + [a[g] for a in alts] for pid, _ in line}
+    order_ids = {g: sorted(pid for pid, mu in means[g].items() if mu > 0) for g in weeks}
 
     # Beyond the horizon: season form relative to the league, shrunk, plus its spread.
     played = sorted({g for e in entries for g in lg["weekly"].get(e, {})})
@@ -1769,15 +1815,32 @@ def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None, s
     top2 = {e: 0 for e in entries}
     finals = {e: [] for e in entries}
     gaps = []
+    rivals = [e for e in entries if e != me]
+    alt_wins = [0] * len(alts)
+    alt_diff = [[0, 0] for _ in alts]          # sum and sum of squares of (win - first's win)
     for _ in range(sims):
         tot = {e: float(lg["totals"][e]) for e in entries}
+        mine = [float(lg["totals"][me])] * len(alts)
         for g in weeks:
-            draw = {pid: rng.gammavariate(mu / k, k) for pid, mu in means[g].items() if mu > 0}
+            draw = {pid: rng.gammavariate(means[g][pid] / k, k) for pid in order_ids[g]}
             for e in entries:
                 tot[e] += sum(w * draw.get(pid, 0.0) for pid, w in lineups[g][e])
+            for i, a in enumerate(alts):
+                mine[i] += sum(w * draw.get(pid, 0.0) for pid, w in a[g])
         if rest:
             for e in entries:
-                tot[e] += rng.gauss((typical + edge[e]) * rest, spread * rest ** 0.5)
+                late = rng.gauss((typical + edge[e]) * rest, spread * rest ** 0.5)
+                tot[e] += late
+                if e == me:
+                    mine = [m + late for m in mine]
+        if alts:
+            best_rival = max(tot[e] for e in rivals)
+            won = [m > best_rival for m in mine]
+            for i, w in enumerate(won):
+                alt_wins[i] += w
+                d = w - won[0]
+                alt_diff[i][0] += d
+                alt_diff[i][1] += d * d
         order = sorted(entries, key=lambda e: -tot[e])
         wins[order[0]] += 1
         for e in order[:2]:
@@ -1793,9 +1856,69 @@ def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None, s
              "chips": [{"chip": c, "gw": g, "gain": gain} for g, (c, gain, _) in sorted(chip_plays[e].items())],
              "wildcard": "Wildcard" in chips_held(lg["chips"].get(e), model["gw"])} for e in entries]
     rows.sort(key=lambda r: (-r["win"], -r["total"]))
+    names = {p["id"]: p["name"] for p in model["players"].values()}
+    rival_caps = {lg["names"].get(e, str(e)): names.get(c, str(c))
+                  for e, c in lg.get("caps", {}).items() if e in rivals}
+    decided = []
+    for d, a, wn, (s1, s2) in zip(decisions or [], alts, alt_wins, alt_diff):
+        dm = s1 / sims
+        se = (max(s2 / sims - dm * dm, 0.0) / sims) ** 0.5
+        decided.append({"label": d["label"], "kind": d.get("kind", ""), "win": wn / sims,
+                        "delta": dm, "se": se,
+                        "xpts": sum(w * means[g][pid] for g in weeks for pid, w in a[g])})
     return {"rows": rows, "me": next(r for r in rows if r["me"]), "weeks": weeks, "rest": rest,
             "gap_lo": gaps[int(0.1 * sims)], "gap_mid": gaps[sims // 2], "gap_hi": gaps[int(0.9 * sims)],
-            "spread": spread, "keep": keep, "sims": sims, "as_of": lg["gw"]}
+            "spread": spread, "keep": keep, "sims": sims, "as_of": lg["gw"],
+            "decisions": decided, "rival_caps": rival_caps}
+
+
+RACE_MOVES = 3      # other transfers put to the title race besides the call's
+RACE_CAPTAINS = 4   # other captains put to it
+
+
+def race_decisions(rec, squad):
+    """The choices the title race scores this week: the call first, then
+    rolling (or the best move, if the call is to roll), the next-best single
+    transfers, and other captains for the call's XI. Each keeps the call's
+    captain where he is still in the squad, so a row differs from the call
+    in one thing."""
+    if not rec or not rec.get("captain"):
+        return []
+    after, cap = rec.get("squad_after") or squad, rec["captain"]["id"]
+    swap = lambda sq, m: [m["in"] if p["id"] == m["out"]["id"] else p for p in sq]
+    keep_cap = lambda sq: cap if any(p["id"] == cap for p in sq) else None
+    moves = rec.get("transfers") or []
+    label = ("The call: " + ", ".join(f"{m['out']['name']} → {m['in']['name']}" for m in moves)
+             if moves else "The call: roll") + f", captain {rec['captain']['name']}"
+    out = [{"label": label, "kind": "call", "squad": after, "captain": cap}]
+    if moves:
+        cur = rec.get("current") or {}
+        c0 = (cur.get("captain") or {}).get("id")
+        out.append({"label": "Roll", "kind": "transfer", "squad": squad, "captain": c0 or keep_cap(squad)})
+    first = moves[0] if moves else None
+    seen, n = set(), 0
+    for m in rec.get("move_options") or []:
+        if n >= RACE_MOVES:
+            break
+        if first and m["in"]["id"] == first["in"]["id"] and m["out"]["id"] == first["out"]["id"]:
+            continue
+        if m["in"]["id"] in seen:
+            continue
+        seen.add(m["in"]["id"])
+        n += 1
+        sq = swap(squad, m)
+        out.append({"label": f"{m['out']['name']} → {m['in']['name']} instead", "kind": "transfer",
+                    "squad": sq, "captain": keep_cap(sq)})
+    v = rec["value_next"]
+    xi = [p for p in rec["xi"] if p["status"] == "a" and p["run"] and p["id"] != cap]
+    picks = sorted(xi, key=lambda p: -v(p))[:RACE_CAPTAINS]
+    rivals = rec.get("rival_caps") or {}
+    for p in xi:                    # the rivals' favourite, if he is in your XI and not already there
+        if rivals.get(p["id"]) and p not in picks and rivals[p["id"]] == max(rivals.values()):
+            picks.append(p)
+    for p in picks:
+        out.append({"label": f"Captain {p['name']} instead", "kind": "captain", "squad": after, "captain": p["id"]})
+    return out
 
 
 def render_title_race(race):
@@ -1822,6 +1945,38 @@ def render_title_race(race):
               f"the league, of which {race['keep'] * 100:.0f}% is assumed to last. First-set chips still held are played in "
               f"their best week in view before GW19, and their xPts are in the squad column; Wildcards, the second "
               f"set from GW20 and future transfers are not modelled, and the percentages move a few points from day to day._", ""]
+    L += render_race_decisions(race)
+    return L
+
+
+def render_race_decisions(race):
+    ds = race.get("decisions") or []
+    if len(ds) < 2:
+        return []
+    wk = race["weeks"]
+    span = f"GW{wk[0]}–{wk[-1]}" if len(wk) > 1 else f"GW{wk[0]}"
+    base = ds[0]
+    L = ["### Title chance by decision", "",
+         f"Each row plays the same {race['sims']:,} seasons with one choice changed from the call. "
+         f"A captain counts for GW{wk[0]} only; a transfer counts for every simulated week.", "",
+         f"| Decision | Win | Against the call | Your xPts {span} |", "|---|---|---|---|"]
+    for d in ds:
+        if d is base:
+            vs = "—"
+        elif abs(d["delta"]) < 2 * d["se"] or abs(d["delta"]) < 0.0005:
+            vs = f"level ({d['delta'] * 100:+.1f})"
+        else:
+            vs = f"{d['delta'] * 100:+.1f} points"
+        name = f"**{d['label']}**" if d is base else d["label"]
+        L.append(f"| {name} | {d['win'] * 100:.1f}% | {vs} | {d['xpts'] - base['xpts']:+.1f} |"
+                 if d is not base else f"| {name} | {d['win'] * 100:.1f}% | {vs} | {d['xpts']:.1f} |")
+    caps = race.get("rival_caps") or {}
+    if caps:
+        L += ["", "_Rivals are assumed to captain last week's captain: "
+                  + ", ".join(f"{t} {c}" for t, c in caps.items()) + "._"]
+    L += [f"_Win chances are in percentage points; \"level\" means the difference is inside two standard "
+          f"errors of the paired draws. The xPts column is the change from the call's total. "
+          f"This informs; the call is still made by the dial and the transfer bars._", ""]
     return L
 
 
@@ -1835,7 +1990,11 @@ def title_race_json(race):
                        "win": round(r["win"], 3), "top2": round(r["top2"], 3),
                        "projected": round(r["final"]), "edge_per_gw": round(r["edge"], 1),
                        "chips": [{"chip": c["chip"], "gw": c["gw"], "gain": round(c["gain"], 1)} for c in r.get("chips") or []],
-                       "wildcard": r.get("wildcard", False)} for r in race["rows"]]}
+                       "wildcard": r.get("wildcard", False)} for r in race["rows"]],
+            "rival_captains": race.get("rival_caps") or {},
+            "decisions": [{"label": d["label"], "kind": d["kind"], "win": round(d["win"], 4),
+                           "vs_call": round(d["delta"], 4), "se": round(d["se"], 4),
+                           "xpts": round(d["xpts"], 1)} for d in race.get("decisions") or []]}
 
 
 # ---------------------------------------------------------------- output
@@ -3304,7 +3463,8 @@ def main():
         rec["plan"] = plan_transfers(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"])
         rec["chips"] = chip_plan(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"],
                                  rec["plan"], rec["free_hit"])
-        rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts, state=state)
+        rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts, state=state,
+                                       decisions=race_decisions(rec, squad))
         log_title_race(rec["title_race"])
 
     model["odds"] = load_odds(model["gw"])

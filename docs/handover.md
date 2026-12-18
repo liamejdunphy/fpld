@@ -20,6 +20,8 @@ Written 18 December 2026, before the GW16 deadline (Sat 19 Dec, 11:00 UTC). It l
 ### 1. Judge decisions by title chance, not xPts
 The call ranks transfers and captains by expected points. In a six-team league, what matters is the chance of finishing first. The title race simulation (`title_race()`) can score each candidate move or captain by how it changes that chance: a differential captain when chasing, matching the rivals' captain when leading. This is the biggest edge left. Test it with `fpld_replay.py` before it changes the call; the transfer bars in `TRANSFER_BARS` are the playbook's rules.
 
+**Started 18 December** on `claude/laughing-bell-3xz23c`: the brief now shows "Title chance by decision" (the call, rolling, three other transfers, four other captains, scored on the same simulated seasons), and rivals captain last week's captain (idea 2, in part). On the GW16 data the call came out best: rolling cost 2.3 points of title chance and the other captains 0.3 to 0.8, in the same order as xPts. Next: a `fpld_replay.py` test that counts titles won, not points, before anything changes the call.
+
 ### 2. Cover or attack rivals' likely captain and chips
 Same simulation as idea 1. Each rival's likely captain comes from their history in `league.db`; their chips from `chips_held()`. When a rival is likely to Triple Captain Haaland, owning and captaining him covers it. Build 1 and 2 together.
 
