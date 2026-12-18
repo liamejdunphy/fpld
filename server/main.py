@@ -4,14 +4,24 @@
 The public site (GitHub Pages) is read-only for everyone. This small
 service, run on Railway, lets one person sign in with GitHub and then:
 
-    POST /api/ask    a question for one of the staff, posted on the open
-                     brief issue as "/coach ...", "/gaffer ..." and so on
-    GET  /api/replies the staff's answers on that issue since a comment
-    POST /api/done   a transfer you have made, posted as "/done Out>In"
+    POST /api/ask    talk to one of the staff. The answer comes from Claude
+                     straight away, streamed back as server-sent events.
+    POST /api/done   a transfer you have made, posted on the open brief
+                     issue as "/done Out>In"
 
-The staff only answer comments from the repository owner, so the comment
-must be posted as you: GITHUB_TOKEN is a fine-grained token from your
-account, limited to this repository's issues. It never leaves this server.
+A member of staff here is the same role as on GitHub: the role file in
+.claude/agents/, the shared rules in docs/agent-rules.md, and the files the
+GitHub agents read (today's brief, the playbook, the latest league report,
+every player's xPts by gameweek, the recorded squad), fetched from the
+repository and kept for ten minutes. It has web search but no shell, so it
+cannot run the scripts or record a transfer. These conversations are
+what-ifs: they are not posted anywhere and the scorecard does not grade them.
+The daily brief and the scheduled scout and coach runs stay on GitHub.
+
+The "/done" comment must be posted as you, because the workflow that records
+it only acts on the owner's comments: GITHUB_TOKEN is a fine-grained token
+from your account, limited to this repository (Contents read, Issues read
+and write). It never leaves this server.
 
 Signing in: /auth/login sends you to GitHub, /auth/callback checks that the
 account is OWNER and sends you back to the site with a signed session in the
@@ -23,7 +33,9 @@ to read who you are, and is not kept.
 Environment (set in Railway's Variables, never in the repository):
 
     GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET   a GitHub OAuth app
-    GITHUB_TOKEN     fine-grained token: this repository, Issues read and write
+    GITHUB_TOKEN     fine-grained token: this repository, Contents read and
+                     Issues read and write
+    ANTHROPIC_API_KEY  for the staff's answers (Claude Console, API keys)
     SESSION_SECRET   any long random string; changing it signs everyone out
     OWNER            the GitHub login let in (default: the repository's owner)
     REPO             owner/name (default liamejdunphy/fpld)
@@ -32,8 +44,8 @@ Environment (set in Railway's Variables, never in the repository):
                      (e.g. http://localhost:3000 while developing)
     PORT             set by Railway
 
-Python standard library only, like the rest of the project. Nothing here
-talks to FPL.
+Standard library, plus the Anthropic SDK for the staff's answers
+(requirements.txt; imported only when someone asks). Nothing here talks to FPL.
 """
 
 import base64
@@ -58,14 +70,32 @@ ORIGINS = {SITE_URL} | {o.strip().rstrip("/") for o in os.environ.get("EXTRA_ORI
 PUBLIC_HOST = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "")   # Railway sets it; else the request's Host
 SESSION_DAYS = 30
 LABELS = ("daily-brief", "deadline-pack")     # the labels the daily run gives a brief issue
-MAX_TEXT = 2000
-POSTS_PER_HOUR = 20                         # each question starts a paid agent run
+MAX_TEXT = 4000                             # one message
+MAX_TURNS = 16                              # messages in one conversation
+POSTS_PER_HOUR = 30                         # each question is a paid model call
+MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-5-5")
+EFFORT = "medium"
+CONTEXT_TTL = 600                           # seconds a fetched repository file is kept
 
-# The command for each member of staff, the name each signs with on the first
-# line of a reply, and the word in its bot account's login (as in
-# .github/scripts/collect_notes.py; this folder is deployed on its own).
-STAFF = {"coach": ("Pep Talk", "coach"), "gaffer": ("Gaffer", "gaffer"), "scout": ("Radar", "radar"),
-         "analyst": ("Dossier", "dossier"), "quant": ("Moneyball", "moneyball")}
+# Each member of staff: role file, name, title and voice, as in
+# .github/scripts/build_prompt.py (this folder is deployed on its own).
+STAFF = {
+    "coach":   ("coach", "Pep Talk", "coach", "You make this week's calls: XI, captain, bench, chip."),
+    "gaffer":  ("manager", "Gaffer", "manager", "You think in windows, not weeks: transfer sequencing, chip timing, when to roll."),
+    "scout":   ("scout", "Radar", "scout", "You research players on demand and come back with a verdict."),
+    "analyst": ("analyst", "Dossier", "analyst", "You know what the rivals had for breakfast. You speak in league terms, not global."),
+    "quant":   ("quant", "Moneyball", "quant", "You don't do feelings. Numbers first, narrative second."),
+}
+
+APP_RULES = """# Answering in the app
+
+- The manager is talking to you in the FPLD web app, usually on a phone. Rule 1's thread is this conversation.
+- You have no shell and no files. Everything your role file tells you to read is below: today's brief, the playbook, the latest league report, every player's xPts by gameweek and the recorded squad. Where it says to run a script or open a file, use the copy here. If something you need isn't here, say so instead of guessing.
+- You can search the web. Put the month and year in every search and use a page only if its date is recent.
+- You can't record a transfer. When the manager says they have made one, tell them to press I MADE THIS TRANSFER in the app, and work from the squad with that move made.
+- Leave out the hidden fpld-pick and fpld-facts lines. These conversations are what-ifs and nobody grades them; the scheduled runs on GitHub keep the record.
+- A question may carry the app's what-if numbers: players out and in, the model's xPts for each gameweek, and whether the money works. They come from the same model as the brief.
+- Start with your answer. No header line, no sign-off."""
 
 
 def secret():
@@ -141,29 +171,153 @@ def brief_issue(token):
     return None
 
 
-def who_wrote(login, body):
-    first = (body or "").lstrip().split("\n", 1)[0]
-    for who, (name, _) in STAFF.items():
-        if f"**{name}**" in first:
-            return who
-    for who, (_, word) in STAFF.items():
-        if word in (login or "").lower():
-            return who
-    return None
-
-
-def question_body(who, text):
-    """The comment that asks one of the staff. Starts with their command, so
-    the workflow for that member of staff answers it."""
-    text = re.sub(r"^\s*/\w+\s*", "", text.strip())        # no second command
-    return f"/{who} {text}\n\n_Asked from the app._"
-
-
 def done_body(moves):
     """'/done A>B, C>D' from [["A", "B"], ...]; names may not hold > or ,."""
     clean = lambda n: re.sub(r"[>,\n]", " ", str(n)).strip()
     pairs = [f"{clean(a)}>{clean(b)}" for a, b in moves if clean(a) and clean(b)]
     return "/done " + ", ".join(pairs) + "\n\n_Recorded from the app._" if pairs else None
+
+
+# --------------------------------------------------------- the staff's context
+
+_files = {}
+
+
+def repo_file(path, token=None):
+    """A file from the repository's default branch, kept for CONTEXT_TTL seconds."""
+    hit = _files.get(path)
+    if hit and time.time() - hit[0] < CONTEXT_TTL:
+        return hit[1]
+    req = urllib.request.Request(f"{API}/repos/{REPO}/contents/{urllib.parse.quote(path)}", headers={
+        "Accept": "application/vnd.github.raw", "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "fpld-server", "Authorization": f"Bearer {token or os.environ['GITHUB_TOKEN']}"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        text = r.read().decode("utf-8")
+    _files[path] = (time.time(), text)
+    return text
+
+
+def latest_in(folder, pattern):
+    """The newest file in a repository folder whose name matches, by name (they are dated)."""
+    names = sorted(f["name"] for f in json.loads(repo_file(folder)) if re.fullmatch(pattern, f["name"]))
+    return f"{folder}/{names[-1]}" if names else None
+
+
+def optional(fn, missing):
+    try:
+        return fn()
+    except (urllib.error.URLError, ValueError, KeyError, TypeError):
+        return missing
+
+
+def players_table(brief):
+    """Every player the brief rates, one line each: club, position, price, status, xPts by gameweek."""
+    rows = []
+    for p in sorted((brief.get("all_players") or {}).values(), key=lambda p: -sum((p.get("xpts") or {}).values())):
+        xp = ", ".join(f"GW{g} {x:.1f}" for g, x in sorted((p.get("xpts") or {}).items(), key=lambda kv: int(kv[0])))
+        flag = "" if p.get("status", "a") == "a" else f", status {p['status']}"
+        mine = ", in the squad" if p.get("mine") else ""
+        rows.append(f"- {p['name']} ({p.get('club')}, {p.get('pos')}, £{p.get('price', 0):.1f}m{flag}{mine}): {xp}")
+    return "\n".join(rows) or "Not in today's brief."
+
+
+def role_text(role):
+    return re.sub(r"\A---\n.*?\n---\n", "", repo_file(f".claude/agents/fpl-{role}.md"), count=1, flags=re.S).strip()
+
+
+def today_line(brief, now=None):
+    from datetime import datetime, timezone
+    now = now or datetime.now(timezone.utc)
+    start = now.year if now.month >= 7 else now.year - 1
+    line = f"Today is {now:%A} {now.day} {now:%B %Y} (UTC). The season is {start}/{str(start + 1)[2:]}."
+    try:
+        dl = datetime.fromisoformat(brief["deadline"].replace("Z", "+00:00"))
+        hours = (dl - now).total_seconds() / 3600
+        line += (f" The next deadline is gameweek {brief['gw']}: {dl:%A} {dl.day} {dl:%B}, {dl:%H:%M} UTC, "
+                 + (f"{hours:.0f} hours from now." if hours > 0 else "already passed."))
+    except (KeyError, ValueError, TypeError, AttributeError):
+        pass
+    return line
+
+
+def system_for(who, now=None):
+    """The system prompt as two cached blocks: what every member of staff reads, then this one's role.
+
+    The shared block comes first so a question to the coach and then one to
+    the scout read the same cached prefix."""
+    role, name, title, voice = STAFF[who]
+    brief = optional(lambda: json.loads(repo_file("data/brief.json")), {})
+    brief_md = optional(lambda: repo_file(latest_in("data/briefs", r"\d{4}-\d{2}-\d{2}\.md")), "No brief today.")
+    report = optional(lambda: repo_file(latest_in("data/reports", r"league-\d{4}-\d{2}-\d{2}\.md"))[:15000], "No league report.")
+    squad = optional(lambda: repo_file("data/squad_override.json"), "None recorded.")
+    shared = "\n\n".join([
+        APP_RULES,
+        "# Shared rules\n\n" + repo_file("docs/agent-rules.md").strip(),
+        "# The playbook (docs/playbook.md)\n\n" + optional(lambda: repo_file("docs/playbook.md"), "Missing.").strip(),
+        "# Today's brief\n\n" + brief_md.strip(),
+        "# Latest league report\n\n" + report.strip(),
+        "# Every player's xPts by gameweek (all_players in brief.json)\n\n" + players_table(brief),
+        "# Recorded squad changes since the last deadline (squad_override.json)\n\n" + squad.strip(),
+    ])
+    mine = "\n\n".join([f"You are {name}, the FPL {title}. {voice}",
+                         "# Your role\n\n" + role_text(role),
+                         "# Now\n\n" + today_line(brief, now)])
+    return [{"type": "text", "text": shared, "cache_control": {"type": "ephemeral"}},
+            {"type": "text", "text": mine, "cache_control": {"type": "ephemeral"}}]
+
+
+def clean_history(history):
+    """The conversation as the app sent it: text only, user first, user last, within the limits.
+
+    Only text goes back to the model, never thinking blocks, so every turn's
+    reasoning is dropped as a whole, which the API allows."""
+    if not isinstance(history, list) or not 0 < len(history) <= MAX_TURNS:
+        return None
+    out = []
+    for m in history:
+        if not isinstance(m, dict) or m.get("role") not in ("user", "assistant"):
+            return None
+        text = str(m.get("text") or "").strip()
+        if not text or len(text) > (MAX_TEXT if m["role"] == "user" else 4 * MAX_TEXT):
+            return None
+        out.append({"role": m["role"], "content": text})
+    if out[0]["role"] != "user" or out[-1]["role"] != "user":
+        return None
+    return out
+
+
+def converse(who, messages, emit):
+    """Stream one answer from a member of staff. emit() gets {"text": ...},
+    {"searching": true} while a web search runs, then {"done": ...} or {"error": ...}."""
+    import anthropic                               # only the staff's answers need it
+    client = anthropic.Anthropic()
+    system = system_for(who)
+    messages = list(messages)
+    try:
+        for _ in range(4):                         # a long search pauses the turn; carry on from it
+            with client.beta.messages.stream(
+                    model=MODEL, max_tokens=16000, system=system, messages=messages,
+                    thinking={"type": "adaptive"}, output_config={"effort": EFFORT},
+                    tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": 5}],
+                    betas=["server-side-fallback-2026-07-01"], fallbacks="default") as stream:
+                for ev in stream:
+                    if ev.type == "text":
+                        emit({"text": ev.text})
+                    elif ev.type == "content_block_start" and ev.content_block.type == "server_tool_use":
+                        emit({"searching": True})
+                final = stream.get_final_message()
+            if final.stop_reason != "pause_turn":
+                break
+            messages.append({"role": "assistant", "content": final.content})
+    except anthropic.RateLimitError:
+        return emit({"error": "Claude is busy; try again in a minute"})
+    except anthropic.APIStatusError as e:
+        return emit({"error": f"Claude said {e.status_code}"})
+    except anthropic.APIConnectionError:
+        return emit({"error": "couldn't reach Claude"})
+    if final.stop_reason == "refusal":
+        return emit({"error": "Claude declined to answer that"})
+    emit({"done": True, "cut": final.stop_reason == "max_tokens"})
 
 
 class Limiter:
@@ -212,6 +366,26 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def stream(self, who, messages):
+        """Server-sent events: one "data:" line of JSON per piece of the answer."""
+        self.send_response(200)
+        self.cors()
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+
+        def emit(event):
+            try:
+                self.wfile.write(b"data: " + json.dumps(event).encode() + b"\n\n")
+                self.wfile.flush()
+            except OSError:                        # the phone went away; nothing to tell it
+                pass
+        try:
+            converse(who, messages, emit)
+        except (urllib.error.URLError, KeyError, ValueError) as e:
+            emit({"error": f"couldn't read the brief from GitHub ({type(e).__name__})"})
+
     def redirect(self, url):
         self.send_response(302)
         self.send_header("Location", url)
@@ -233,7 +407,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 20000:
+        if n > 200000:
             return None
         try:
             return json.loads(self.rfile.read(n) or b"{}")
@@ -275,28 +449,6 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/me":
             s = self.session()
             return self.reply(200, {"login": s["u"], "expires": s["exp"]}) if s else self.reply(401, {"error": "sign in"})
-        if url.path == "/api/replies":
-            if not self.session():
-                return self.reply(401, {"error": "sign in"})
-            try:
-                issue, after = int(q.get("issue", "0")), int(q.get("after", "0"))
-            except ValueError:
-                return self.reply(400, {"error": "issue and after are numbers"})
-            token = os.environ["GITHUB_TOKEN"]
-            out, page = [], 1
-            while page <= 5:
-                got = github(f"repos/{REPO}/issues/{issue}/comments?per_page=100&page={page}", token)
-                for c in got:
-                    login = (c.get("user") or {}).get("login")
-                    if c["id"] > after and login != OWNER:
-                        who = who_wrote(login, c.get("body"))
-                        if who:
-                            out.append({"id": c["id"], "who": who, "at": c["created_at"],
-                                        "url": c["html_url"], "body": c["body"]})
-                if len(got) < 100:
-                    break
-                page += 1
-            return self.reply(200, {"replies": out})
         return self.reply(404, {"error": "not found"})
 
     def do_POST(self):
@@ -309,14 +461,16 @@ class Handler(BaseHTTPRequestHandler):
         if data is None:
             return self.reply(400, {"error": "send JSON"})
         if path == "/api/ask":
-            who, text = data.get("who"), str(data.get("text") or "")
-            if who not in STAFF or not text.strip() or len(text) > MAX_TEXT:
-                return self.reply(400, {"error": f"who is one of {', '.join(STAFF)}; text is 1 to {MAX_TEXT} characters"})
-            body = question_body(who, text)
-        else:
-            body = done_body(data.get("moves") or [])
-            if not body:
-                return self.reply(400, {"error": "moves is a list of [out, in] names"})
+            who, messages = data.get("who"), clean_history(data.get("messages"))
+            if who not in STAFF or not messages:
+                return self.reply(400, {"error": f"who is one of {', '.join(STAFF)}; messages alternate user and "
+                                                 f"assistant, start and end with user, at most {MAX_TURNS}"})
+            if not LIMIT.ok():
+                return self.reply(429, {"error": f"more than {POSTS_PER_HOUR} questions this hour; try again later"})
+            return self.stream(who, messages)
+        body = done_body(data.get("moves") or [])
+        if not body:
+            return self.reply(400, {"error": "moves is a list of [out, in] names"})
         if not LIMIT.ok():
             return self.reply(429, {"error": f"more than {POSTS_PER_HOUR} posts this hour; try again later"})
         token = os.environ["GITHUB_TOKEN"]
@@ -332,7 +486,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     secret()                                       # refuse to start without one
-    for name in ("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "GITHUB_TOKEN"):
+    for name in ("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "GITHUB_TOKEN", "ANTHROPIC_API_KEY"):
         if not os.environ.get(name):
             raise SystemExit(f"{name} is not set (Railway: the service's Variables)")
     port = int(os.environ.get("PORT", "8080"))
