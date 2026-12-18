@@ -1592,6 +1592,14 @@ def league_state(team_id):
         for e, g, cost in conn.execute("SELECT entry_id, gw, transfer_cost FROM entry_gw"):
             if g in weekly.get(e, {}):
                 weekly[e][g] -= cost or 0
+        chips, money = {}, {}
+        for e, g, ch in conn.execute("SELECT entry_id, gw, chip FROM entry_gw WHERE chip IS NOT NULL"):
+            chips.setdefault(e, {})[g] = ch
+        # Squad value at today's prices plus the bank: a little more than the
+        # squad sells for, because selling price is not public for rivals.
+        for e, v, b in conn.execute("SELECT entry_id, value, bank FROM entry_gw "
+                                    "WHERE gw = (SELECT MAX(gw) FROM entry_gw)"):
+            money[e] = (v or 0.0) + (b or 0.0)
         pgw = conn.execute("SELECT MAX(gw) FROM picks").fetchone()[0]
         squads = {}
         for e, el in conn.execute("SELECT entry_id, element FROM picks WHERE gw = ?", (pgw,)):
@@ -1601,10 +1609,73 @@ def league_state(team_id):
         return None
     if not gw or len(totals) < 2 or team_id not in totals:
         return None
-    return {"gw": gw, "names": names, "totals": totals, "weekly": weekly, "squads": squads}
+    return {"gw": gw, "names": names, "totals": totals, "weekly": weekly, "squads": squads,
+            "chips": chips, "money": money}
 
 
-def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None):
+RACE_CHIPS = ("Free Hit", "Bench Boost", "Triple Captain")
+
+
+def chips_held(used, gw):
+    """The first-set chips a manager has not played. {gw: FPL's chip key}
+    in, labels out. Empty from GW20: everyone gets the same second set then,
+    so it adds nothing to one side over another on average."""
+    if gw > 19:
+        return []
+    spent = {CHIP_NAMES.get(ch) for g, ch in (used or {}).items() if 1 <= g <= 19}
+    return [c for c in CHIPS if c not in spent]
+
+
+def race_chips(sq, held, weeks, vals, pool, budget):
+    """When one manager plays each chip they hold, and what it changes.
+
+    Triple Captain counts the captain three times; Bench Boost counts the
+    bench; Free Hit fields the best one-week squad the budget buys. Chips go
+    one a gameweek to the weeks in view up to GW19 where they add most
+    together, played even when weak because the set expires. Returns
+    {gw: (chip, gain, lineup or None)}; the line-up is [(player id, weight)]."""
+    in_view = [g for g in weeks if g <= 19]
+    held = [c for c in held if c in RACE_CHIPS]
+    if not in_view or not held:
+        return {}
+    opts = {}
+    for g in in_view:
+        v = lambda p, g=g: vals[g].get(p["id"], 0.0)
+        xi, _ = best_xi(sq, v)
+        cap = max(xi, key=v)
+        own = sum(v(p) for p in xi) + v(cap)
+        line = [(p["id"], 2 if p is cap else 1) for p in xi]
+        if "Triple Captain" in held:
+            opts[("Triple Captain", g)] = (v(cap), [(i, 3 if i == cap["id"] else w) for i, w in line])
+        if "Bench Boost" in held:
+            bench = [p for p in sq if p not in xi]
+            opts[("Bench Boost", g)] = (sum(v(p) for p in bench), line + [(p["id"], 1) for p in bench])
+        if "Free Hit" in held and pool and budget:
+            fh = free_hit_squad(pool, v, budget)
+            if fh:
+                fxi, _ = best_xi(fh, v)
+                fcap = max(fxi, key=v)
+                opts[("Free Hit", g)] = (sum(v(p) for p in fxi) + v(fcap) - own,
+                                         [(p["id"], 2 if p is fcap else 1) for p in fxi])
+    held = [c for c in held if any(k[0] == c for k in opts)]
+
+    def search(k, used):
+        if k == len(held):
+            return 0.0, {}
+        best = (float("-inf"), {})
+        for g in in_view + [None]:            # None: more chips than weeks
+            if g is not None and (g in used or (held[k], g) not in opts):
+                continue
+            here = -1000.0 if g is None else opts[(held[k], g)][0]
+            sub, plan = search(k + 1, used | {g} if g is not None else used)
+            if here + sub > best[0] + 1e-9:
+                best = (here + sub, {**plan, held[k]: g})
+        return best
+    _, plan = search(0, frozenset())
+    return {g: (c, opts[(c, g)][0], opts[(c, g)][1]) for c, g in plan.items() if g is not None}
+
+
+def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None, state=None):
     """Chance of each manager finishing first, by simulating the rest of the season.
 
     The weeks the model can see are played out player by player, so two
@@ -1614,7 +1685,13 @@ def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None):
     the horizon can't be predicted from squads that will have changed, so
     each manager's edge there is their season form against the league
     average, shrunk towards zero, with the week-to-week spread the league
-    has actually shown. Chips are not modelled."""
+    has actually shown.
+
+    First-set chips still held (Free Hit, Bench Boost, Triple Captain) are
+    played by everyone in their best weeks in view, before GW19: see
+    race_chips(). Wildcards are not, because their worth is in transfers,
+    which are not modelled for anyone; nor is the second set from GW20,
+    which every manager gets alike."""
     if not using_xpts or not squad:
         return None
     lg = league_state(cfg["team_id"])
@@ -1636,15 +1713,34 @@ def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None):
         return None
 
     # Line-ups for the weeks in view: {week: {entry: [(player id, weight)]}}
+    vals = {g: {pid: ((v.get("by_gw") or {}).get(str(g), 0.0))
+                for pid, v in xpts_data.items() if isinstance(v, dict)} for g in weeks}
     lineups, means = {}, {}
     for g in weeks:
-        v = lambda p, g=g: ((xpts_data.get(p["id"]) or {}).get("by_gw") or {}).get(str(g), 0.0)
+        v = lambda p, g=g: vals[g].get(p["id"], 0.0)
         lineups[g] = {}
         for e in entries:
             xi, _ = best_xi(squads[e], v)
             cap = max(xi, key=v)
-            lineups[g][e] = [(p["id"], 2 if p is cap else 1) for p in xi if v(p) > 0]
-        means[g] = {pid: v(model["players"][pid]) for e in entries for pid, _ in lineups[g][e]}
+            lineups[g][e] = [(p["id"], 2 if p is cap else 1) for p in xi]
+
+    # Chips each side still holds, played in their best weeks.
+    pool = [p for p in model["players"].values() if p["pos"] in POS_QUOTA and p.get("status") == "a"]
+    chip_plays = {}
+    for e in entries:
+        if e == me:
+            held = (state or {}).get("chips")
+            held = list(held) if held is not None and model["gw"] <= 19 else chips_held(lg["chips"].get(e), model["gw"])
+            budget = squad_budget(squad, state) if state else lg["money"].get(e)
+        else:
+            held, budget = chips_held(lg["chips"].get(e), model["gw"]), lg["money"].get(e)
+        chip_plays[e] = race_chips(squads[e], held, weeks, vals, pool, budget)
+        for g, (_, _, line) in chip_plays[e].items():
+            lineups[g][e] = line
+    for g in weeks:
+        for e in entries:
+            lineups[g][e] = [(pid, w) for pid, w in lineups[g][e] if vals[g].get(pid, 0.0) > 0]
+        means[g] = {pid: vals[g].get(pid, 0.0) for e in entries for pid, _ in lineups[g][e]}
 
     # Beyond the horizon: season form relative to the league, shrunk, plus its spread.
     played = sorted({g for e in entries for g in lg["weekly"].get(e, {})})
@@ -1693,7 +1789,9 @@ def title_race(cfg, model, squad, xpts_data, using_xpts, sims=SIMS, seed=None):
     horizon_pts = {e: sum(w * means[g][pid] for g in weeks for pid, w in lineups[g][e]) for e in entries}
     rows = [{"entry": e, "name": lg["names"].get(e, str(e)), "me": e == me, "total": lg["totals"][e],
              "win": wins[e] / sims, "top2": top2[e] / sims, "final": mean(finals[e]),
-             "horizon": horizon_pts[e], "edge": edge[e]} for e in entries]
+             "horizon": horizon_pts[e], "edge": edge[e],
+             "chips": [{"chip": c, "gw": g, "gain": gain} for g, (c, gain, _) in sorted(chip_plays[e].items())],
+             "wildcard": "Wildcard" in chips_held(lg["chips"].get(e), model["gw"])} for e in entries]
     rows.sort(key=lambda r: (-r["win"], -r["total"]))
     return {"rows": rows, "me": next(r for r in rows if r["me"]), "weeks": weeks, "rest": rest,
             "gap_lo": gaps[int(0.1 * sims)], "gap_mid": gaps[sims // 2], "gap_hi": gaps[int(0.9 * sims)],
@@ -1709,16 +1807,21 @@ def render_title_race(race):
          f"(top two in {me['top2'] * 100:.0f}%). Final margin over the best rival: "
          f"{race['gap_mid']:+.0f} in the middle case, {race['gap_lo']:+.0f} to {race['gap_hi']:+.0f} "
          f"in four seasons out of five.", "",
-         f"| Team | Now | Win | Top 2 | Projected | Squad xPts {span} | Form vs league |",
-         "|---|---|---|---|---|---|---|"]
+         f"| Team | Now | Win | Top 2 | Projected | Squad xPts {span} | Chips to play | Form vs league |",
+         "|---|---|---|---|---|---|---|---|"]
+    short = {"Free Hit": "FH", "Bench Boost": "BB", "Triple Captain": "TC"}
     for r in race["rows"]:
         name = f"**{r['name']}**" if r["me"] else r["name"]
+        ch = r.get("chips") or []
+        chips = (", ".join(f"{short[c['chip']]} GW{c['gw']}" for c in ch)
+                 + f" ({sum(c['gain'] for c in ch):+.1f})") if ch else "none"
         L.append(f"| {name} | {r['total']} | {r['win'] * 100:.0f}% | {r['top2'] * 100:.0f}% | "
-                 f"{r['final']:.0f} | {r['horizon']:.0f} | {r['edge']:+.1f}/GW |")
+                 f"{r['final']:.0f} | {r['horizon']:.0f} | {chips} | {r['edge']:+.1f}/GW |")
     L += ["", f"_Standings after GW{race['as_of']}. {span} are simulated player by player from xPts, so shared "
               f"players cancel out; the other {race['rest']} gameweeks use each manager's season form against "
-              f"the league, of which {race['keep'] * 100:.0f}% is assumed to last. Chips and future transfers are not modelled, and the "
-              f"percentages move a few points from day to day._", ""]
+              f"the league, of which {race['keep'] * 100:.0f}% is assumed to last. First-set chips still held are played in "
+              f"their best week in view before GW19, and their xPts are in the squad column; Wildcards, the second "
+              f"set from GW20 and future transfers are not modelled, and the percentages move a few points from day to day._", ""]
     return L
 
 
@@ -1730,7 +1833,9 @@ def title_race_json(race):
             "as_of_gw": race["as_of"], "simulated_gws": race["weeks"], "sims": race["sims"],
             "table": [{"entry": r["entry"], "name": r["name"], "total": r["total"],
                        "win": round(r["win"], 3), "top2": round(r["top2"], 3),
-                       "projected": round(r["final"]), "edge_per_gw": round(r["edge"], 1)} for r in race["rows"]]}
+                       "projected": round(r["final"]), "edge_per_gw": round(r["edge"], 1),
+                       "chips": [{"chip": c["chip"], "gw": c["gw"], "gain": round(c["gain"], 1)} for c in r.get("chips") or []],
+                       "wildcard": r.get("wildcard", False)} for r in race["rows"]]}
 
 
 # ---------------------------------------------------------------- output
@@ -3199,7 +3304,7 @@ def main():
         rec["plan"] = plan_transfers(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"])
         rec["chips"] = chip_plan(squad, model, state, mode, xpts_data, using_xpts, cfg["horizon"],
                                  rec["plan"], rec["free_hit"])
-        rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts)
+        rec["title_race"] = title_race(cfg, model, squad, xpts_data, using_xpts, state=state)
         log_title_race(rec["title_race"])
 
     model["odds"] = load_odds(model["gw"])

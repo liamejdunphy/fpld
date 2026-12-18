@@ -470,6 +470,27 @@ def test_title_race():
         race = title_race(cfg, model, mine, xp, True, sims=300)
         assert race["me"]["win"] == 1.0, "identical squads cancel out, so a one-point lead holds"
         assert title_race(cfg, model, mine, xp, False) is None, "needs a trusted model"
+
+        # Chips: they still hold a Triple Captain and a Bench Boost before GW19; you have none.
+        model19 = {"gw": 17, "finished": 35, "players": model["players"]}
+        xp19 = {p["id"]: {"by_gw": {"17": 4.0, "18": 4.0, "19": 4.0}} for p in mine + theirs}
+        league(2010, 2000, [p["id"] for p in theirs])
+        c = sqlite3.connect(home / "league.db")
+        c.executemany("INSERT INTO entry_gw VALUES (?,?,?,0,0,0.0,100.0,0)",
+                      [(5, 1, "3xc"), (6, 1, "bboost"), (7, 1, "freehit"), (5, 2, "freehit")])
+        c.commit(); c.close()
+        assert fb.chips_held({5: "3xc", 22: "bboost"}, 17) == ["Wildcard", "Free Hit", "Bench Boost"]
+        assert fb.chips_held({}, 20) == [], "the second set is the same for everyone"
+        race = title_race(cfg, model19, mine, xp19, True, sims=400, state={"chips": [], "bank": 0.0})
+        mine_row = next(r for r in race["rows"] if r["me"]); them = next(r for r in race["rows"] if not r["me"])
+        assert mine_row["chips"] == [] and {c["chip"] for c in them["chips"]} == {"Bench Boost", "Triple Captain"}, them["chips"]
+        assert len({c["gw"] for c in them["chips"]}) == 2, "one chip a gameweek"
+        tc = next(c for c in them["chips"] if c["chip"] == "Triple Captain")
+        bb = next(c for c in them["chips"] if c["chip"] == "Bench Boost")
+        assert abs(tc["gain"] - 4.0) < 1e-9 and abs(bb["gain"] - 16.0) < 1e-9, (tc, bb)
+        assert them["horizon"] - mine_row["horizon"] == 20.0, "the chips are in their squad's xPts"
+        assert them["win"] > 0.5, "20 points of chips against a 10-point lead"
+        assert them["wildcard"], "a Wildcard still held is reported, not simulated"
     finally:
         fb.HOME = old_home
 

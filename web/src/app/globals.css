@@ -150,3 +150,4 @@ html[data-view="live"] .vs-live, html[data-view="next"] .vs-next { background: v
 .headright { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: flex-end; }
 .shirt.still { cursor: default; } .shirt.still:hover { color: var(--ink); }
 .shirt.out { opacity: 0.55; } .shirt .pts { color: var(--ink); }
+@media (min-width: 641px) { .t .padl { padding-left: 24px; } }
