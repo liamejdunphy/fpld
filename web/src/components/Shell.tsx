@@ -3,6 +3,7 @@ import { loadBrief, loadLive, teamId } from "@/lib/brief";
 import { deadlineLabel, money, ordinal, standings } from "@/lib/view";
 import { Nav } from "./Nav";
 import { ViewSwitch } from "./ViewSwitch";
+import { SkinSwitch } from "./SkinSwitch";
 
 export function Panel({ title, tone, children }: { title?: string; tone?: "deep" | "note"; children: ReactNode }) {
   return (
@@ -39,6 +40,7 @@ export function Shell({ title, children, live: liveBody }: { title: string; chil
             <div className={live ? "label only-next" : "label"}>GAMEWEEK {brief.gw} · DEADLINE {deadlineLabel(brief.deadline)}</div>
             {live ? <div className="label only-live">GAMEWEEK {live.gw} {liveWord} · {liveBody ? `AS OF ${deadlineLabel(live.written)}` : `THIS TAB IS FOR GAMEWEEK ${brief.gw}`}</div> : null}
             {live ? <ViewSwitch live={`GW${live.gw} ${liveWord}`} next={`GW${brief.gw} NEXT`} /> : null}
+            <SkinSwitch />
           </div>
         </header>
         <div className="cols">

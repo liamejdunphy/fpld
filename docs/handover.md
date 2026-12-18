@@ -53,6 +53,8 @@ Make the site installable to the home screen (a web manifest), with notification
 Today that is a `/done` comment on the brief issue. Doing it from the app needs a small server (Vercel's free tier would do), which also enables "ask the staff" from the app.
 
 ### 12. Teletext skin
+Done differently on 18 December: the owner chose a late-90s console football menu look instead, now the "'98" skin with a switch in the header. A teletext skin would be a third block in the same place.
+
 The second look the owner liked from the first mock-ups. Colours and typefaces are CSS variables under `data-skin` in `web/src/app/globals.css`, so a skin is a new block of variables plus a switch. Mock-ups are on the design canvas artifact (`267b2fac-9c15-48f3-b4cb-f2e985b203fa`).
 
 ### 13. Season replay and retrospective
