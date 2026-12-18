@@ -1,4 +1,4 @@
-/* Touchline skin. Every colour and face is a variable so a second skin (teletext) is a new block of variables. */
+/* Every colour and face is a variable under data-skin, so a skin is a block of variables plus a few shapes. "ninetyeight" ('98) is the default and is at the end; Touchline is the fallback block here. */
 :root, :root[data-skin="touchline"] {
   --ground: #0b1f4d; --panel: #12306e; --panel-deep: #061233; --panel-note: #0e2659;
   --edge-light: #5c86e0; --edge-dark: #061233; --button: #1b418f; --button-hover: #2a56b5; --button-edge: #7fa4f0;
@@ -152,3 +152,114 @@ html[data-view="live"] .vs-live, html[data-view="next"] .vs-next { background: v
 .shirt.still { cursor: default; } .shirt.still:hover { color: var(--ink); }
 .shirt.out { opacity: 0.55; } .shirt .pts { color: var(--ink); }
 @media (min-width: 641px) { .t .padl { padding-left: 24px; } }
+
+/* ------------------------------------------------------------------ '98
+   An homage to late-90s console football menus: a royal-blue and violet
+   backdrop with magenta swirls, rounded violet panels, small yellow section
+   labels, a big white lowercase title on a dark banner, magenta-to-purple
+   pill menus that turn hot pink when chosen, round icon buttons and a
+   bright mown pitch. Shapes the variables can't carry are scoped here. */
+:root[data-skin="ninetyeight"] {
+  --ground: #12108a; --panel: rgba(58, 24, 140, 0.72); --panel-deep: rgba(14, 10, 70, 0.86); --panel-note: rgba(96, 22, 120, 0.7);
+  --edge-light: #9d8cff; --edge-dark: #2a1670; --button: #7a1fa2; --button-hover: #a0249a; --button-edge: rgba(255, 255, 255, 0.75);
+  --ink: #ffffff; --ink-soft: #cfc6f2; --label: #ffe81a; --accent: #ffe81a; --good: #7dff5a; --bad: #ff7aa2;
+  --key: #c9bcff; --pitch: #26a443; --pitch-line: #f2fff0;
+  --fdr-2: #7dff5a; --fdr-3: #ddd6f7; --fdr-4: #ffb13d; --fdr-5: #ff6b8b;
+  --pill: linear-gradient(90deg, #c8145e 0%, #9b1c8c 45%, #5b22a8 100%);
+  --pill-on: linear-gradient(90deg, #ff2f6d 0%, #e0186a 55%, #a8158a 100%);
+  --body: "Barlow Condensed", "Arial Narrow", sans-serif; --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --title: "Audiowide", "Arial Black", sans-serif;
+}
+:root[data-skin="ninetyeight"] body {
+  font-size: 19px; font-weight: 500; line-height: 1.2;
+  background-color: #10107e;
+  background-image:
+    radial-gradient(ellipse 900px 520px at 8% 18%, rgba(214, 20, 90, 0.55), transparent 70%),
+    radial-gradient(ellipse 700px 600px at 92% 88%, rgba(150, 20, 170, 0.6), transparent 70%),
+    radial-gradient(circle 760px at 104% 112%, transparent 0 560px, rgba(255, 255, 255, 0.07) 560px 600px, rgba(230, 30, 110, 0.18) 600px 640px, transparent 640px),
+    repeating-linear-gradient(-28deg, transparent 0 90px, rgba(120, 160, 255, 0.07) 90px 96px, transparent 96px 170px, rgba(255, 60, 150, 0.06) 170px 178px),
+    radial-gradient(ellipse 140% 1000px at 50% 0, #2a2fd0 0%, #1a18a6 40%, #10107e 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+}
+[data-skin="ninetyeight"] .pnl {
+  border: 2px solid rgba(157, 140, 255, 0.55); border-radius: 14px;
+  box-shadow: inset 0 0 24px rgba(20, 0, 60, 0.45), 0 4px 14px rgba(0, 0, 40, 0.4);
+}
+[data-skin="ninetyeight"] .hd { font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.2; color: var(--label); text-shadow: 1px 1px 0 #1a0a40; }
+[data-skin="ninetyeight"] .kv > :nth-child(odd) { color: var(--key); }
+[data-skin="ninetyeight"] .label { font-weight: 700; }
+/* The header: club on the left, the screen's name large, white and lowercase on a dark banner. */
+[data-skin="ninetyeight"] header.top {
+  background: linear-gradient(100deg, rgba(10, 6, 60, 0.92) 0%, rgba(30, 14, 110, 0.85) 55%, rgba(10, 6, 60, 0.95) 100%);
+  border: 0; border-bottom: 3px solid #e0186a; border-radius: 14px 40px 14px 14px;
+}
+[data-skin="ninetyeight"] .top h1 {
+  font-family: var(--title); font-size: 38px; line-height: 1; text-transform: lowercase; font-style: italic; color: #fff;
+  letter-spacing: 0.01em; text-shadow: 3px 3px 0 #0a0640, 0 0 14px rgba(160, 140, 255, 0.6);
+}
+[data-skin="ninetyeight"] .top .club { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--label); }
+/* Menus: pill bars, magenta into purple, in sentence case; the chosen one turns hot pink with yellow words. */
+[data-skin="ninetyeight"] .btn, [data-skin="ninetyeight"] .tab {
+  background: var(--pill); border: 2px solid var(--button-edge); border-radius: 999px; color: #fff;
+  font-family: var(--display); font-weight: 700; text-shadow: 1px 1px 0 rgba(40, 0, 60, 0.8);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 6px rgba(40, 0, 80, 0.4), 0 2px 6px rgba(0, 0, 40, 0.45);
+}
+/* The menu's own words go into sentence case; tabs keep capitals, because they carry player names. */
+[data-skin="ninetyeight"] .btn { text-transform: lowercase; }
+[data-skin="ninetyeight"] .btn::first-letter { text-transform: uppercase; }
+[data-skin="ninetyeight"] .btn { font-size: 20px; line-height: 1.1; padding: 10px 20px; text-align: right; }
+[data-skin="ninetyeight"] .tab { font-size: 16px; padding: 4px 16px; }
+[data-skin="ninetyeight"] .caret { display: none; }
+[data-skin="ninetyeight"] .btn:hover, [data-skin="ninetyeight"] .tab:hover { background: var(--pill); color: var(--accent); border-color: #fff; }
+[data-skin="ninetyeight"] .btn[aria-current="page"], [data-skin="ninetyeight"] .btn[aria-pressed="true"],
+[data-skin="ninetyeight"] .tab[aria-selected="true"], [data-skin="ninetyeight"] .tab[aria-pressed="true"],
+html[data-skin="ninetyeight"][data-view="live"] .vs-live, html[data-skin="ninetyeight"][data-view="next"] .vs-next {
+  background: var(--pill-on); color: var(--accent); border-color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 0 14px rgba(255, 47, 109, 0.75);
+}
+[data-skin="ninetyeight"] .btn:disabled, [data-skin="ninetyeight"] .tab:disabled { color: var(--ink-soft); }
+/* Previous and next as round icon buttons. */
+[data-skin="ninetyeight"] .pager .tab {
+  width: 42px; height: 42px; padding: 0; border-radius: 50%; text-align: center; font-size: 15px;
+  background: radial-gradient(circle at 35% 30%, #6a5cff 0%, #2c1f9a 60%, #160e60 100%);
+}
+[data-skin="ninetyeight"] .big { font-weight: 700; font-size: 30px; }
+[data-skin="ninetyeight"] .huge { font-family: var(--title); font-size: 40px; }
+[data-skin="ninetyeight"] .t thead th { font-weight: 700; color: #fff; background: rgba(120, 60, 220, 0.55); border-bottom: 0; padding-top: 2px; padding-bottom: 2px; }
+[data-skin="ninetyeight"] .t thead th:first-child { padding-left: 6px; border-radius: 8px 0 0 8px; }
+[data-skin="ninetyeight"] .t thead th:last-child { border-radius: 0 8px 8px 0; }
+[data-skin="ninetyeight"] .t tbody tr:nth-child(even) > * { background: rgba(255, 255, 255, 0.04); }
+[data-skin="ninetyeight"] .t tr.on > *, [data-skin="ninetyeight"] .t.stack tr.on { background: var(--pill-on); color: var(--accent); }
+[data-skin="ninetyeight"] .fx { font-weight: 700; border-radius: 4px; }
+[data-skin="ninetyeight"] .bar { background: rgba(10, 6, 50, 0.6); border-radius: 7px; overflow: hidden; }
+[data-skin="ninetyeight"] .bar > span { background: linear-gradient(90deg, #e0186a, var(--accent)); }
+[data-skin="ninetyeight"] .avatar, [data-skin="ninetyeight"] .portrait { border-color: var(--edge-light); border-radius: 8px; }
+/* A bright mown half pitch in chalk: halfway line along the top with the centre circle's arc, the box at the bottom. */
+[data-skin="ninetyeight"] .pitch {
+  position: relative; border: 2px solid var(--pitch-line); border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 0, transparent 0 62px, rgba(242, 255, 240, 0.8) 62px 64px, transparent 64px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 60px, transparent 60px 120px),
+    repeating-linear-gradient(180deg, #2db54c 0 28px, #24a043 28px 56px);
+  box-shadow: inset 0 0 30px rgba(0, 40, 0, 0.35);
+}
+[data-skin="ninetyeight"] .pitch::before, [data-skin="ninetyeight"] .pitch::after {
+  content: ""; position: absolute; bottom: 0; border: 2px solid rgba(242, 255, 240, 0.8); border-bottom: 0; pointer-events: none;
+}
+[data-skin="ninetyeight"] .pitch::before { left: 22%; right: 22%; height: 26%; }
+[data-skin="ninetyeight"] .pitch::after { left: 38%; right: 38%; height: 9%; }
+[data-skin="ninetyeight"] .pitch > * { position: relative; z-index: 1; }
+[data-skin="ninetyeight"] .shirt { text-shadow: 1px 1px 0 #000, 0 0 3px #000; font-weight: 700; }
+[data-skin="ninetyeight"] .shirt[aria-pressed="true"] { background: rgba(255, 47, 109, 0.3); outline: 2px solid var(--accent); border-radius: 8px; }
+[data-skin="ninetyeight"] .subs { background: rgba(14, 10, 70, 0.6); border: 2px solid rgba(157, 140, 255, 0.55); border-radius: 10px; }
+@media (min-width: 1000px) {
+  [data-skin="ninetyeight"] body { font-size: 18px; }
+  [data-skin="ninetyeight"] .btn { padding: 7px 20px; min-height: 36px; }
+  [data-skin="ninetyeight"] .big { font-size: 26px; }
+}
+@media (max-width: 640px) {
+  [data-skin="ninetyeight"] .top h1 { font-size: 26px; }
+  [data-skin="ninetyeight"] .top .club { font-size: 18px; }
+  [data-skin="ninetyeight"] .btn { font-size: 17px; padding: 9px 12px; text-align: center; }
+  [data-skin="ninetyeight"] header.top { border-radius: 12px 24px 12px 12px; }
+}

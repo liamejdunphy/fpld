@@ -20,6 +20,8 @@ Written 18 December 2026, before the GW16 deadline (Sat 19 Dec, 11:00 UTC). It l
 ### 1. Judge decisions by title chance, not xPts
 The call ranks transfers and captains by expected points. In a six-team league, what matters is the chance of finishing first. The title race simulation (`title_race()`) can score each candidate move or captain by how it changes that chance: a differential captain when chasing, matching the rivals' captain when leading. This is the biggest edge left. Test it with `fpld_replay.py` before it changes the call; the transfer bars in `TRANSFER_BARS` are the playbook's rules.
 
+**Started 18 December** on `claude/laughing-bell-3xz23c`: the brief now shows "Title chance by decision" (the call, rolling, three other transfers, four other captains, scored on the same simulated seasons), and rivals captain last week's captain (idea 2, in part). On the GW16 data the call came out best: rolling cost 2.3 points of title chance and the other captains 0.3 to 0.8, in the same order as xPts. Next: a `fpld_replay.py` test that counts titles won, not points, before anything changes the call.
+
 ### 2. Cover or attack rivals' likely captain and chips
 Same simulation as idea 1. Each rival's likely captain comes from their history in `league.db`; their chips from `chips_held()`. When a rival is likely to Triple Captain Haaland, owning and captaining him covers it. Build 1 and 2 together.
 
@@ -51,6 +53,8 @@ Make the site installable to the home screen (a web manifest), with notification
 Today that is a `/done` comment on the brief issue. Doing it from the app needs a small server (Vercel's free tier would do), which also enables "ask the staff" from the app.
 
 ### 12. Teletext skin
+Done differently on 18 December: the owner chose a late-90s console football menu look instead, now the "'98" skin with a switch in the header. A teletext skin would be a third block in the same place.
+
 The second look the owner liked from the first mock-ups. Colours and typefaces are CSS variables under `data-skin` in `web/src/app/globals.css`, so a skin is a new block of variables plus a switch. Mock-ups are on the design canvas artifact (`267b2fac-9c15-48f3-b4cb-f2e985b203fa`).
 
 ### 13. Season replay and retrospective

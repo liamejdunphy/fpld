@@ -491,6 +491,29 @@ def test_title_race():
         assert them["horizon"] - mine_row["horizon"] == 20.0, "the chips are in their squad's xPts"
         assert them["win"] > 0.5, "20 points of chips against a 10-point lead"
         assert them["wildcard"], "a Wildcard still held is reported, not simulated"
+
+        # Decisions are scored on the same draws.
+        assert fb.set_captain([(1, 1), (2, 3), (3, 1)], 3) == [(1, 1), (2, 1), (3, 3)], "a Triple Captain moves whole"
+        assert fb.set_captain([(1, 2), (2, 1)], 9) == [(1, 2), (2, 1)], "not in the XI: unchanged"
+        league(2000, 2000, [p["id"] for p in theirs])
+        better = [dict(p, id=p["id"] + 500) if p["pos"] == "FWD" else p for p in mine]
+        for p in better:
+            model["players"].setdefault(p["id"], p)
+            xp.setdefault(p["id"], {"by_gw": {"36": 8.0, "37": 8.0, "38": 8.0}})
+        race = title_race(cfg, model, mine, xp, True, sims=800, decisions=[
+            {"label": "call", "squad": mine, "captain": None},
+            {"label": "same", "squad": mine, "captain": None},
+            {"label": "better", "squad": better, "captain": None}])
+        same, best = race["decisions"][1], race["decisions"][2]
+        assert same["delta"] == 0 and same["se"] == 0, "the same choice on the same draws is level exactly"
+        assert best["delta"] > 0.2 and best["xpts"] - race["decisions"][0]["xpts"] > 20, best
+
+        # A rival keeps last week's captain while he is in their XI.
+        c = sqlite3.connect(home / "league.db")
+        c.execute("UPDATE picks SET is_captain = 1 WHERE entry_id = 2 AND element = 101")
+        c.commit(); c.close()
+        race = title_race(cfg, model, mine, xp, True, sims=50)
+        assert race["rival_caps"] == {"Theirs": "P101"}, race["rival_caps"]
     finally:
         fb.HOME = old_home
 
