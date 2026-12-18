@@ -150,6 +150,22 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .calnote { margin-bottom: 4px; }
 @media (max-width: 640px) { .t.cal .phonecut { display: none; } .t.cal .fx { min-width: 40px; } }
 
+/* The staff room: speculate on names, ask the staff, read their answers. */
+.room > .col { gap: 6px; }
+.room-gap { margin-top: 6px; } .room-row { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chip { background: var(--panel-deep); color: var(--ink); border: 1px solid var(--edge-light); padding: 2px 8px; font: inherit; font-size: 0.86em; cursor: pointer; min-height: 30px; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--panel-deep); border-color: var(--accent); }
+.field { width: 100%; background: var(--panel-deep); color: var(--ink); border: 1px solid var(--edge-light); padding: 6px 8px; font: inherit; font-size: 0.9em; margin-top: 4px; }
+select.field { width: auto; margin-top: 0; }
+textarea.field { resize: vertical; }
+.room-t { margin-top: 6px; }
+.talk { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+.reply p { margin: 0 0 4px; } .reply ul { margin: 0 0 4px; padding-left: 1.1em; }
+[data-skin="ninetyeight"] .chip, [data-skin="ninetyeight"] .field { border-radius: 8px; border-color: rgba(157, 140, 255, 0.6); }
+[data-skin="ninetyeight"] .chip[aria-pressed="true"] { background: var(--pill-on); color: var(--accent); border-color: #fff; }
+@media (min-width: 1000px) { .talk { max-height: 270px; } }
+
 /* Two views of every tab: the gameweek being played and the next one. <html data-view> picks; see ViewSwitch. */
 .view { display: contents; }
 html[data-view="live"] .only-next, html[data-view="next"] .only-live { display: none; }

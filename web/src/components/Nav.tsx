@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const TABS = [["OFFICE", "/"], ["TEAM", "/team"], ["TRANSFERS", "/transfers"], ["LEAGUE", "/league"], ["BOARD ROOM", "/board"]] as const;
+const TABS = [["OFFICE", "/"], ["TEAM", "/team"], ["TRANSFERS", "/transfers"], ["LEAGUE", "/league"], ["BOARD ROOM", "/board"], ["STAFF ROOM", "/staff"]] as const;
 
 export function Nav() {
   const here = usePathname();

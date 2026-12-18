@@ -3742,11 +3742,17 @@ def main():
             "calendar": dict(model.get("calendar") or {}, changes=d.get("calendar", [])),
             # Players the call brings in: its XI can name them before they are in the squad.
             "incoming": [player_json(m["in"]) for m in (rec or {}).get("transfers", [])],
-            "all_players": {str(p["id"]): {"name": p["name"], "pos": p["pos"],
-                            "club": p["club"], "price": p["price"],
-                            "score": score(p, H)}
+            # Everyone worth speculating on, with what the model expects each gameweek,
+            # so the app can show the numbers for a "what if" before the staff answer.
+            "all_players": {str(p["id"]): dict(
+                                {"name": p["name"], "pos": p["pos"], "club": p["club"], "price": p["price"],
+                                 "score": score(p, H), "owned": p["owned"], "status": p["status"],
+                                 "fixtures": [[f["gw"], f["opp"], f["home"], f["fdr"]] for f in p["run"][:H]]},
+                                **({"xpts": {g: round(v, 2) for g, v in
+                                             ((xpts_data.get(p["id"]) or {}).get("by_gw") or {}).items()}}
+                                   if xpts_data else {}))
                             for p in model["players"].values()
-                            if p["status"] == "a" and p["minutes"] >= 60},
+                            if p["id"] in mine or (p["status"] in ("a", "d") and p["minutes"] >= 60)},
         }
 
         json_out = HOME / "brief.json"
