@@ -46,6 +46,7 @@ export interface Brief {
   plans?: Record<string, { moves: PlanMove[]; summary: string }>;
   shortlists?: Shortlist[];
   calendar?: Calendar;
+  all_players?: Record<string, { name: string; pos: Pos; club: string; price: number; score: number; owned: number; status: string; fixtures: [number, string, boolean, number][]; xpts?: Record<string, number> }>;
   incoming?: SquadPlayer[];
 }
 /** Blank and double gameweeks to GW38 (keys are gameweeks), and the next ten gameweeks fixture by fixture. */

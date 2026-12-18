@@ -570,6 +570,99 @@ def test_calendar():
     assert "GW37: **double** for ARS, CHE; **blank** for LIV, MUN" in lines and "Waiting for a date: LIV v ARS" in lines
 
 
+def test_server():
+    import importlib.util, os, threading, urllib.request, urllib.error, json as J, time as T
+    env = {"SESSION_SECRET": "x" * 32, "GITHUB_CLIENT_ID": "cid", "GITHUB_CLIENT_SECRET": "cs",
+           "GITHUB_TOKEN": "tok", "OWNER": "boss", "REPO": "boss/fpld", "SITE_URL": "https://site.test",
+           "EXTRA_ORIGINS": "http://localhost:3000"}
+    old = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)
+    try:
+        spec = importlib.util.spec_from_file_location("fpld_server", os.path.join(os.path.dirname(os.path.abspath(__file__)), "server", "main.py"))
+        S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
+        tok = S.sign({"u": "boss", "exp": T.time() + 60})
+        assert S.verify(tok)["u"] == "boss"
+        assert S.verify(tok[:-2] + ("AA" if not tok.endswith("AA") else "BB")) is None, "a changed signature fails"
+        assert S.verify(S.sign({"u": "boss", "exp": T.time() - 1})) is None, "an expired session fails"
+        assert S.verify(S.sign({"u": "boss", "exp": T.time() + 60}, key=b"other-secret-xxxxx")) is None
+        assert S.question_body("coach", "/gaffer Saka or Palmer?") == "/coach Saka or Palmer?\n\n_Asked from the app._"
+        assert S.done_body([["Saka", "Palmer"], ["A>B", "C,D"]]) == "/done Saka>Palmer, A B>C D\n\n_Recorded from the app._"
+        assert S.done_body([]) is None
+        assert S.who_wrote("fpld-coach[bot]", "anything") == "coach"
+        assert S.who_wrote("someone[bot]", "> **Radar** · Scout\n...") == "scout"
+        lim = S.Limiter(2)
+        assert lim.ok(100) and lim.ok(101) and not lim.ok(102) and lim.ok(3800), "two an hour"
+
+        posted = []
+        def fake_github(path, token, method="GET", data=None, base=None):
+            if path.startswith("repos/boss/fpld/issues?"):
+                return [{"number": 7}]
+            if method == "POST":
+                posted.append((path, data["body"]))
+                return {"id": 99, "html_url": "u", "created_at": "t"}
+            if "/comments" in path:
+                return [{"id": 98, "user": {"login": "boss"}, "body": "/coach hi", "created_at": "t", "html_url": "a"},
+                        {"id": 100, "user": {"login": "pep-coach[bot]"}, "body": "> **Pep Talk**\nYes.", "created_at": "t", "html_url": "b"},
+                        {"id": 101, "user": {"login": "random"}, "body": "spam", "created_at": "t", "html_url": "c"}]
+            if path == "user":
+                return {"login": "intruder"}
+            raise AssertionError(path)
+        S.github = fake_github
+        S.oauth_exchange = lambda code: "gh-token"
+        srv = S.ThreadingHTTPServer(("127.0.0.1", 0), S.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None
+        opener = urllib.request.build_opener(NoRedirect)
+
+        def call(path, method="GET", body=None, auth=None, origin=None):
+            h = {"Content-Type": "application/json"}
+            if auth:
+                h["Authorization"] = "Bearer " + auth
+            if origin:
+                h["Origin"] = origin
+            req = urllib.request.Request(base + path, data=J.dumps(body).encode() if body is not None else None, headers=h, method=method)
+            try:
+                with opener.open(req) as r:
+                    return r.status, dict(r.headers), r.read()
+            except urllib.error.HTTPError as e:
+                return e.code, dict(e.headers), e.read()
+
+        assert call("/health")[0] == 200
+        assert call("/api/me")[0] == 401, "no session, no entry"
+        assert call("/api/me", auth=S.sign({"u": "intruder", "exp": T.time() + 60}))[0] == 401, "only the owner"
+        code, h, raw = call("/api/me", auth=tok, origin="https://site.test")
+        assert code == 200 and h.get("Access-Control-Allow-Origin") == "https://site.test"
+        assert "Access-Control-Allow-Origin" not in call("/api/me", auth=tok, origin="https://evil.test")[1]
+        assert call("/api/ask", "POST", {"who": "coach", "text": "x"})[0] == 401, "can't post signed out"
+        assert call("/api/ask", "POST", {"who": "chairman", "text": "x"}, auth=tok)[0] == 400
+        code, _, raw = call("/api/ask", "POST", {"who": "scout", "text": "Is Saka fit?"}, auth=tok)
+        assert code == 200 and J.loads(raw)["issue"] == 7 and posted[-1] == ("repos/boss/fpld/issues/7/comments", "/scout Is Saka fit?\n\n_Asked from the app._")
+        code, _, raw = call("/api/done", "POST", {"moves": [["Tavernier", "Odegaard"]]}, auth=tok)
+        assert code == 200 and posted[-1][1].startswith("/done Tavernier>Odegaard")
+        code, _, raw = call("/api/replies?issue=7&after=99", auth=tok)
+        assert [r["id"] for r in J.loads(raw)["replies"]] == [100], "only staff replies after the question"
+        code, h, _ = call("/auth/login?return=/staff/")
+        assert code == 302 and h["Location"].startswith("https://github.com/login/oauth/authorize?")
+        state = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(h["Location"]).query))["state"]
+        assert call(f"/auth/callback?code=c&state={state}")[0] == 403, "another GitHub account is turned away"
+        S.github = lambda path, token, *a, **k: {"login": "boss"} if path == "user" else fake_github(path, token, *a, **k)
+        code, h, _ = call(f"/auth/callback?code=c&state={state}")
+        assert code == 302 and h["Location"].startswith("https://site.test/staff/#fpld-session=")
+        assert S.verify(h["Location"].split("#fpld-session=")[1])["u"] == "boss"
+        assert call("/auth/callback?code=c&state=forged.state")[0] == 400
+        srv.shutdown()
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 def test_board_report():
     import sqlite3, tempfile, pathlib
     import fpld_brief as fb
@@ -934,7 +1027,7 @@ def main():
                      ("call", test_call), ("plan", test_plan), ("call_scoring", test_call_scoring),
                      ("live", test_live),
                      ("check", test_check), ("free_hit", test_free_hit),
-                     ("selling_prices", test_selling_prices), ("title_race", test_title_race), ("price_log", test_price_log), ("calendar", test_calendar),
+                     ("selling_prices", test_selling_prices), ("title_race", test_title_race), ("price_log", test_price_log), ("calendar", test_calendar), ("server", test_server),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),
                      ("staff_notes", test_staff_notes),
