@@ -3,7 +3,7 @@ import { Panel, Shell } from "@/components/Shell";
 import { StaffLine } from "@/components/Staff";
 import { Paged } from "@/components/Tabs";
 import { LiveOffice } from "@/components/LiveViews";
-import { loadBrief, loadLive, loadStaffNotes } from "@/lib/brief";
+import { loadBrief, loadCheck, loadLive, loadStaffNotes } from "@/lib/brief";
 import { pct, signed } from "@/lib/view";
 
 export default function Office() {
@@ -14,7 +14,7 @@ export default function Office() {
   const best = fh?.weeks.find((w) => w.gw === fh.play_gw), now = fh?.weeks.find((w) => w.gw === brief.gw);
   const facts = (brief.facts?.applied ?? []).filter((x) => !x.skipped);   // what the scout reported, already in the call
   const flagged = (brief.availability?.flagged ?? []).slice(0, 12);   // the most-owned dozen
-  const live = loadLive();
+  const live = loadLive(), check = loadCheck();
   return (
     <Shell title="OFFICE" live={live ? <LiveOffice live={live} /> : undefined}>
       <Panel title={`THE CALL · GAMEWEEK ${rec.gw}`}>
@@ -27,6 +27,10 @@ export default function Office() {
         {facts.length ? (
           <div className="soft factline"><span className="label">SCOUT&apos;S FACTS IN THIS CALL </span>
             {facts.map((x) => `${x.player} ${Math.round(x.start * 100)}% to start (${x.source}, ${x.date.slice(5).split("-").reverse().join("/")})`).join(" · ")}</div>
+        ) : null}
+        {check ? (
+          <div className="soft factline" title={check.items.map((i) => i.text).join("\n")}><span className="label warn">DEADLINE CHECK </span>
+            {check.items.filter((i) => i.level !== "note").map((i) => i.text).join(" · ")}</div>
         ) : null}
       </Panel>
       <div className="grid3">

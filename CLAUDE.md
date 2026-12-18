@@ -47,6 +47,9 @@ python3 fpld_replay.py --plan
 # The gameweek being played: your points so far and the league as it stands
 python3 fpld_live.py --print
 
+# Deadline safety net: the team FPL will play if nothing changes, against today's flags and the call
+python3 fpld_check.py
+
 # Bookmakers' odds and set-piece takers for the brief (run before the brief)
 python3 fpld_odds.py --pull --print
 ```
@@ -103,6 +106,8 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 **`fpld_replay.py`** — replays past gameweeks for every squad in the league under `recommend_transfers()` with different `TRANSFER_BARS`, refitting the model walk-forward each week. Use it before changing the thresholds; it also reports whether moves delivered the gain the rule saw. `--plan` (about nine minutes) plays the call's rule against the first week of `plan_transfers()` for your league's squads this season and ten made-up squads in each downloaded past season (`made_up_squads()`, with each week's real prices from `season_prices()`). Run on 13 Dec 2026 over 36 squads, the two were level (plan minus call +0.04 points a gameweek, ± 0.81), so the call stays the one-week rule and the plan is shown for timing only.
 
 **`fpld_live.py`** — the gameweek being played, written to `live.json`. The brief always looks at the next deadline, so from a deadline until that gameweek's last match this is the only view of the one in play. `score_team()` scores FPL's own picks as they stand: a starter is replaced only once his club's matches are over and he has no minutes, by the first substitute not himself out who keeps the formation legal; the vice-captain takes the armband only when the captain is out; Bench Boost and Triple Captain come from the picks' multipliers. `build()` adds the fixtures and a league table (each side's total before the deadline plus this week's points less hits). About ten requests, no model. A finished gameweek is written once and then left alone.
+
+**`fpld_check.py`** — the deadline safety net, written to `check.json` (and `check.md` when something needs doing). The public API shows a gameweek's picks only after its deadline, and pending changes need a login this project never asks for, so it checks the line-up from the last deadline (FPL carries it forward), with each transfer recorded in `squad_override.json` put in the sold player's slot by position (`apply_transfers()`). `check()` flags, most urgent first: a sold captain, a starter or armband who is injured, suspended or has no match (fix), a doubt at 75% or under or a model chance of starting under 50% (check), and differences from the call: captain, an unrecorded transfer, who it would start (note). The `recall` job in `daily.yml` runs it after the scout and posts `check.md` on the brief issue on deadline day; the Office shows the fix and check items.
 
 **`fpld_odds.py`** — outside information, written to `odds.json` and shown in the brief as "Bookmakers and set pieces" (`outside` in `brief.json`). Match odds come from football-data.co.uk (no key); `implied_goals()` turns win/draw/win and over/under 2.5 prices into each side's expected goals and clean-sheet chance. Anytime-goalscorer odds come from The Odds API when `ODDS_API_KEY` is set, and `scorers_due()` limits them to a few pulls per gameweek because the free plan has 500 credits a month. Set-piece duty is FPL's own order from bootstrap. None of it feeds the xPts model or the call: match odds were tested walk-forward and did not improve player predictions, and the other two have no history yet. The last snapshot before each deadline is kept in `odds_history.json` so they can be tested later. The key travels in the request URL, so never print a URL from this file.
 

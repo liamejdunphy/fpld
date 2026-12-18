@@ -87,6 +87,8 @@ The daily pipeline auto-detects when the next GW deadline is within 24h. It labe
 
 The brief turns to the next deadline as soon as one passes. Until that gameweek's last match is over, the hourly wake-ups that write no brief run `fpld_live.py` instead: your points so far, who has still to play, substitutions as they would fall now, and the league table with this week's points added. The app shows it as "in play", next to the "next" gameweek, with a switch in the header. It is a snapshot stamped with its time, refreshed about every hour or two, not a live feed.
 
+On deadline day, after the scout has reported, `fpld_check.py` checks the team FPL will play if you change nothing: your line-up from the last deadline, with any transfer you recorded with `/done` put in the sold player's place. If a starter or either armband is injured, suspended, doubtful or has no match, or the model doubts he starts, it comments on the brief issue, and the Office shows it. FPL doesn't show changes made since the last deadline without logging in, which this project never does, so if you've already fixed something it flags, ignore it.
+
 ### Every evening at 21:00 UTC
 
 A price alert checks if any squad or watchlist player is near a price rise or fall. If so, Dossier comments on the open issue: *"Saka about to rise (net +185k transfers). Act before ~02:30."*

@@ -85,6 +85,14 @@ export function loadLive(): Live | null {
   if (!live || !brief || !live.team || live.gw !== brief.gw - 1) return null;
   return live.status === "in_play" || live.status === "finished" ? live : null;
 }
+// The deadline safety net, written by fpld_check.py: the team FPL will play if nothing changes, against today's flags and the call.
+export interface CheckItem { level: "fix" | "check" | "note"; text: string }
+export interface Check { gw: number; deadline: string; checked: string; source: string; items: CheckItem[]; urgent: number }
+/** The check for the brief's gameweek, if it found anything to fix or look at. */
+export function loadCheck(): Check | null {
+  const check = json<Check>("check.json"), brief = loadBrief();
+  return check && brief && check.gw === brief.gw && check.urgent > 0 ? check : null;
+}
 export function loadReview(): string | null { return read(path.join("briefs", "review-latest.md")); }
 /** Staff commentary. The daily run does not write this file yet, so it is usually absent. */
 export function loadStaffNotes(): StaffNote[] { return json<StaffNote[]>("staff_notes.json") ?? []; }
