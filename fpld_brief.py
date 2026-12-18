@@ -36,6 +36,7 @@ DECISIONS = HOME / "decisions.json"
 SCORECARD = HOME / "scorecard.json"
 PURCHASES = HOME / "purchase_prices.json"
 TITLE_LOG = HOME / "title_race.json"
+PRICE_LOG = HOME / "price_log.json"
 AGENT_PICKS = HOME / "agent_picks.json"
 SCOUT_FACTS = HOME / "scout_facts.json"   # what the scout said about who starts, from collect_facts.py
 ODDS = HOME / "odds.json"
@@ -674,6 +675,89 @@ def diff(model, prev):
         if p["status"] != o.get("status", "a"):
             (cleared if p["status"] == "a" else flags).append(p)
     return {"price": price, "flags": flags, "cleared": cleared}
+
+
+# ------------------------------------------------------------ price changes
+
+PRICE_FLOOR = 20000             # net transfers worth logging; prices rarely move below this
+PRICE_RULES = (50000, 80000, 100000, 150000)   # 100k is the brief's, 80k the evening alert's
+
+
+def log_prices(model, prev, now=None):
+    """Each morning, record what the net transfers said at the last brief and
+    whether the price then moved, so the brief's rise and fall guesses can be
+    checked before anything relies on them (--price-check).
+
+    FPL changes prices overnight, so only a pair of snapshots on different
+    days is logged; a same-day rerun is not. Rows: {id: [net at the last
+    snapshot, net now, change in price, % owned]} for players over
+    PRICE_FLOOR either way or whose price moved. The net count is FPL's
+    transfers in less out this gameweek, which restarts at each deadline:
+    a pair spanning one is marked, and its first count is still the one
+    taken before the night's changes."""
+    if not prev or "date" not in prev:
+        return None
+    try:
+        then = datetime.fromisoformat(prev["date"])
+    except ValueError:
+        return None
+    now = now or datetime.now()
+    if now.date() <= then.date():
+        return None
+    rows = {}
+    for pid, p in model["players"].items():
+        o = (prev.get("players") or {}).get(str(pid))
+        if not o or "net" not in o:
+            continue
+        moved = round(p["price"] - o.get("price", p["price"]), 1)
+        if abs(o["net"]) >= PRICE_FLOOR or moved:
+            rows[str(pid)] = [o["net"], p["net_transfers"], moved, p["owned"]]
+    if not rows:
+        return None
+    log = _load(PRICE_LOG)
+    log[now.strftime("%Y-%m-%d")] = {"since": prev["date"], "gw": model["gw"],
+                                    "deadline_between": prev.get("gw", model["gw"]) != model["gw"],
+                                    "rows": rows}
+    PRICE_LOG.write_text(json.dumps(log, separators=(",", ":")))
+    return log
+
+
+def price_check(log):
+    """How well "net transfers over a threshold means a change tonight" has
+    done: for each threshold, the rises and falls it called, how many came,
+    and the changes it missed."""
+    days = log or {}
+    out = []
+    for t in PRICE_RULES:
+        r = {"threshold": t, "called_rise": 0, "rose": 0, "called_fall": 0, "fell": 0,
+             "missed_rise": 0, "missed_fall": 0}
+        for e in days.values():
+            for net, _, moved, _ in e["rows"].values():
+                if net >= t:
+                    r["called_rise"] += 1
+                    r["rose"] += moved > 0
+                elif net <= -t:
+                    r["called_fall"] += 1
+                    r["fell"] += moved < 0
+                else:
+                    r["missed_rise"] += moved > 0
+                    r["missed_fall"] += moved < 0
+        out.append(r)
+    return {"days": len(days), "rules": out}
+
+
+def render_price_check(check):
+    if not check["days"]:
+        return "No price log yet. Each morning's brief adds a night."
+    pct = lambda a, b: f"{a}/{b} ({a / b * 100:.0f}%)" if b else "0/0"
+    L = [f"Price guesses over {check['days']} night{'s' if check['days'] != 1 else ''} "
+         "(net transfers this gameweek at the last brief against the next morning's price):", "",
+         "| Net transfers at least | Called rise, rose | Rises missed | Called fall, fell | Falls missed |",
+         "|---|---|---|---|---|"]
+    for r in check["rules"]:
+        L.append(f"| {r['threshold']:,} | {pct(r['rose'], r['called_rise'])} | {r['missed_rise']} | "
+                 f"{pct(r['fell'], r['called_fall'])} | {r['missed_fall']} |")
+    return "\n".join(L)
 
 
 def dial(behind, left, gw=1):
@@ -3262,6 +3346,7 @@ def main():
     ap.add_argument("--fixtures", action="store_true", help="full-season fixture difficulty grid")
     ap.add_argument("--review", action="store_true", help="post-GW review: captain, bench, transfers")
     ap.add_argument("--price-alert", action="store_true", help="evening price-change alert")
+    ap.add_argument("--price-check", action="store_true", help="how the net-transfer price guesses have done")
     ap.add_argument("--recall", action="store_true",
                     help="recompute the call from the scout's facts without rewriting today's brief")
     ap.add_argument("--home", help="override the data directory")
@@ -3277,17 +3362,21 @@ def main():
     ap.add_argument("--note", help="free-text note stored with the recorded squad")
     a = ap.parse_args()
 
-    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG, AGENT_PICKS, ODDS, SCOUT_FACTS
+    global HOME, CONFIG, STATE, PLAYERS, BRIEFS, FIXTURES, OVERRIDE, DECISIONS, SCORECARD, PURCHASES, TITLE_LOG, PRICE_LOG, AGENT_PICKS, ODDS, SCOUT_FACTS
     if a.home:
         HOME = Path(a.home); CONFIG = HOME / "config.json"; STATE = HOME / "state.json"
         PLAYERS = HOME / "players.json"; BRIEFS = HOME / "briefs"; FIXTURES = HOME / "fixtures.md"
         OVERRIDE = HOME / "squad_override.json"
         DECISIONS = HOME / "decisions.json"; SCORECARD = HOME / "scorecard.json"
         PURCHASES = HOME / "purchase_prices.json"; TITLE_LOG = HOME / "title_race.json"
+        PRICE_LOG = HOME / "price_log.json"
         AGENT_PICKS = HOME / "agent_picks.json"; ODDS = HOME / "odds.json"
         SCOUT_FACTS = HOME / "scout_facts.json"
     HOME.mkdir(parents=True, exist_ok=True)
     BRIEFS.mkdir(exist_ok=True)
+    if a.price_check:
+        print(render_price_check(price_check(_load(PRICE_LOG))))
+        return
 
     if a.squad_set or a.squad_swap or a.squad_show or a.squad_clear:
         squad_command(a)
@@ -3480,6 +3569,10 @@ def main():
         lines = render_call(rec, cfg["horizon"]) if rec else []
         if lines:
             lines[0] = f"## The call, GW{model['gw']}, after the scout's facts"
+        if a.json and squad:
+            # brief() builds the transfer shortlists that brief.json carries; without
+            # this the recall's brief.json went out with none. Its text is not kept.
+            brief(cfg, model, squad, source, d, standings, state, rec)
         text = "\n".join(lines + render_facts())
         out = HOME / "call-after-facts.md"
         out.write_text(text)
@@ -3491,9 +3584,11 @@ def main():
         out = BRIEFS / f"{datetime.now():%Y-%m-%d}.md"
         out.write_text(text)
 
+        log_prices(model, prev)
         STATE.write_text(json.dumps({
-            "date": datetime.now().isoformat(),
-            "players": {str(k): {"price": v["price"], "status": v["status"]} for k, v in model["players"].items()},
+            "date": datetime.now().isoformat(), "gw": model["gw"],
+            "players": {str(k): {"price": v["price"], "status": v["status"], "net": v["net_transfers"]}
+                        for k, v in model["players"].items()},
         }))
 
         print(f"Wrote {out}")

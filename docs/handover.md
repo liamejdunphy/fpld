@@ -34,6 +34,8 @@ The second set of chips (Wildcard, Free Hit, Bench Boost, Triple Captain) unlock
 ### 5. Price-rise timing
 The brief guesses rises and falls from net transfers, which has never been checked. First log predictions against actual changes for a few weeks; only then use them to time transfers.
 
+**Logging started 18 December:** `log_prices()` writes `data/price_log.json` each morning and `python3 fpld_brief.py --price-check` scores the thresholds. The first night with counts is 19 to 20 December. Look again in mid-January.
+
 ### 6. Late team-news diff
 On deadline morning, post only what changed since yesterday: new flags, press-conference news from `fetch_news.py`, the scout's facts. Shorter and more useful than the scout's full report.
 

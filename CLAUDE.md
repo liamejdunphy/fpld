@@ -50,6 +50,9 @@ python3 fpld_live.py --print
 # Deadline safety net: the team FPL will play if nothing changes, against today's flags and the call
 python3 fpld_check.py
 
+# How the brief's price rise and fall guesses have done, from data/price_log.json
+python3 fpld_brief.py --price-check
+
 # Bookmakers' odds and set-piece takers for the brief (run before the brief)
 python3 fpld_odds.py --pull --print
 ```
@@ -82,6 +85,7 @@ Tests: `python3 test_fpld.py` (plain assertions, no framework). There is no lint
 - `load_facts()` and `apply_facts()` take the scout's typed facts (rule 9 in `docs/agent-rules.md`: the chance a player starts, with a dated source, in a hidden `<!-- fpld-facts {...} -->` line that `.github/scripts/collect_facts.py` gathers into `scout_facts.json`). `check_fact()` drops any without a matching player, a source or a date within seven days. Each valid fact replaces the model's `p_play` for the gameweeks it covers, inside `load_xpts()`, so the call, the Free Hit planner and the title race are all computed from it; the brief lists them under "Scout's facts" (`facts` in `brief.json`). `--recall` recomputes the call from new facts without rewriting the day's brief; the `recall` job in `daily.yml` runs it after the scout and posts the result. The agents state facts and explain; they do not change the call any other way.
 - `availability()` gathers what is known about who will play without a web search: FPL's status and news for the squad and every flagged player, each squad player's minutes in his last six matches from `xpts.db` (`recent_minutes()`), and the model's `p_play`. Shown as "Availability and minutes" and in `brief.json` under `availability`. The scout reports from it first, because web search in the GitHub runner has returned only old-season pages.
 - `diff()` compares today's model against `state.json` to detect overnight price changes and flag changes
+- `log_prices()` checks the price guesses before anything relies on them. Each morning (only when the last snapshot is from an earlier day, since prices change overnight) it writes to `price_log.json` each player's net transfers at the last brief (`state.json` keeps `net`), his net now, the change in price and ownership, for anyone past `PRICE_FLOOR` either way or whose price moved. `--price-check` (`price_check()`) scores "net past a threshold means a change tonight" at each of `PRICE_RULES`. Logging started 19 Dec 2026; nothing uses it yet.
 - `dial()` computes the risk mode (SHIELD/SAFE/BALANCED/AGGRESSIVE/SWING) from points-behind and gameweeks-left
 
 **`fpld_league.py`** — stateful league tracker:

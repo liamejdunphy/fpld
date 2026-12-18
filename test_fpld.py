@@ -518,6 +518,37 @@ def test_title_race():
         fb.HOME = old_home
 
 
+def test_price_log():
+    import tempfile, pathlib
+    from datetime import datetime
+    import fpld_brief as fb
+    home = pathlib.Path(tempfile.mkdtemp())
+    old = fb.PRICE_LOG
+    fb.PRICE_LOG = home / "price_log.json"
+    try:
+        pl = lambda i, price, net: {"id": i, "price": price, "net_transfers": net, "owned": 10.0}
+        model = {"gw": 16, "players": {1: pl(1, 6.1, 150000), 2: pl(2, 4.4, -120000), 3: pl(3, 5.0, 5000),
+                                        4: pl(4, 7.0, 90000), 5: pl(5, 8.0, 1000)}}
+        prev = {"date": "2026-12-18T06:40:00", "gw": 16, "players": {
+            "1": {"price": 6.0, "net": 140000}, "2": {"price": 4.5, "net": -110000},
+            "3": {"price": 4.9, "net": 3000}, "4": {"price": 7.0, "net": 85000}, "5": {"price": 8.0, "net": 500}}}
+        assert fb.log_prices(model, prev, now=datetime(2026, 12, 18, 21, 0)) is None, "same day: no price change night"
+        assert fb.log_prices(model, {"date": "2026-12-17T06:40:00", "players": {"1": {"price": 6.0}}},
+                             now=datetime(2026, 12, 18, 6, 40)) is None, "an old state without net counts logs nothing"
+        log = fb.log_prices(model, prev, now=datetime(2026, 12, 19, 6, 40))
+        rows = log["2026-12-19"]["rows"]
+        assert set(rows) == {"1", "2", "3", "4"}, "movers and anyone over the floor; player 5 is neither"
+        assert rows["1"] == [140000, 150000, 0.1, 10.0] and rows["3"][2] == 0.1
+        check = {r["threshold"]: r for r in fb.price_check(fb._load(fb.PRICE_LOG))["rules"]}
+        assert check[100000]["called_rise"] == 1 and check[100000]["rose"] == 1
+        assert check[100000]["called_fall"] == 1 and check[100000]["fell"] == 1
+        assert check[100000]["missed_rise"] == 1, "player 3 rose on 3,000 net"
+        assert check[80000]["called_rise"] == 2 and check[80000]["rose"] == 1, "player 4 was called and stayed"
+        assert "1/1 (100%)" in fb.render_price_check(fb.price_check(fb._load(fb.PRICE_LOG)))
+    finally:
+        fb.PRICE_LOG = old
+
+
 def test_board_report():
     import sqlite3, tempfile, pathlib
     import fpld_brief as fb
@@ -882,7 +913,7 @@ def main():
                      ("call", test_call), ("plan", test_plan), ("call_scoring", test_call_scoring),
                      ("live", test_live),
                      ("check", test_check), ("free_hit", test_free_hit),
-                     ("selling_prices", test_selling_prices), ("title_race", test_title_race),
+                     ("selling_prices", test_selling_prices), ("title_race", test_title_race), ("price_log", test_price_log),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),
                      ("staff_notes", test_staff_notes),
