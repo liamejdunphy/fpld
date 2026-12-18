@@ -144,6 +144,12 @@ h1, h2, p { margin: 0; font-weight: 400; }
 @media (max-width: 999px) { .deskonly { display: none; } }
 @media (min-width: 641px) { .phoneonly { display: none; } }
 
+/* The fixture calendar on the Transfers tab: a chip per match, two in a double. */
+.t.cal td { padding-right: 4px; } .t.cal .fx { min-width: 46px; font-size: 0.86em; }
+.t.cal td.dbl .fx { min-width: 22px; outline: 2px solid var(--good); }
+.calnote { margin-bottom: 4px; }
+@media (max-width: 640px) { .t.cal .phonecut { display: none; } .t.cal .fx { min-width: 40px; } }
+
 /* Two views of every tab: the gameweek being played and the next one. <html data-view> picks; see ViewSwitch. */
 .view { display: contents; }
 html[data-view="live"] .only-next, html[data-view="next"] .only-live { display: none; }

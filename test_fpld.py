@@ -549,6 +549,27 @@ def test_price_log():
         fb.PRICE_LOG = old
 
 
+def test_calendar():
+    import fpld_brief as fb
+    teams = {1: "ARS", 2: "CHE", 3: "LIV", 4: "MUN"}
+    f = lambda ev, h, a, done=False: {"event": ev, "team_h": h, "team_a": a, "finished": done,
+                                      "team_h_difficulty": 3, "team_a_difficulty": 4}
+    fixtures = [f(15, 1, 2, True), f(36, 1, 2), f(36, 3, 4), f(37, 1, 2), f(37, 2, 1),
+                f(38, 1, 4), f(38, 2, 3), f(None, 3, 1), f(None, 4, 2, True)]
+    cal = fb.calendar(fixtures, teams, 36)
+    assert cal["doubles"] == {"37": ["ARS", "CHE"]} and cal["blanks"] == {"37": ["LIV", "MUN"]}, cal
+    assert cal["unscheduled"] == [["LIV", "ARS"]], "a played match without a gameweek is not waiting"
+    ars = {w["gw"]: w["fixtures"] for w in cal["grid"]["ARS"]}
+    assert [(x["opp"], x["home"]) for x in ars[37]] == [("CHE", True), ("CHE", False)] and ars[36][0] == {"opp": "CHE", "home": True, "fdr": 3}
+    old = {"doubles": {}, "blanks": {"36": ["LIV"]}, "unscheduled": []}
+    ch = fb.calendar_changes(cal, old, 36)
+    assert ch == ["GW37: new double for ARS, CHE", "GW36: LIV no longer blank", "GW37: new blank for LIV, MUN",
+                  "LIV v ARS has lost its date (postponed, or moved for a cup tie)"], ch
+    assert fb.calendar_changes(cal, None, 36) == [], "no earlier calendar, nothing to compare"
+    lines = "\n".join(fb.render_calendar(cal, ch))
+    assert "GW37: **double** for ARS, CHE; **blank** for LIV, MUN" in lines and "Waiting for a date: LIV v ARS" in lines
+
+
 def test_board_report():
     import sqlite3, tempfile, pathlib
     import fpld_brief as fb
@@ -913,7 +934,7 @@ def main():
                      ("call", test_call), ("plan", test_plan), ("call_scoring", test_call_scoring),
                      ("live", test_live),
                      ("check", test_check), ("free_hit", test_free_hit),
-                     ("selling_prices", test_selling_prices), ("title_race", test_title_race), ("price_log", test_price_log),
+                     ("selling_prices", test_selling_prices), ("title_race", test_title_race), ("price_log", test_price_log), ("calendar", test_calendar),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),
                      ("staff_notes", test_staff_notes),
@@ -1144,6 +1165,8 @@ def test_odds():
     m = matches["ARS-MUN"]
     assert m["home_goals"] > m["away_goals"], "favourite expected to score more"
     assert abs(m["home_cs"] - math.exp(-m["away_goals"])) < 0.01, "clean sheet from the other side's goals"
+    stale, _ = O.parse_match_odds(csv_text, look, wanted={("MUN", "ARS")})
+    assert stale == {}, "a match FPL doesn't list for the gameweek is dropped"
 
     cands = boot["elements"]
     assert O.match_player("Bukayo Saka", cands) == 10

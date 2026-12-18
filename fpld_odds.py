@@ -173,9 +173,12 @@ def _price(row, suffix):
     return None
 
 
-def parse_match_odds(text, look):
+def parse_match_odds(text, look, wanted=None):
     """football-data.co.uk fixtures file -> {"HOME-AWAY": {...}} for the
-    Premier League rows. Clubs are FPL short names."""
+    Premier League rows. Clubs are FPL short names. With `wanted`, a set of
+    (home, away) pairs from FPL's fixtures for the gameweek, rows for any
+    other match are dropped: the file can still hold last weekend's games
+    for days after they are played."""
     out, unknown = {}, set()
     for row in csv.DictReader(io.StringIO(text)):
         if row.get("Div") != "E0":
@@ -183,6 +186,8 @@ def parse_match_odds(text, look):
         home, away = club_of(row.get("HomeTeam"), look), club_of(row.get("AwayTeam"), look)
         if not home or not away:
             unknown.update(n for n, c in ((row.get("HomeTeam"), home), (row.get("AwayTeam"), away)) if not c)
+            continue
+        if wanted is not None and (home, away) not in wanted:
             continue
         prices = [_price(row, s) for s in ("H", "D", "A", ">2.5", "<2.5")]
         if None in prices:
@@ -357,6 +362,12 @@ def pull(verbose=True):
     prev = _load(ODDS)
     if prev.get("gw") != gw:
         prev = {}
+    # Only this gameweek's matches count, as FPL lists them.
+    teams = {t["id"]: t["short_name"] for t in boot.get("teams", [])}
+    fx = B.get(f"fixtures/?event={gw}", optional=True) if gw else None
+    wanted = {(teams.get(f.get("team_h")), teams.get(f.get("team_a"))) for f in fx or []} or None
+    if wanted:
+        prev["matches"] = {k: m for k, m in (prev.get("matches") or {}).items() if (m["home"], m["away"]) in wanted}
 
     out = {"gw": gw, "pulled": now.isoformat(), "matches": prev.get("matches", {}),
            "matches_pulled": prev.get("matches_pulled"),
@@ -367,7 +378,7 @@ def pull(verbose=True):
     if text is None:
         print(f"  match odds: football-data.co.uk not reachable ({info}); keeping the last copy")
     else:
-        matches, unknown = parse_match_odds(text, look)
+        matches, unknown = parse_match_odds(text, look, wanted)
         if unknown:
             print("  match odds: clubs not recognised: " + ", ".join(unknown))
         if matches:

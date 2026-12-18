@@ -195,6 +195,8 @@ def build(boot, fixtures, horizon):
             elif count == 0:
                 blanks_by_gw.setdefault(gw, []).append(short)
 
+    cal = calendar(fixtures, teams, upcoming)
+
     players = {}
     for e in boot["elements"]:
         tid = e["team"]
@@ -228,7 +230,93 @@ def build(boot, fixtures, horizon):
         }
     return {"teams": teams, "players": players, "gw": upcoming, "deadline": deadline,
             "finished": cur["id"] if cur else 0,
-            "doubles": doubles, "blanks_by_gw": blanks_by_gw}
+            "doubles": doubles, "blanks_by_gw": blanks_by_gw, "calendar": cal}
+
+
+CAL_GRID = 10   # gameweeks shown fixture by fixture in the app
+
+
+def calendar(fixtures, teams, upcoming):
+    """Blank and double gameweeks for the rest of the season, from FPL's own
+    fixture list. A club with no match in a gameweek blanks, one with two
+    doubles; a match with no gameweek (postponed, or moved for a cup tie) is
+    listed as waiting for a date, because it will make a double somewhere.
+    Keys are gameweeks as strings, as they come back from JSON. The next
+    CAL_GRID gameweeks are also kept fixture by fixture for the app."""
+    weeks = list(range(upcoming, 39))
+    count = {short: {g: 0 for g in weeks} for short in teams.values()}
+    grid = {short: {g: [] for g in weeks[:CAL_GRID]} for short in teams.values()}
+    unscheduled = []
+    for f in fixtures:
+        ev, h, a = f.get("event"), f.get("team_h"), f.get("team_a")
+        if h not in teams or a not in teams:
+            continue
+        if ev is None:
+            if not f.get("finished"):
+                unscheduled.append([teams[h], teams[a]])
+            continue
+        if ev < upcoming or ev > 38:
+            continue
+        for tid, opp, home, fdr in ((h, a, True, f.get("team_h_difficulty", 3)),
+                                    (a, h, False, f.get("team_a_difficulty", 3))):
+            count[teams[tid]][ev] += 1
+            if ev in grid[teams[tid]]:
+                grid[teams[tid]][ev].append({"opp": teams[opp], "home": home, "fdr": fdr})
+    doubles = {str(g): sorted(c for c in count if count[c][g] >= 2) for g in weeks}
+    blanks = {str(g): sorted(c for c in count if count[c][g] == 0) for g in weeks}
+    return {"from": upcoming,
+            "doubles": {g: c for g, c in doubles.items() if c},
+            "blanks": {g: c for g, c in blanks.items() if c},
+            "unscheduled": sorted(unscheduled),
+            "grid": {club: [{"gw": g, "fixtures": fx} for g, fx in sorted(by.items())]
+                     for club, by in sorted(grid.items())}}
+
+
+def calendar_changes(cal, old, gw):
+    """What moved in the calendar since the last brief, in words."""
+    if not cal or old is None:
+        return []
+    out = []
+    for kind, word, gone_word in (("doubles", "double", "no longer play twice"),
+                                  ("blanks", "blank", "no longer blank")):
+        now_k, old_k = cal.get(kind, {}), old.get(kind, {})
+        for g in sorted(set(now_k) | set(old_k), key=int):
+            if int(g) < gw:
+                continue
+            new = sorted(set(now_k.get(g, [])) - set(old_k.get(g, [])))
+            gone = sorted(set(old_k.get(g, [])) - set(now_k.get(g, [])))
+            if new:
+                out.append(f"GW{g}: new {word} for {', '.join(new)}")
+            if gone:
+                out.append(f"GW{g}: {', '.join(gone)} {gone_word}")
+    lost = {tuple(x) for x in cal.get("unscheduled", [])} - {tuple(x) for x in old.get("unscheduled", [])}
+    for h, a in sorted(lost):
+        out.append(f"{h} v {a} has lost its date (postponed, or moved for a cup tie)")
+    return out
+
+
+def render_calendar(cal, changes, last=38):
+    if not cal:
+        return []
+    L = ["## Blank and double gameweeks", ""]
+    if changes:
+        L += ["**Changed since the last brief:** " + "; ".join(changes) + ".", ""]
+    weeks = sorted(set(cal["doubles"]) | set(cal["blanks"]), key=int)
+    for g in weeks:
+        parts = []
+        if g in cal["doubles"]:
+            parts.append(f"**double** for {', '.join(cal['doubles'][g])}")
+        if g in cal["blanks"]:
+            parts.append(f"**blank** for {', '.join(cal['blanks'][g])}")
+        L.append(f"- GW{g}: " + "; ".join(parts))
+    if cal["unscheduled"]:
+        L.append("- Waiting for a date: " + ", ".join(f"{h} v {a}" for h, a in cal["unscheduled"])
+                 + ". Each will make a double for both clubs when FPL places it.")
+    if not weeks and not cal["unscheduled"]:
+        L.append(f"_None from GW{cal['from']} to GW{last}: every club plays once a gameweek and every match has a "
+                 f"date. Fixtures move when cup ties clash; a change shows here the morning after FPL makes it._")
+    L.append("")
+    return L
 
 
 POS_QUOTA = {"GK": 2, "DEF": 5, "MID": 5, "FWD": 3}
@@ -674,7 +762,8 @@ def diff(model, prev):
             price.append((p, p["price"] - o["price"]))
         if p["status"] != o.get("status", "a"):
             (cleared if p["status"] == "a" else flags).append(p)
-    return {"price": price, "flags": flags, "cleared": cleared}
+    changes = calendar_changes(model.get("calendar"), prev.get("calendar") if prev else None, model["gw"])
+    return {"price": price, "flags": flags, "cleared": cleared, "calendar": changes}
 
 
 # ------------------------------------------------------------ price changes
@@ -1570,6 +1659,10 @@ def chip_plan(squad, model, state, mode, xpts_data, using_xpts, H, plan=None, fr
     beyond = last - weeks[-1]                      # gameweeks left that the model can't see
     special = {"Bench Boost": doubles, "Triple Captain": doubles, "Free Hit": blanks}
     special = {c: {int(g): clubs for g, clubs in d.items() if clubs} for c, d in special.items()}
+    cal = model.get("calendar") or {}
+    later = {c: next(((int(g), clubs) for g, clubs in sorted(cal.get(k, {}).items(), key=lambda x: int(x[0]))
+                      if weeks[-1] < int(g) <= last), None)
+             for c, k in (("Bench Boost", "doubles"), ("Triple Captain", "doubles"), ("Free Hit", "blanks"))}
     cands = {}
     for c, by in gains.items():
         cands[c] = list(by) if beyond <= 0 else []     # use it or lose it; otherwise hold
@@ -1615,6 +1708,10 @@ def chip_plan(squad, model, state, mode, xpts_data, using_xpts, H, plan=None, fr
                    f"swing to spend it on is a judgement.")
         else:
             why = "More chips than gameweeks left: the others are worth more."
+        if g is None and later.get(c):
+            lg, clubs = later[c]
+            why += (f" The fixture list has a {'blank' if c == 'Free Hit' else 'double'} for "
+                    f"{', '.join(clubs)} in GW{lg}, beyond the weeks the model sees.")
         rows.append({"chip": c, "gains": by, "play": g, "play_now": g == gw, "consider": look, "why": why})
     return {"weeks": weeks, "rows": rows, "last": last, "beyond": beyond,
             "wildcard": wildcard.get(picks.get("Wildcard")), "new_set": 20 if gw <= 19 else None}
@@ -2387,19 +2484,8 @@ def brief(cfg, model, squad, source, d, standings, state=None, rec=None):
             L.append(f"- 📉 {p['name']} ({p['club']}, {p['pos']}, £{p['price']:.1f}m, {p['owned']:.1f}% owned)")
     L.append("")
 
-    # Fixture alerts — doubles and blanks in the horizon window
-    doubles = model.get("doubles", {})
-    blanks_by_gw = model.get("blanks_by_gw", {})
-    if doubles or blanks_by_gw:
-        L += ["## Fixture alerts", ""]
-        for g in sorted(set(doubles) | set(blanks_by_gw)):
-            if g in doubles:
-                names = ", ".join(sorted(doubles[g]))
-                L.append(f"- GW{g}: **Double** — {names} play twice")
-            if g in blanks_by_gw:
-                names = ", ".join(sorted(blanks_by_gw[g]))
-                L.append(f"- GW{g}: **Blank** — {names} have no fixture")
-        L.append("")
+    # Blank and double gameweeks for the rest of the season, and what moved overnight
+    L += render_calendar(model.get("calendar"), d.get("calendar"))
 
     # Price pressure on your own players
     risky = sorted([p for p in squad if p["net_transfers"] < -60000], key=lambda x: x["net_transfers"])[:3]
@@ -3587,6 +3673,8 @@ def main():
         log_prices(model, prev)
         STATE.write_text(json.dumps({
             "date": datetime.now().isoformat(), "gw": model["gw"],
+            "calendar": {k: (model.get("calendar") or {}).get(k, {} if k != "unscheduled" else [])
+                         for k in ("doubles", "blanks", "unscheduled")},
             "players": {str(k): {"price": v["price"], "status": v["status"], "net": v["net_transfers"]}
                         for k, v in model["players"].items()},
         }))
@@ -3651,6 +3739,7 @@ def main():
             "plans": plans,
             "chips": chips_json(rec.get("chips")) if rec else None,
             "shortlists": model.get("shortlists", []),
+            "calendar": dict(model.get("calendar") or {}, changes=d.get("calendar", [])),
             # Players the call brings in: its XI can name them before they are in the squad.
             "incoming": [player_json(m["in"]) for m in (rec or {}).get("transfers", [])],
             "all_players": {str(p["id"]): {"name": p["name"], "pos": p["pos"],
