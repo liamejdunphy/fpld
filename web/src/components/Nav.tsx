@@ -10,7 +10,7 @@ export function Nav() {
     <>
       {TABS.map(([name, href]) => {
         const on = here === href;
-        return <Link key={href} href={href} className="btn" aria-current={on ? "page" : undefined}>{on ? "> " : ""}{name}</Link>;
+        return <Link key={href} href={href} className="btn" aria-current={on ? "page" : undefined}>{on ? <span className="caret">&gt; </span> : null}{name}</Link>;
       })}
     </>
   );

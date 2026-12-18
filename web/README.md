@@ -27,7 +27,7 @@ Set `FPLD_DATA` to read a data directory other than `../data`.
 - `src/lib/brief.ts` loads and types the data files. A missing file gives an empty state, not an error.
 - `src/lib/view.ts` and `src/lib/lineup.ts` are pure: formatting, the formation rule, swaps and armbands. They are what the tests cover.
 - `src/components/TeamBoard.tsx` is the only client component with state. Changes made there are a sketch and are not saved.
-- `src/app/globals.css` holds every colour and typeface as a variable under `data-skin`. There are two skins: "Touchline" (the default, pixel type) and "'98" (`ninetyeight`, an homage to late-90s console football menus: slanted menu bars, chrome title strips, heavy italic capitals, a mown pitch). The '98 block also carries a few shapes the variables can't. The switch in the header (`SkinSwitch.tsx`) keeps the choice in local storage, and a script in `layout.tsx` applies it before the first paint.
+- `src/app/globals.css` holds every colour and typeface as a variable under `data-skin`. There are two skins: "Touchline" (the default, pixel type) and "'98" (`ninetyeight`, an homage to late-90s console football menus: royal blue and violet with magenta swirls, rounded violet panels, yellow section labels, a white lowercase title, magenta pill menus, round icon buttons and a mown pitch). The '98 block also carries a few shapes the variables can't. The switch in the header (`SkinSwitch.tsx`) keeps the choice in local storage, and a script in `layout.tsx` applies it before the first paint.
 
 ## Not built yet
 

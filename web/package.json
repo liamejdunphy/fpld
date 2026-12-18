@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/audiowide": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/press-start-2p": "^5.2.5",
     "@fontsource/vt323": "^5.3.1",

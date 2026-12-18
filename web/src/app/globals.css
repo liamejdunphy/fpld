@@ -154,107 +154,112 @@ html[data-view="live"] .vs-live, html[data-view="next"] .vs-next { background: v
 @media (min-width: 641px) { .t .padl { padding-left: 24px; } }
 
 /* ------------------------------------------------------------------ '98
-   An homage to late-90s console football menus: night-blue backdrop with
-   speed streaks, glassy panels with cut corners, chrome title strips,
-   slanted menu bars that light up yellow, heavy italic capitals and a
-   mown pitch. Shapes the variables can't carry are scoped to this skin. */
+   An homage to late-90s console football menus: a royal-blue and violet
+   backdrop with magenta swirls, rounded violet panels, small yellow section
+   labels, a big white lowercase title on a dark banner, magenta-to-purple
+   pill menus that turn hot pink when chosen, round icon buttons and a
+   bright mown pitch. Shapes the variables can't carry are scoped here. */
 :root[data-skin="ninetyeight"] {
-  --ground: #050b1f; --panel: rgba(10, 26, 72, 0.82); --panel-deep: rgba(3, 9, 30, 0.9); --panel-note: rgba(20, 44, 110, 0.78);
-  --edge-light: #7fd3ff; --edge-dark: #0f2a66; --button: rgba(12, 34, 92, 0.9); --button-hover: #1d4fb8; --button-edge: #a9c6e8;
-  --ink: #ffffff; --ink-soft: #b4c3df; --label: #4fd8ff; --accent: #ffd400; --good: #9dff3c; --bad: #ff6a55;
-  --pitch: #1d8a3a; --pitch-line: #e8f5e6;
-  --fdr-2: #9dff3c; --fdr-3: #d6dde9; --fdr-4: #ffad33; --fdr-5: #ff6a55;
-  --chrome: linear-gradient(180deg, #ffffff 0%, #dfe6ef 42%, #8e9bb0 50%, #c7d0dc 64%, #f4f7fb 100%);
-  --lit: linear-gradient(180deg, #fff7a8 0%, #ffd400 48%, #ff9f00 52%, #ffc400 100%);
+  --ground: #12108a; --panel: rgba(58, 24, 140, 0.72); --panel-deep: rgba(14, 10, 70, 0.86); --panel-note: rgba(96, 22, 120, 0.7);
+  --edge-light: #9d8cff; --edge-dark: #2a1670; --button: #7a1fa2; --button-hover: #a0249a; --button-edge: rgba(255, 255, 255, 0.75);
+  --ink: #ffffff; --ink-soft: #cfc6f2; --label: #ffe81a; --accent: #ffe81a; --good: #7dff5a; --bad: #ff7aa2;
+  --key: #c9bcff; --pitch: #26a443; --pitch-line: #f2fff0;
+  --fdr-2: #7dff5a; --fdr-3: #ddd6f7; --fdr-4: #ffb13d; --fdr-5: #ff6b8b;
+  --pill: linear-gradient(90deg, #c8145e 0%, #9b1c8c 45%, #5b22a8 100%);
+  --pill-on: linear-gradient(90deg, #ff2f6d 0%, #e0186a 55%, #a8158a 100%);
   --body: "Barlow Condensed", "Arial Narrow", sans-serif; --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --title: "Audiowide", "Arial Black", sans-serif;
 }
 :root[data-skin="ninetyeight"] body {
   font-size: 19px; font-weight: 500; line-height: 1.2;
-  background-color: #050b1f;
+  background-color: #10107e;
   background-image:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(-62deg, transparent 0 140px, rgba(79, 216, 255, 0.05) 140px 150px, transparent 150px 230px, rgba(255, 255, 255, 0.03) 230px 236px),
-    radial-gradient(ellipse 120% 900px at 70% -10%, #1f4fae 0%, #0a1c52 45%, #050b1f 100%);
-  background-repeat: repeat, repeat, no-repeat;
+    radial-gradient(ellipse 900px 520px at 8% 18%, rgba(214, 20, 90, 0.55), transparent 70%),
+    radial-gradient(ellipse 700px 600px at 92% 88%, rgba(150, 20, 170, 0.6), transparent 70%),
+    radial-gradient(circle 760px at 104% 112%, transparent 0 560px, rgba(255, 255, 255, 0.07) 560px 600px, rgba(230, 30, 110, 0.18) 600px 640px, transparent 640px),
+    repeating-linear-gradient(-28deg, transparent 0 90px, rgba(120, 160, 255, 0.07) 90px 96px, transparent 96px 170px, rgba(255, 60, 150, 0.06) 170px 178px),
+    radial-gradient(ellipse 140% 1000px at 50% 0, #2a2fd0 0%, #1a18a6 40%, #10107e 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat;
 }
 [data-skin="ninetyeight"] .pnl {
-  border: 1px solid rgba(127, 211, 255, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.45);
-  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
-  backdrop-filter: blur(2px);
+  border: 2px solid rgba(157, 140, 255, 0.55); border-radius: 14px;
+  box-shadow: inset 0 0 24px rgba(20, 0, 60, 0.45), 0 4px 14px rgba(0, 0, 40, 0.4);
 }
-[data-skin="ninetyeight"] .hd, [data-skin="ninetyeight"] .top h1, [data-skin="ninetyeight"] .top .club,
-[data-skin="ninetyeight"] .btn, [data-skin="ninetyeight"] .tab { font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; }
-[data-skin="ninetyeight"] .hd {
-  display: inline-block; font-size: 17px; line-height: 1.3; color: #0a1430; background: var(--chrome);
-  padding: 1px 26px 1px 12px; margin-left: -4px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+[data-skin="ninetyeight"] .hd { font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.2; color: var(--label); text-shadow: 1px 1px 0 #1a0a40; }
+[data-skin="ninetyeight"] .kv > :nth-child(odd) { color: var(--key); }
+[data-skin="ninetyeight"] .label { font-weight: 700; }
+/* The header: club on the left, the screen's name large, white and lowercase on a dark banner. */
+[data-skin="ninetyeight"] header.top {
+  background: linear-gradient(100deg, rgba(10, 6, 60, 0.92) 0%, rgba(30, 14, 110, 0.85) 55%, rgba(10, 6, 60, 0.95) 100%);
+  border: 0; border-bottom: 3px solid #e0186a; border-radius: 14px 40px 14px 14px;
 }
 [data-skin="ninetyeight"] .top h1 {
-  font-size: 40px; line-height: 1; color: var(--accent); letter-spacing: 0.03em;
-  background: var(--lit); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(2px 3px 0 #000) drop-shadow(0 0 10px rgba(255, 196, 0, 0.35));
+  font-family: var(--title); font-size: 38px; line-height: 1; text-transform: lowercase; font-style: italic; color: #fff;
+  letter-spacing: 0.01em; text-shadow: 3px 3px 0 #0a0640, 0 0 14px rgba(160, 140, 255, 0.6);
 }
-[data-skin="ninetyeight"] .top .club { font-size: 22px; color: var(--ink); text-shadow: 2px 2px 0 #000; }
-[data-skin="ninetyeight"] .top { border-bottom: 3px solid var(--accent); }
-/* Menu bars: the slant is drawn behind the text, so the words stay upright. */
+[data-skin="ninetyeight"] .top .club { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--label); }
+/* Menus: pill bars, magenta into purple, in sentence case; the chosen one turns hot pink with yellow words. */
 [data-skin="ninetyeight"] .btn, [data-skin="ninetyeight"] .tab {
-  position: relative; isolation: isolate; background: none; border: 0; color: var(--ink); text-shadow: 1px 1px 0 #000;
+  background: var(--pill); border: 2px solid var(--button-edge); border-radius: 999px; color: #fff;
+  font-family: var(--display); font-weight: 700; text-shadow: 1px 1px 0 rgba(40, 0, 60, 0.8);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 6px rgba(40, 0, 80, 0.4), 0 2px 6px rgba(0, 0, 40, 0.45);
 }
-[data-skin="ninetyeight"] .btn { font-size: 19px; line-height: 1.1; padding: 11px 18px; }
-[data-skin="ninetyeight"] .tab { font-size: 15px; padding: 6px 14px; }
-[data-skin="ninetyeight"] .btn::before, [data-skin="ninetyeight"] .tab::before {
-  content: ""; position: absolute; inset: 0 4px; z-index: -1; transform: skewX(-14deg);
-  background: linear-gradient(180deg, rgba(60, 110, 210, 0.9), var(--button) 55%, rgba(4, 14, 44, 0.95));
-  border: 1px solid var(--button-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-[data-skin="ninetyeight"] .btn:hover, [data-skin="ninetyeight"] .tab:hover { color: var(--accent); background: none; }
-[data-skin="ninetyeight"] .btn:hover::before, [data-skin="ninetyeight"] .tab:hover::before { border-color: var(--accent); }
+/* The menu's own words go into sentence case; tabs keep capitals, because they carry player names. */
+[data-skin="ninetyeight"] .btn { text-transform: lowercase; }
+[data-skin="ninetyeight"] .btn::first-letter { text-transform: uppercase; }
+[data-skin="ninetyeight"] .btn { font-size: 20px; line-height: 1.1; padding: 10px 20px; text-align: right; }
+[data-skin="ninetyeight"] .tab { font-size: 16px; padding: 4px 16px; }
+[data-skin="ninetyeight"] .caret { display: none; }
+[data-skin="ninetyeight"] .btn:hover, [data-skin="ninetyeight"] .tab:hover { background: var(--pill); color: var(--accent); border-color: #fff; }
 [data-skin="ninetyeight"] .btn[aria-current="page"], [data-skin="ninetyeight"] .btn[aria-pressed="true"],
 [data-skin="ninetyeight"] .tab[aria-selected="true"], [data-skin="ninetyeight"] .tab[aria-pressed="true"],
-[data-skin="ninetyeight"] .vs-live, [data-skin="ninetyeight"] .vs-next { background: none; color: #1a1000; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
-html[data-skin="ninetyeight"][data-view="live"] .vs-next, html[data-skin="ninetyeight"][data-view="next"] .vs-live { color: var(--ink); text-shadow: 1px 1px 0 #000; }
-[data-skin="ninetyeight"] .btn[aria-current="page"]::before, [data-skin="ninetyeight"] .btn[aria-pressed="true"]::before,
-[data-skin="ninetyeight"] .tab[aria-selected="true"]::before, [data-skin="ninetyeight"] .tab[aria-pressed="true"]::before,
-html[data-skin="ninetyeight"][data-view="live"] .vs-live::before, html[data-skin="ninetyeight"][data-view="next"] .vs-next::before {
-  background: var(--lit); border-color: #fff3a0; box-shadow: 0 0 12px rgba(255, 212, 0, 0.55);
+html[data-skin="ninetyeight"][data-view="live"] .vs-live, html[data-skin="ninetyeight"][data-view="next"] .vs-next {
+  background: var(--pill-on); color: var(--accent); border-color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 0 14px rgba(255, 47, 109, 0.75);
 }
 [data-skin="ninetyeight"] .btn:disabled, [data-skin="ninetyeight"] .tab:disabled { color: var(--ink-soft); }
-[data-skin="ninetyeight"] .big { font-weight: 700; font-size: 30px; letter-spacing: 0.01em; }
-[data-skin="ninetyeight"] .huge { font-weight: 800; font-style: italic; }
-[data-skin="ninetyeight"] .label { font-weight: 700; letter-spacing: 0.04em; }
-[data-skin="ninetyeight"] .t thead th { font-weight: 700; color: var(--label); border-bottom: 1px solid var(--edge-light); text-transform: uppercase; }
-[data-skin="ninetyeight"] .t tbody tr:nth-child(even) > * { background: rgba(255, 255, 255, 0.035); }
-[data-skin="ninetyeight"] .t tr.on > *, [data-skin="ninetyeight"] .t.stack tr.on { background: var(--lit); color: #1a1000; }
-[data-skin="ninetyeight"] .fx { font-weight: 700; }
-[data-skin="ninetyeight"] .bar { background: rgba(0, 0, 0, 0.5); border: 1px solid var(--edge-dark); }
-[data-skin="ninetyeight"] .bar > span { background: linear-gradient(90deg, var(--label), var(--good)); }
-/* A mown half pitch in chalk: halfway line along the top with the centre circle's arc, the box at the bottom. */
+/* Previous and next as round icon buttons. */
+[data-skin="ninetyeight"] .pager .tab {
+  width: 42px; height: 42px; padding: 0; border-radius: 50%; text-align: center; font-size: 15px;
+  background: radial-gradient(circle at 35% 30%, #6a5cff 0%, #2c1f9a 60%, #160e60 100%);
+}
+[data-skin="ninetyeight"] .big { font-weight: 700; font-size: 30px; }
+[data-skin="ninetyeight"] .huge { font-family: var(--title); font-size: 40px; }
+[data-skin="ninetyeight"] .t thead th { font-weight: 700; color: #fff; background: rgba(120, 60, 220, 0.55); border-bottom: 0; padding-top: 2px; padding-bottom: 2px; }
+[data-skin="ninetyeight"] .t thead th:first-child { padding-left: 6px; border-radius: 8px 0 0 8px; }
+[data-skin="ninetyeight"] .t thead th:last-child { border-radius: 0 8px 8px 0; }
+[data-skin="ninetyeight"] .t tbody tr:nth-child(even) > * { background: rgba(255, 255, 255, 0.04); }
+[data-skin="ninetyeight"] .t tr.on > *, [data-skin="ninetyeight"] .t.stack tr.on { background: var(--pill-on); color: var(--accent); }
+[data-skin="ninetyeight"] .fx { font-weight: 700; border-radius: 4px; }
+[data-skin="ninetyeight"] .bar { background: rgba(10, 6, 50, 0.6); border-radius: 7px; overflow: hidden; }
+[data-skin="ninetyeight"] .bar > span { background: linear-gradient(90deg, #e0186a, var(--accent)); }
+[data-skin="ninetyeight"] .avatar, [data-skin="ninetyeight"] .portrait { border-color: var(--edge-light); border-radius: 8px; }
+/* A bright mown half pitch in chalk: halfway line along the top with the centre circle's arc, the box at the bottom. */
 [data-skin="ninetyeight"] .pitch {
-  position: relative; border: 2px solid var(--pitch-line);
+  position: relative; border: 2px solid var(--pitch-line); border-radius: 6px;
   background:
-    radial-gradient(circle at 50% 0, transparent 0 62px, rgba(232, 245, 230, 0.75) 62px 64px, transparent 64px),
-    repeating-linear-gradient(180deg, #23973f 0 28px, #1b7f35 28px 56px);
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
+    radial-gradient(circle at 50% 0, transparent 0 62px, rgba(242, 255, 240, 0.8) 62px 64px, transparent 64px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 60px, transparent 60px 120px),
+    repeating-linear-gradient(180deg, #2db54c 0 28px, #24a043 28px 56px);
+  box-shadow: inset 0 0 30px rgba(0, 40, 0, 0.35);
 }
 [data-skin="ninetyeight"] .pitch::before, [data-skin="ninetyeight"] .pitch::after {
-  content: ""; position: absolute; bottom: 0; border: 2px solid rgba(232, 245, 230, 0.75); border-bottom: 0; pointer-events: none;
+  content: ""; position: absolute; bottom: 0; border: 2px solid rgba(242, 255, 240, 0.8); border-bottom: 0; pointer-events: none;
 }
 [data-skin="ninetyeight"] .pitch::before { left: 22%; right: 22%; height: 26%; }
 [data-skin="ninetyeight"] .pitch::after { left: 38%; right: 38%; height: 9%; }
 [data-skin="ninetyeight"] .pitch > * { position: relative; z-index: 1; }
 [data-skin="ninetyeight"] .shirt { text-shadow: 1px 1px 0 #000, 0 0 3px #000; font-weight: 700; }
-[data-skin="ninetyeight"] .subs { background: rgba(0, 0, 0, 0.35); border: 1px solid var(--edge-light); }
-[data-skin="ninetyeight"] .avatar, [data-skin="ninetyeight"] .portrait { border-color: var(--button-edge); }
-[data-skin="ninetyeight"] .shirt[aria-pressed="true"] { background: rgba(255, 212, 0, 0.2); outline: 2px solid var(--accent); }
+[data-skin="ninetyeight"] .shirt[aria-pressed="true"] { background: rgba(255, 47, 109, 0.3); outline: 2px solid var(--accent); border-radius: 8px; }
+[data-skin="ninetyeight"] .subs { background: rgba(14, 10, 70, 0.6); border: 2px solid rgba(157, 140, 255, 0.55); border-radius: 10px; }
 @media (min-width: 1000px) {
   [data-skin="ninetyeight"] body { font-size: 18px; }
-  [data-skin="ninetyeight"] .btn { padding: 8px 18px; min-height: 36px; }
+  [data-skin="ninetyeight"] .btn { padding: 7px 20px; min-height: 36px; }
   [data-skin="ninetyeight"] .big { font-size: 26px; }
-  [data-skin="ninetyeight"] .top h1 { font-size: 34px; }
 }
 @media (max-width: 640px) {
-  [data-skin="ninetyeight"] .top h1 { font-size: 28px; }
+  [data-skin="ninetyeight"] .top h1 { font-size: 26px; }
   [data-skin="ninetyeight"] .top .club { font-size: 18px; }
-  [data-skin="ninetyeight"] .btn { font-size: 16px; padding: 10px 12px; }
-  [data-skin="ninetyeight"] .pnl { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+  [data-skin="ninetyeight"] .btn { font-size: 17px; padding: 9px 12px; text-align: center; }
+  [data-skin="ninetyeight"] header.top { border-radius: 12px 24px 12px 12px; }
 }

@@ -4,7 +4,7 @@ import "@fontsource/vt323/400.css";
 import "@fontsource/press-start-2p/400.css";
 import "@fontsource/barlow-condensed/latin-500.css";
 import "@fontsource/barlow-condensed/latin-700.css";
-import "@fontsource/barlow-condensed/latin-800-italic.css";
+import "@fontsource/audiowide/latin-400.css";
 import "./globals.css";
 import { loadLive } from "@/lib/brief";
 
