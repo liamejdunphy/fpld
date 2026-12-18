@@ -45,7 +45,13 @@ export interface Brief {
   squad: SquadPlayer[];
   plans?: Record<string, { moves: PlanMove[]; summary: string }>;
   shortlists?: Shortlist[];
+  calendar?: Calendar;
   incoming?: SquadPlayer[];
+}
+/** Blank and double gameweeks to GW38 (keys are gameweeks), and the next ten gameweeks fixture by fixture. */
+export interface Calendar {
+  from: number; doubles: Record<string, string[]>; blanks: Record<string, string[]>; unscheduled: [string, string][];
+  changes: string[]; grid: Record<string, { gw: number; fixtures: Omit<Fixture, "gw">[] }[]>;
 }
 export interface ShortPlayer { id: number; name: string; pos: Pos; club: string; price: number; owned: number; form: number; score: number; fixtures: Fixture[] }
 export interface Shortlist {

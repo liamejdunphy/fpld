@@ -2,7 +2,7 @@ import { Panel, Shell } from "@/components/Shell";
 import { StaffNotes } from "@/components/Staff";
 import { Fixtures } from "@/components/Fixtures";
 import { Portrait } from "@/components/Kit";
-import { Tabs } from "@/components/Tabs";
+import { Paged, Tabs } from "@/components/Tabs";
 import { loadBrief, loadPortraits, loadStaffNotes } from "@/lib/brief";
 import { money, pct, signed } from "@/lib/view";
 
@@ -13,6 +13,8 @@ export default function Transfers() {
   const move = rec.transfers[0];
   const plans = Object.entries(brief.plans ?? {}), chips = brief.chips;
   const faces = loadPortraits(), lists = brief.shortlists ?? [];
+  const cal = brief.calendar, clubs = Object.keys(cal?.grid ?? {}), calWeeks = cal ? (cal.grid[clubs[0]] ?? []).map((w) => w.gw) : [];
+  const odd = cal ? [...new Set([...Object.keys(cal.doubles), ...Object.keys(cal.blanks)])].map(Number).sort((a, b) => a - b) : [];
   return (
     <Shell title="TRANSFERS">
       <StaffNotes notes={loadStaffNotes()} about="transfers" />
@@ -82,6 +84,21 @@ export default function Transfers() {
               </>
             ) : <div className="empty">No chips left in this set.</div>}
           </> },
+          { name: "CALENDAR", body: cal && clubs.length ? <>
+            <div className="soft calnote">{cal.changes.length ? <span className="accent">CHANGED SINCE YESTERDAY: {cal.changes.join("; ")}. </span> : null}
+              {odd.length ? odd.map((g) => `GW${g}: ${[cal.doubles[g] ? `double ${cal.doubles[g].join(", ")}` : "", cal.blanks[g] ? `blank ${cal.blanks[g].join(", ")}` : ""].filter(Boolean).join("; ")}`).join(" · ")
+                : `No blank or double gameweeks from GW${cal.from} to GW38.`}
+              {cal.unscheduled.length ? ` Waiting for a date: ${cal.unscheduled.map(([h, a]) => `${h} v ${a}`).join(", ")}.` : ""}</div>
+            <Paged per={10} table="t cal" head={<thead><tr><th scope="col">CLUB</th>{calWeeks.map((g, i) => <th scope="col" key={g} className={i >= 5 ? "phonecut" : undefined}>GW{g}</th>)}</tr></thead>}
+              rows={clubs.map((c) => (
+                <tr key={c}><th scope="row">{c}</th>{cal.grid[c].map((w, i) => (
+                  <td key={w.gw} className={`${i >= 5 ? "phonecut " : ""}${w.fixtures.length > 1 ? "dbl" : ""}`}>
+                    {w.fixtures.length ? w.fixtures.map((f) => <span key={f.opp + f.home} className={`fx d${Math.min(5, Math.max(2, f.fdr))}`}>{f.home ? f.opp : f.opp.toLowerCase()}</span>)
+                      : <span className="bad">BLANK</span>}
+                  </td>))}</tr>
+              ))} />
+            <div className="soft foot">Opponent each gameweek, at home in capitals; colour is FPL&apos;s difficulty. Two in a cell is a double.</div>
+          </> : <div className="empty">No fixture calendar in this brief.</div> },
           { name: "LIKELY SCORERS", body: <>
             {brief.outside?.top_scorers.length ? (
               <div className="scroll"><table className="t">

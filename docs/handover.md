@@ -28,11 +28,15 @@ Same simulation as idea 1. Each rival's likely captain comes from their history 
 ### 3. Blank and double gameweek calendar
 Fixtures move when cup ties clash. A grid of which clubs blank or double in the next ten gameweeks, from `fixtures/`, shown on the Transfers tab and fed to the chip planner (which already flags doubles and blanks in view).
 
+**Done 18 December:** `calendar()` in the brief ("Blank and double gameweeks", with what changed overnight), a CALENDAR sub-tab on the Transfers tab, and the chip planner names a double or blank beyond the model's weeks. None were scheduled from GW16 to GW38 when it was built.
+
 ### 4. Second-set chip plan
 The second set of chips (Wildcard, Free Hit, Bench Boost, Triple Captain) unlocks at GW20 and must be used by GW38. `chip_plan()` holds every chip when the set has weeks out of view; a season-long plan would line chips up with the calendar from idea 3.
 
 ### 5. Price-rise timing
 The brief guesses rises and falls from net transfers, which has never been checked. First log predictions against actual changes for a few weeks; only then use them to time transfers.
+
+**Logging started 18 December:** `log_prices()` writes `data/price_log.json` each morning and `python3 fpld_brief.py --price-check` scores the thresholds. The first night with counts is 19 to 20 December. Look again in mid-January.
 
 ### 6. Late team-news diff
 On deadline morning, post only what changed since yesterday: new flags, press-conference news from `fetch_news.py`, the scout's facts. Shorter and more useful than the scout's full report.

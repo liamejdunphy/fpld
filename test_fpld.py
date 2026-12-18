@@ -518,6 +518,58 @@ def test_title_race():
         fb.HOME = old_home
 
 
+def test_price_log():
+    import tempfile, pathlib
+    from datetime import datetime
+    import fpld_brief as fb
+    home = pathlib.Path(tempfile.mkdtemp())
+    old = fb.PRICE_LOG
+    fb.PRICE_LOG = home / "price_log.json"
+    try:
+        pl = lambda i, price, net: {"id": i, "price": price, "net_transfers": net, "owned": 10.0}
+        model = {"gw": 16, "players": {1: pl(1, 6.1, 150000), 2: pl(2, 4.4, -120000), 3: pl(3, 5.0, 5000),
+                                        4: pl(4, 7.0, 90000), 5: pl(5, 8.0, 1000)}}
+        prev = {"date": "2026-12-18T06:40:00", "gw": 16, "players": {
+            "1": {"price": 6.0, "net": 140000}, "2": {"price": 4.5, "net": -110000},
+            "3": {"price": 4.9, "net": 3000}, "4": {"price": 7.0, "net": 85000}, "5": {"price": 8.0, "net": 500}}}
+        assert fb.log_prices(model, prev, now=datetime(2026, 12, 18, 21, 0)) is None, "same day: no price change night"
+        assert fb.log_prices(model, {"date": "2026-12-17T06:40:00", "players": {"1": {"price": 6.0}}},
+                             now=datetime(2026, 12, 18, 6, 40)) is None, "an old state without net counts logs nothing"
+        log = fb.log_prices(model, prev, now=datetime(2026, 12, 19, 6, 40))
+        rows = log["2026-12-19"]["rows"]
+        assert set(rows) == {"1", "2", "3", "4"}, "movers and anyone over the floor; player 5 is neither"
+        assert rows["1"] == [140000, 150000, 0.1, 10.0] and rows["3"][2] == 0.1
+        check = {r["threshold"]: r for r in fb.price_check(fb._load(fb.PRICE_LOG))["rules"]}
+        assert check[100000]["called_rise"] == 1 and check[100000]["rose"] == 1
+        assert check[100000]["called_fall"] == 1 and check[100000]["fell"] == 1
+        assert check[100000]["missed_rise"] == 1, "player 3 rose on 3,000 net"
+        assert check[80000]["called_rise"] == 2 and check[80000]["rose"] == 1, "player 4 was called and stayed"
+        assert "1/1 (100%)" in fb.render_price_check(fb.price_check(fb._load(fb.PRICE_LOG)))
+    finally:
+        fb.PRICE_LOG = old
+
+
+def test_calendar():
+    import fpld_brief as fb
+    teams = {1: "ARS", 2: "CHE", 3: "LIV", 4: "MUN"}
+    f = lambda ev, h, a, done=False: {"event": ev, "team_h": h, "team_a": a, "finished": done,
+                                      "team_h_difficulty": 3, "team_a_difficulty": 4}
+    fixtures = [f(15, 1, 2, True), f(36, 1, 2), f(36, 3, 4), f(37, 1, 2), f(37, 2, 1),
+                f(38, 1, 4), f(38, 2, 3), f(None, 3, 1), f(None, 4, 2, True)]
+    cal = fb.calendar(fixtures, teams, 36)
+    assert cal["doubles"] == {"37": ["ARS", "CHE"]} and cal["blanks"] == {"37": ["LIV", "MUN"]}, cal
+    assert cal["unscheduled"] == [["LIV", "ARS"]], "a played match without a gameweek is not waiting"
+    ars = {w["gw"]: w["fixtures"] for w in cal["grid"]["ARS"]}
+    assert [(x["opp"], x["home"]) for x in ars[37]] == [("CHE", True), ("CHE", False)] and ars[36][0] == {"opp": "CHE", "home": True, "fdr": 3}
+    old = {"doubles": {}, "blanks": {"36": ["LIV"]}, "unscheduled": []}
+    ch = fb.calendar_changes(cal, old, 36)
+    assert ch == ["GW37: new double for ARS, CHE", "GW36: LIV no longer blank", "GW37: new blank for LIV, MUN",
+                  "LIV v ARS has lost its date (postponed, or moved for a cup tie)"], ch
+    assert fb.calendar_changes(cal, None, 36) == [], "no earlier calendar, nothing to compare"
+    lines = "\n".join(fb.render_calendar(cal, ch))
+    assert "GW37: **double** for ARS, CHE; **blank** for LIV, MUN" in lines and "Waiting for a date: LIV v ARS" in lines
+
+
 def test_board_report():
     import sqlite3, tempfile, pathlib
     import fpld_brief as fb
@@ -882,7 +934,7 @@ def main():
                      ("call", test_call), ("plan", test_plan), ("call_scoring", test_call_scoring),
                      ("live", test_live),
                      ("check", test_check), ("free_hit", test_free_hit),
-                     ("selling_prices", test_selling_prices), ("title_race", test_title_race),
+                     ("selling_prices", test_selling_prices), ("title_race", test_title_race), ("price_log", test_price_log), ("calendar", test_calendar),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),
                      ("staff_notes", test_staff_notes),
@@ -1113,6 +1165,8 @@ def test_odds():
     m = matches["ARS-MUN"]
     assert m["home_goals"] > m["away_goals"], "favourite expected to score more"
     assert abs(m["home_cs"] - math.exp(-m["away_goals"])) < 0.01, "clean sheet from the other side's goals"
+    stale, _ = O.parse_match_odds(csv_text, look, wanted={("MUN", "ARS")})
+    assert stale == {}, "a match FPL doesn't list for the gameweek is dropped"
 
     cands = boot["elements"]
     assert O.match_player("Bukayo Saka", cands) == 10
