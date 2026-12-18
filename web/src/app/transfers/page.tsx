@@ -18,15 +18,17 @@ export default function Transfers() {
   return (
     <Shell title="TRANSFERS">
       <StaffNotes notes={loadStaffNotes()} about="transfers" />
-      <Panel title="TRANSFER DESK">
+      {/* On a phone the desk repeats the Office's call and the CLUB strip, so it shrinks to one line. */}
+      <div className="phoneonly soft">This week: <span className="accent">{move ? `${move.out.name} → ${move.in.name}` : "no move, roll"}</span></div>
+      <div className="phonehide"><Panel title="TRANSFER DESK">
         <div className="cells">
           <div><div className="label">THIS WEEK</div><div className="big">{move ? `${move.out.name} → ${move.in.name}`.toUpperCase() : "NO MOVE. ROLL."}</div><div className="soft">{rec.transfer_note}</div></div>
           <div><div className="label">TO SPEND</div><div className="big">{s.free_transfers} FREE · {money(s.bank)}</div><div className="soft">Risk dial: {brief.dial.mode}. {brief.dial.gloss}</div></div>
         </div>
-      </Panel>
+      </Panel></div>
       <Panel>
-        <Tabs label="Transfer desk" tabs={[
-          { name: "SHORTLISTS", body: lists.length ? (
+        <Tabs label="Transfer desk" remember tabs={[
+          { name: "SHORTLISTS", body: lists.length ? (<>
             <Tabs label="Player to replace" tabs={lists.map((l) => ({ name: l.out.name.toUpperCase(), body: (
               <div className="swap">
                 <div className="from">
@@ -47,7 +49,8 @@ export default function Transfers() {
                 </div>
               </div>
             ) }))} />
-          ) : <div className="empty">No shortlists in this brief.</div> },
+            <div className="soft foot">Your three weakest players and the best replacements each one&apos;s selling price can buy. Nothing is applied.</div>
+          </>) : <div className="empty">No shortlists in this brief.</div> },
           { name: "TRANSFER PLAN", body: <>
         {plans.length ? (
           <div className="scroll"><table className="t stack">
@@ -108,7 +111,6 @@ export default function Transfers() {
             ) : <div className="empty">No goalscorer odds on file.</div>}
           </> },
         ]} />
-        <div className="soft foot">Shortlists: your three weakest players and the best replacements each one&apos;s selling price can buy. Nothing is applied.</div>
       </Panel>
     </Shell>
   );
