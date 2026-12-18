@@ -78,7 +78,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 29.7,
+  "owned": 29.9,
   "league_eo": 33.3,
   "diff_xpts": 3.69,
   "diff_xpts_horizon": 18.66
@@ -120,7 +120,7 @@
   },
   "p_play": 0.78,
   "p_start": 0.64,
-  "owned": 1.2,
+  "owned": 1.3,
   "league_eo": 0.0,
   "diff_xpts": 2.52,
   "diff_xpts_horizon": 13.0
@@ -267,7 +267,7 @@
   },
   "p_play": 0.96,
   "p_start": 0.85,
-  "owned": 11.8,
+  "owned": 11.7,
   "league_eo": 0.0,
   "diff_xpts": 4.36,
   "diff_xpts_horizon": 20.91
@@ -309,7 +309,7 @@
   },
   "p_play": 0.95,
   "p_start": 0.88,
-  "owned": 16.7,
+  "owned": 17.2,
   "league_eo": 16.7,
   "diff_xpts": 4.87,
   "diff_xpts_horizon": 22.69
@@ -561,7 +561,7 @@
   },
   "p_play": 0.49,
   "p_start": 0.28,
-  "owned": 18.5,
+  "owned": 18.2,
   "league_eo": 0.0,
   "diff_xpts": 1.34,
   "diff_xpts_horizon": 6.86
@@ -1065,7 +1065,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.96,
-  "owned": 0.2,
+  "owned": 0.1,
   "league_eo": 0.0,
   "diff_xpts": 3.47,
   "diff_xpts_horizon": 16.95
@@ -1149,7 +1149,7 @@
   },
   "p_play": 0.91,
   "p_start": 0.83,
-  "owned": 31.6,
+  "owned": 31.5,
   "league_eo": 33.3,
   "diff_xpts": 3.65,
   "diff_xpts_horizon": 17.6
@@ -1212,7 +1212,7 @@
   },
   "p_play": 0.99,
   "p_start": 0.91,
-  "owned": 3.9,
+  "owned": 3.8,
   "league_eo": 0.0,
   "diff_xpts": 2.94,
   "diff_xpts_horizon": 14.72
@@ -1464,7 +1464,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 11.4,
+  "owned": 11.8,
   "league_eo": 33.3,
   "diff_xpts": 3.71,
   "diff_xpts_horizon": 15.71
@@ -1632,7 +1632,7 @@
   },
   "p_play": 0.87,
   "p_start": 0.67,
-  "owned": 37.0,
+  "owned": 37.2,
   "league_eo": 50.0,
   "diff_xpts": 3.19,
   "diff_xpts_horizon": 13.73
@@ -1863,7 +1863,7 @@
   },
   "p_play": 0.88,
   "p_start": 0.73,
-  "owned": 31.5,
+  "owned": 31.8,
   "league_eo": 33.3,
   "diff_xpts": 3.77,
   "diff_xpts_horizon": 16.24
@@ -1926,7 +1926,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 6.5,
+  "owned": 6.7,
   "league_eo": 0.0,
   "diff_xpts": 4.41,
   "diff_xpts_horizon": 18.49
@@ -2010,7 +2010,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 6.4,
+  "owned": 6.5,
   "league_eo": 0.0,
   "diff_xpts": 3.66,
   "diff_xpts_horizon": 17.07
@@ -2094,7 +2094,7 @@
   },
   "p_play": 0.86,
   "p_start": 0.73,
-  "owned": 3.4,
+  "owned": 3.5,
   "league_eo": 0.0,
   "diff_xpts": 3.5,
   "diff_xpts_horizon": 16.91
@@ -2136,7 +2136,7 @@
   },
   "p_play": 0.97,
   "p_start": 0.9,
-  "owned": 6.8,
+  "owned": 6.9,
   "league_eo": 0.0,
   "diff_xpts": 3.7,
   "diff_xpts_horizon": 17.16
@@ -2241,7 +2241,7 @@
   },
   "p_play": 0.9,
   "p_start": 0.53,
-  "owned": 7.3,
+  "owned": 7.2,
   "league_eo": 0.0,
   "diff_xpts": 2.91,
   "diff_xpts_horizon": 14.09
@@ -2451,7 +2451,7 @@
   },
   "p_play": 0.92,
   "p_start": 0.8,
-  "owned": 7.4,
+  "owned": 7.5,
   "league_eo": 0.0,
   "diff_xpts": 4.26,
   "diff_xpts_horizon": 20.44
@@ -2619,7 +2619,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 27.7,
+  "owned": 27.8,
   "league_eo": 66.7,
   "diff_xpts": 2.92,
   "diff_xpts_horizon": 12.86
@@ -2661,7 +2661,7 @@
   },
   "p_play": 0.84,
   "p_start": 0.72,
-  "owned": 1.2,
+  "owned": 1.3,
   "league_eo": 0.0,
   "diff_xpts": 3.25,
   "diff_xpts_horizon": 13.98
@@ -2703,7 +2703,7 @@
   },
   "p_play": 0.94,
   "p_start": 0.85,
-  "owned": 53.5,
+  "owned": 53.6,
   "league_eo": 83.3,
   "diff_xpts": 3.26,
   "diff_xpts_horizon": 13.53
@@ -2892,7 +2892,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 48.7,
+  "owned": 48.9,
   "league_eo": 50.0,
   "diff_xpts": 4.4,
   "diff_xpts_horizon": 18.43
@@ -3207,7 +3207,7 @@
   },
   "p_play": 0.99,
   "p_start": 0.93,
-  "owned": 13.9,
+  "owned": 14.0,
   "league_eo": 16.7,
   "diff_xpts": 4.32,
   "diff_xpts_horizon": 18.53
@@ -3417,7 +3417,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 41.2,
+  "owned": 41.3,
   "league_eo": 16.7,
   "diff_xpts": 3.93,
   "diff_xpts_horizon": 20.03
@@ -3753,7 +3753,7 @@
   },
   "p_play": 0.96,
   "p_start": 0.88,
-  "owned": 4.6,
+  "owned": 4.7,
   "league_eo": 0.0,
   "diff_xpts": 3.99,
   "diff_xpts_horizon": 20.36
@@ -3805,21 +3805,21 @@
   "pos": "MID",
   "club": "CHE",
   "price": 5.3,
-  "xpts": 1.97,
-  "xpts_horizon": 12.91,
+  "xpts": 2.63,
+  "xpts_horizon": 13.56,
   "by_gw": {
-   "16": 1.97,
+   "16": 2.63,
    "17": 2.73,
    "18": 2.76,
    "19": 2.76,
    "20": 2.69
   },
-  "p_play": 0.63,
-  "p_start": 0.54,
+  "p_play": 0.84,
+  "p_start": 0.72,
   "owned": 1.2,
   "league_eo": 0.0,
-  "diff_xpts": 1.97,
-  "diff_xpts_horizon": 12.91
+  "diff_xpts": 2.63,
+  "diff_xpts_horizon": 13.56
  },
  "161": {
   "name": "Lavia",
@@ -3889,21 +3889,21 @@
   "pos": "FWD",
   "club": "CHE",
   "price": 7.5,
-  "xpts": 0.0,
-  "xpts_horizon": 0.97,
+  "xpts": 0.36,
+  "xpts_horizon": 2.3,
   "by_gw": {
-   "16": 0.0,
-   "17": 0.24,
-   "18": 0.25,
-   "19": 0.25,
-   "20": 0.24
+   "16": 0.36,
+   "17": 0.48,
+   "18": 0.49,
+   "19": 0.49,
+   "20": 0.48
   },
-  "p_play": 0.0,
-  "p_start": 0.0,
-  "owned": 22.5,
+  "p_play": 0.09,
+  "p_start": 0.06,
+  "owned": 22.4,
   "league_eo": 0.0,
-  "diff_xpts": 0.0,
-  "diff_xpts_horizon": 0.97
+  "diff_xpts": 0.36,
+  "diff_xpts_horizon": 2.3
  },
  "168": {
   "name": "Marc Guiu",
@@ -3952,21 +3952,21 @@
   "pos": "FWD",
   "club": "CHE",
   "price": 4.9,
-  "xpts": 0.62,
-  "xpts_horizon": 5.6,
+  "xpts": 0.0,
+  "xpts_horizon": 2.49,
   "by_gw": {
-   "16": 0.62,
-   "17": 1.24,
-   "18": 1.26,
-   "19": 1.26,
-   "20": 1.23
+   "16": 0.0,
+   "17": 0.62,
+   "18": 0.63,
+   "19": 0.63,
+   "20": 0.62
   },
-  "p_play": 0.26,
-  "p_start": 0.06,
+  "p_play": 0.0,
+  "p_start": 0.0,
   "owned": 1.0,
   "league_eo": 0.0,
-  "diff_xpts": 0.62,
-  "diff_xpts_horizon": 5.6
+  "diff_xpts": 0.0,
+  "diff_xpts_horizon": 2.49
  },
  "200": {
   "name": "Lacroix",
@@ -4467,7 +4467,7 @@
   },
   "p_play": 0.97,
   "p_start": 0.91,
-  "owned": 4.6,
+  "owned": 4.5,
   "league_eo": 0.0,
   "diff_xpts": 3.43,
   "diff_xpts_horizon": 19.72
@@ -5055,7 +5055,7 @@
   },
   "p_play": 0.28,
   "p_start": 0.17,
-  "owned": 3.0,
+  "owned": 2.9,
   "league_eo": 0.0,
   "diff_xpts": 0.58,
   "diff_xpts_horizon": 3.61
@@ -5127,7 +5127,7 @@
   "name": "Sarr",
   "pos": "MID",
   "club": "CRY",
-  "price": 6.2,
+  "price": 6.1,
   "xpts": 0.0,
   "xpts_horizon": 0.08,
   "by_gw": {
@@ -5433,7 +5433,7 @@
   },
   "p_play": 0.81,
   "p_start": 0.72,
-  "owned": 3.2,
+  "owned": 3.3,
   "league_eo": 0.0,
   "diff_xpts": 3.91,
   "diff_xpts_horizon": 19.07
@@ -6147,7 +6147,7 @@
   },
   "p_play": 0.85,
   "p_start": 0.66,
-  "owned": 11.3,
+  "owned": 11.2,
   "league_eo": 16.7,
   "diff_xpts": 3.09,
   "diff_xpts_horizon": 16.53
@@ -6430,21 +6430,21 @@
   "pos": "MID",
   "club": "FUL",
   "price": 5.2,
-  "xpts": 0.0,
-  "xpts_horizon": 0.1,
+  "xpts": 0.04,
+  "xpts_horizon": 0.25,
   "by_gw": {
-   "16": 0.0,
-   "17": 0.03,
-   "18": 0.03,
-   "19": 0.03,
-   "20": 0.03
+   "16": 0.04,
+   "17": 0.05,
+   "18": 0.05,
+   "19": 0.05,
+   "20": 0.05
   },
-  "p_play": 0.0,
+  "p_play": 0.03,
   "p_start": 0.0,
   "owned": 0.1,
   "league_eo": 0.0,
-  "diff_xpts": 0.0,
-  "diff_xpts_horizon": 0.1
+  "diff_xpts": 0.04,
+  "diff_xpts_horizon": 0.25
  },
  "263": {
   "name": "Kevin",
@@ -6546,7 +6546,7 @@
   },
   "p_play": 0.0,
   "p_start": 0.0,
-  "owned": 1.4,
+  "owned": 1.3,
   "league_eo": 0.0,
   "diff_xpts": 0.0,
   "diff_xpts_horizon": 2.82
@@ -6651,7 +6651,7 @@
   },
   "p_play": 0.9,
   "p_start": 0.54,
-  "owned": 2.2,
+  "owned": 2.1,
   "league_eo": 0.0,
   "diff_xpts": 2.59,
   "diff_xpts_horizon": 13.36
@@ -6745,21 +6745,21 @@
   "pos": "MID",
   "club": "FUL",
   "price": 5.0,
-  "xpts": 0.0,
-  "xpts_horizon": 1.14,
+  "xpts": 0.42,
+  "xpts_horizon": 2.71,
   "by_gw": {
-   "16": 0.0,
-   "17": 0.29,
-   "18": 0.28,
-   "19": 0.29,
-   "20": 0.29
+   "16": 0.42,
+   "17": 0.58,
+   "18": 0.56,
+   "19": 0.57,
+   "20": 0.58
   },
-  "p_play": 0.0,
-  "p_start": 0.0,
+  "p_play": 0.24,
+  "p_start": 0.05,
   "owned": 0.0,
   "league_eo": 0.0,
-  "diff_xpts": 0.0,
-  "diff_xpts_horizon": 1.14
+  "diff_xpts": 0.42,
+  "diff_xpts_horizon": 2.71
  },
  "636": {
   "name": "\u00c1ngel",
@@ -7008,7 +7008,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 11.9,
+  "owned": 12.0,
   "league_eo": 0.0,
   "diff_xpts": 2.78,
   "diff_xpts_horizon": 15.5
@@ -7060,21 +7060,21 @@
   "pos": "DEF",
   "club": "HUL",
   "price": 4.0,
-  "xpts": 1.91,
-  "xpts_horizon": 10.63,
+  "xpts": 0.0,
+  "xpts_horizon": 4.36,
   "by_gw": {
-   "16": 1.91,
-   "17": 2.12,
-   "18": 2.31,
-   "19": 2.23,
-   "20": 2.06
+   "16": 0.0,
+   "17": 1.06,
+   "18": 1.15,
+   "19": 1.12,
+   "20": 1.03
   },
-  "p_play": 0.85,
-  "p_start": 0.61,
+  "p_play": 0.0,
+  "p_start": 0.0,
   "owned": 1.9,
   "league_eo": 0.0,
-  "diff_xpts": 1.91,
-  "diff_xpts_horizon": 10.63
+  "diff_xpts": 0.0,
+  "diff_xpts_horizon": 4.36
  },
  "283": {
   "name": "Jacob",
@@ -7155,7 +7155,7 @@
   },
   "p_play": 0.86,
   "p_start": 0.47,
-  "owned": 7.4,
+  "owned": 7.3,
   "league_eo": 16.7,
   "diff_xpts": 2.14,
   "diff_xpts_horizon": 11.39
@@ -7333,21 +7333,21 @@
   "pos": "FWD",
   "club": "HUL",
   "price": 5.6,
-  "xpts": 1.87,
-  "xpts_horizon": 12.68,
+  "xpts": 0.0,
+  "xpts_horizon": 5.4,
   "by_gw": {
-   "16": 1.87,
-   "17": 2.69,
-   "18": 2.73,
-   "19": 2.77,
-   "20": 2.61
+   "16": 0.0,
+   "17": 1.35,
+   "18": 1.36,
+   "19": 1.39,
+   "20": 1.31
   },
-  "p_play": 0.59,
-  "p_start": 0.38,
-  "owned": 3.4,
+  "p_play": 0.0,
+  "p_start": 0.0,
+  "owned": 3.2,
   "league_eo": 0.0,
-  "diff_xpts": 1.87,
-  "diff_xpts_horizon": 12.68
+  "diff_xpts": 0.0,
+  "diff_xpts_horizon": 5.4
  },
  "296": {
   "name": "Akintola",
@@ -7764,7 +7764,7 @@
   },
   "p_play": 0.79,
   "p_start": 0.52,
-  "owned": 8.5,
+  "owned": 8.4,
   "league_eo": 0.0,
   "diff_xpts": 1.25,
   "diff_xpts_horizon": 7.04
@@ -7890,7 +7890,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 2.4,
+  "owned": 2.3,
   "league_eo": 0.0,
   "diff_xpts": 2.12,
   "diff_xpts_horizon": 12.18
@@ -7899,7 +7899,7 @@
   "name": "Davis",
   "pos": "DEF",
   "club": "IPS",
-  "price": 4.0,
+  "price": 3.9,
   "xpts": 2.43,
   "xpts_horizon": 14.25,
   "by_gw": {
@@ -7911,7 +7911,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 5.4,
+  "owned": 5.3,
   "league_eo": 0.0,
   "diff_xpts": 2.43,
   "diff_xpts_horizon": 14.25
@@ -7974,7 +7974,7 @@
   },
   "p_play": 0.0,
   "p_start": 0.0,
-  "owned": 0.5,
+  "owned": 0.4,
   "league_eo": 0.0,
   "diff_xpts": 0.0,
   "diff_xpts_horizon": 0.14
@@ -8614,42 +8614,42 @@
   "pos": "DEF",
   "club": "LEE",
   "price": 4.5,
-  "xpts": 3.41,
-  "xpts_horizon": 15.48,
+  "xpts": 2.55,
+  "xpts_horizon": 14.63,
   "by_gw": {
-   "16": 3.41,
+   "16": 2.55,
    "17": 2.82,
    "18": 3.15,
    "19": 3.3,
    "20": 2.8
   },
-  "p_play": 0.91,
-  "p_start": 0.8,
+  "p_play": 0.68,
+  "p_start": 0.6,
   "owned": 0.2,
   "league_eo": 0.0,
-  "diff_xpts": 3.41,
-  "diff_xpts_horizon": 15.48
+  "diff_xpts": 2.55,
+  "diff_xpts_horizon": 14.63
  },
  "332": {
   "name": "Justin",
   "pos": "DEF",
   "club": "LEE",
   "price": 4.6,
-  "xpts": 3.79,
-  "xpts_horizon": 17.4,
+  "xpts": 2.84,
+  "xpts_horizon": 16.45,
   "by_gw": {
-   "16": 3.79,
+   "16": 2.84,
    "17": 3.18,
    "18": 3.52,
    "19": 3.72,
    "20": 3.18
   },
-  "p_play": 0.93,
-  "p_start": 0.83,
+  "p_play": 0.7,
+  "p_start": 0.62,
   "owned": 3.3,
   "league_eo": 0.0,
-  "diff_xpts": 3.79,
-  "diff_xpts_horizon": 17.4
+  "diff_xpts": 2.84,
+  "diff_xpts_horizon": 16.45
  },
  "333": {
   "name": "Bornauw",
@@ -8688,7 +8688,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 13.4,
+  "owned": 13.6,
   "league_eo": 0.0,
   "diff_xpts": 4.15,
   "diff_xpts_horizon": 18.96
@@ -8908,21 +8908,21 @@
   "pos": "FWD",
   "club": "LEE",
   "price": 6.4,
-  "xpts": 4.74,
-  "xpts_horizon": 23.48,
+  "xpts": 3.56,
+  "xpts_horizon": 22.29,
   "by_gw": {
-   "16": 4.74,
+   "16": 3.56,
    "17": 4.47,
    "18": 4.67,
    "19": 5.08,
    "20": 4.53
   },
-  "p_play": 1.0,
-  "p_start": 0.92,
-  "owned": 27.0,
+  "p_play": 0.75,
+  "p_start": 0.69,
+  "owned": 26.9,
   "league_eo": 66.7,
-  "diff_xpts": 3.16,
-  "diff_xpts_horizon": 15.65
+  "diff_xpts": 2.37,
+  "diff_xpts_horizon": 14.86
  },
  "347": {
   "name": "Nmecha",
@@ -9003,7 +9003,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 10.6,
+  "owned": 10.7,
   "league_eo": 0.0,
   "diff_xpts": 4.15,
   "diff_xpts_horizon": 18.91
@@ -9297,7 +9297,7 @@
   },
   "p_play": 0.28,
   "p_start": 0.2,
-  "owned": 13.6,
+  "owned": 13.5,
   "league_eo": 16.7,
   "diff_xpts": 0.77,
   "diff_xpts_horizon": 6.87
@@ -9423,7 +9423,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 7.9,
+  "owned": 8.0,
   "league_eo": 16.7,
   "diff_xpts": 3.36,
   "diff_xpts_horizon": 16.77
@@ -9507,7 +9507,7 @@
   },
   "p_play": 0.97,
   "p_start": 0.9,
-  "owned": 36.5,
+  "owned": 36.6,
   "league_eo": 33.3,
   "diff_xpts": 3.65,
   "diff_xpts_horizon": 19.29
@@ -9549,7 +9549,7 @@
   },
   "p_play": 0.95,
   "p_start": 0.88,
-  "owned": 17.5,
+  "owned": 17.4,
   "league_eo": 16.7,
   "diff_xpts": 3.59,
   "diff_xpts_horizon": 19.03
@@ -9780,7 +9780,7 @@
   },
   "p_play": 0.89,
   "p_start": 0.76,
-  "owned": 26.4,
+  "owned": 26.0,
   "league_eo": 66.7,
   "diff_xpts": 2.65,
   "diff_xpts_horizon": 14.12
@@ -10137,7 +10137,7 @@
   },
   "p_play": 0.94,
   "p_start": 0.82,
-  "owned": 17.5,
+  "owned": 17.6,
   "league_eo": 0.0,
   "diff_xpts": 3.93,
   "diff_xpts_horizon": 17.38
@@ -10305,7 +10305,7 @@
   },
   "p_play": 0.7,
   "p_start": 0.19,
-  "owned": 19.1,
+  "owned": 19.0,
   "league_eo": 16.7,
   "diff_xpts": 1.56,
   "diff_xpts_horizon": 7.32
@@ -10494,7 +10494,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 78.1,
+  "owned": 78.2,
   "league_eo": 133.3,
   "diff_xpts": 2.06,
   "diff_xpts_horizon": 9.09
@@ -10515,7 +10515,7 @@
   },
   "p_play": 0.97,
   "p_start": 0.88,
-  "owned": 3.5,
+  "owned": 3.6,
   "league_eo": 0.0,
   "diff_xpts": 3.79,
   "diff_xpts_horizon": 17.37
@@ -10662,7 +10662,7 @@
   },
   "p_play": 0.8,
   "p_start": 0.63,
-  "owned": 1.1,
+  "owned": 1.0,
   "league_eo": 0.0,
   "diff_xpts": 2.13,
   "diff_xpts_horizon": 12.1
@@ -11040,7 +11040,7 @@
   },
   "p_play": 0.99,
   "p_start": 0.91,
-  "owned": 20.6,
+  "owned": 20.5,
   "league_eo": 16.7,
   "diff_xpts": 3.38,
   "diff_xpts_horizon": 20.48
@@ -11061,7 +11061,7 @@
   },
   "p_play": 0.98,
   "p_start": 0.86,
-  "owned": 12.2,
+  "owned": 12.1,
   "league_eo": 16.7,
   "diff_xpts": 3.14,
   "diff_xpts_horizon": 19.21
@@ -11082,7 +11082,7 @@
   },
   "p_play": 0.36,
   "p_start": 0.2,
-  "owned": 6.1,
+  "owned": 6.0,
   "league_eo": 0.0,
   "diff_xpts": 0.94,
   "diff_xpts_horizon": 6.76
@@ -11628,7 +11628,7 @@
   },
   "p_play": 0.93,
   "p_start": 0.79,
-  "owned": 24.1,
+  "owned": 23.9,
   "league_eo": 33.3,
   "diff_xpts": 3.0,
   "diff_xpts_horizon": 15.38
@@ -12132,7 +12132,7 @@
   },
   "p_play": 0.85,
   "p_start": 0.68,
-  "owned": 1.5,
+  "owned": 1.6,
   "league_eo": 0.0,
   "diff_xpts": 3.47,
   "diff_xpts_horizon": 16.84
@@ -12279,7 +12279,7 @@
   },
   "p_play": 0.0,
   "p_start": 0.0,
-  "owned": 2.0,
+  "owned": 1.9,
   "league_eo": 0.0,
   "diff_xpts": 0.0,
   "diff_xpts_horizon": 14.7
@@ -12447,7 +12447,7 @@
   },
   "p_play": 0.99,
   "p_start": 0.91,
-  "owned": 16.1,
+  "owned": 16.0,
   "league_eo": 16.7,
   "diff_xpts": 4.51,
   "diff_xpts_horizon": 21.73
@@ -12783,7 +12783,7 @@
   },
   "p_play": 0.38,
   "p_start": 0.25,
-  "owned": 22.8,
+  "owned": 22.2,
   "league_eo": 16.7,
   "diff_xpts": 0.99,
   "diff_xpts_horizon": 6.87
@@ -12930,7 +12930,7 @@
   },
   "p_play": 1.0,
   "p_start": 0.92,
-  "owned": 17.1,
+  "owned": 17.0,
   "league_eo": 0.0,
   "diff_xpts": 3.2,
   "diff_xpts_horizon": 17.67
@@ -13224,7 +13224,7 @@
   },
   "p_play": 0.95,
   "p_start": 0.83,
-  "owned": 1.6,
+  "owned": 1.5,
   "league_eo": 0.0,
   "diff_xpts": 3.18,
   "diff_xpts_horizon": 16.56
@@ -13770,7 +13770,7 @@
   },
   "p_play": 0.96,
   "p_start": 0.88,
-  "owned": 2.0,
+  "owned": 2.1,
   "league_eo": 0.0,
   "diff_xpts": 3.87,
   "diff_xpts_horizon": 17.03
@@ -13875,7 +13875,7 @@
   },
   "p_play": 0.92,
   "p_start": 0.84,
-  "owned": 2.8,
+  "owned": 2.9,
   "league_eo": 0.0,
   "diff_xpts": 3.63,
   "diff_xpts_horizon": 16.11
@@ -13938,7 +13938,7 @@
   },
   "p_play": 0.0,
   "p_start": 0.0,
-  "owned": 1.8,
+  "owned": 1.7,
   "league_eo": 0.0,
   "diff_xpts": 0.0,
   "diff_xpts_horizon": 1.92
@@ -14158,21 +14158,21 @@
   "pos": "FWD",
   "club": "SUN",
   "price": 5.3,
-  "xpts": 1.18,
-  "xpts_horizon": 9.64,
+  "xpts": 1.77,
+  "xpts_horizon": 10.23,
   "by_gw": {
-   "16": 1.18,
+   "16": 1.77,
    "17": 2.04,
    "18": 2.14,
    "19": 2.25,
    "20": 2.03
   },
-  "p_play": 0.34,
-  "p_start": 0.19,
+  "p_play": 0.51,
+  "p_start": 0.29,
   "owned": 0.7,
   "league_eo": 0.0,
-  "diff_xpts": 1.18,
-  "diff_xpts_horizon": 9.64
+  "diff_xpts": 1.77,
+  "diff_xpts_horizon": 10.23
  },
  "612": {
   "name": "Methalie",
