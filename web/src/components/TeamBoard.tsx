@@ -26,11 +26,14 @@ export function TeamBoard({ players, teams, gw, children }: { players: Record<st
   const [swapping, setSwapping] = useState(false);
   const [view, setView] = useState<"pitch" | "table">("pitch");
   const [message, setMessage] = useState("");
+  // On a phone the player file is a sheet over the pitch, open once a shirt is tapped. Elsewhere it is always shown.
+  const [sheet, setSheet] = useState(false);
 
   const posOf = (n: string) => players[n].pos;
   const all = [...lineup.xi, ...lineup.bench];
   const tag = (n: string) => (n === lineup.captain ? "(C)" : n === lineup.vice ? "(V)" : "");
   const pick = (name: string) => {
+    setSheet(true);
     if (!swapping || name === selected) { setSelected(name); setSwapping(false); setMessage(""); return; }
     const r = swap(lineup, selected, name, posOf);
     if (r.ok) { setLineup(r.lineup); setSelected(name); }
@@ -95,12 +98,15 @@ export function TeamBoard({ players, teams, gw, children }: { players: Record<st
       </section>
 
       <div className={view === "table" ? "col deskhide" : "col"} style={{ flex: "1 1 340px" }}>
-        <section className="pnl">
-          <h2 className="hd">PLAYER FILE · {f.name.toUpperCase()}</h2>
+        <section className={sheet ? "pnl file open" : "pnl file"} aria-label="Player file">
+          <div className="filehead">
+            <h2 className="hd">PLAYER FILE · {f.name.toUpperCase()}</h2>
+            <button type="button" className="tab phoneonly" onClick={() => setSheet(false)} aria-label="Close the player file">✕</button>
+          </div>
           <div className="tabstrip">
             <button type="button" className="tab" onClick={() => band("captain")}>CAPTAIN</button>
             <button type="button" className="tab" onClick={() => band("vice")}>VICE</button>
-            <button type="button" className="tab" aria-pressed={swapping} onClick={() => { setSwapping(!swapping); setMessage(""); }}>SWAP WITH</button>
+            <button type="button" className="tab" aria-pressed={swapping} onClick={() => { setSwapping(!swapping); setSheet(swapping); setMessage(""); }}>SWAP WITH</button>
             <button type="button" className="tab" onClick={() => { setLineup(call); setSelected(call.captain); setSwapping(false); setMessage("Back to the brief's call."); }}>RESET</button>
           </div>
           <div className="status soft" role="status">{swapping ? `Now pick the player to swap ${selected} with.` : message || "A sketch only: nothing is saved or sent to FPL."}</div>
@@ -127,6 +133,8 @@ export function TeamBoard({ players, teams, gw, children }: { players: Record<st
         </section>
         {children}
       </div>
+      {/* While choosing who to swap in, the sheet is out of the way and this line says what to do. */}
+      {swapping && !sheet ? <div className="toast phoneonly" role="status">Now pick the player to swap {selected} with. <button type="button" className="lnk" onClick={() => { setSwapping(false); setSheet(true); }}>Cancel</button></div> : null}
     </div>
   );
 }

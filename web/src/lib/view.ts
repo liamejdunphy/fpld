@@ -63,6 +63,17 @@ export function ordinal(n: number): string {
 }
 
 /** "Sat 12 Dec 13:30" in UK time, which is what FPL deadlines are quoted in. */
+/** How long is left before a deadline: "2h 05m", "21h 14m"; more than two days away, its date and time; after it, "closed". */
+export function countdown(iso: string, now: number, far: string): string {
+  const ms = Date.parse(iso) - now;
+  if (Number.isNaN(ms)) return far;
+  if (ms <= 0) return "CLOSED";
+  const mins = Math.floor(ms / 60000);
+  if (mins >= 48 * 60) return far;
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return h ? `${h}H ${String(m).padStart(2, "0")}M` : `${m}M`;
+}
+
 export function deadlineLabel(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;

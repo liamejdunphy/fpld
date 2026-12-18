@@ -186,11 +186,11 @@ html[data-view="live"] .vs-live, html[data-view="next"] .vs-next { background: v
 :root[data-skin="ninetyeight"] {
   --ground: #12108a; --panel: rgba(58, 24, 140, 0.72); --panel-deep: rgba(14, 10, 70, 0.86); --panel-note: rgba(96, 22, 120, 0.7);
   --edge-light: #9d8cff; --edge-dark: #2a1670; --button: #7a1fa2; --button-hover: #a0249a; --button-edge: rgba(255, 255, 255, 0.75);
-  --ink: #ffffff; --ink-soft: #cfc6f2; --label: #ffe81a; --accent: #ffe81a; --good: #7dff5a; --bad: #ff7aa2;
+  --ink: #ffffff; --ink-soft: #cfc6f2; --label: #ffe81a; --accent: #ffe81a; --good: #7dff5a; --bad: #ff8fb1;
   --key: #c9bcff; --pitch: #26a443; --pitch-line: #f2fff0;
   --fdr-2: #7dff5a; --fdr-3: #ddd6f7; --fdr-4: #ffb13d; --fdr-5: #ff6b8b;
   --pill: linear-gradient(90deg, #c8145e 0%, #9b1c8c 45%, #5b22a8 100%);
-  --pill-on: linear-gradient(90deg, #ff2f6d 0%, #e0186a 55%, #a8158a 100%);
+  --pill-on: linear-gradient(90deg, #c2185b 0%, #b0125a 55%, #a8158a 100%);
   --body: "Barlow Condensed", "Arial Narrow", sans-serif; --display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --title: "Audiowide", "Arial Black", sans-serif;
 }
@@ -241,7 +241,7 @@ html[data-skin="ninetyeight"][data-view="live"] .vs-live, html[data-skin="ninety
   background: var(--pill-on); color: var(--accent); border-color: #fff;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 0 14px rgba(255, 47, 109, 0.75);
 }
-[data-skin="ninetyeight"] .btn:disabled, [data-skin="ninetyeight"] .tab:disabled { color: var(--ink-soft); }
+[data-skin="ninetyeight"] .btn:disabled, [data-skin="ninetyeight"] .tab:disabled { color: var(--ink-soft); opacity: 0.55; }
 /* Previous and next as round icon buttons. */
 [data-skin="ninetyeight"] .pager .tab {
   width: 42px; height: 42px; padding: 0; border-radius: 50%; text-align: center; font-size: 15px;
@@ -286,4 +286,58 @@ html[data-skin="ninetyeight"][data-view="live"] .vs-live, html[data-skin="ninety
   [data-skin="ninetyeight"] .top .club { font-size: 18px; }
   [data-skin="ninetyeight"] .btn { font-size: 17px; padding: 9px 12px; text-align: center; }
   [data-skin="ninetyeight"] header.top { border-radius: 12px 24px 12px 12px; }
+}
+
+/* ---- Phones: a one-line header, CLUB folded to a strip, the tabs in a bar along the bottom,
+   the Team tab's player file as a sheet, and targets a fingertip can hit (44 px). Nothing here applies above 640 px. */
+.filehead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.clubstrip summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 0 6px; align-items: center; min-height: 28px; }
+.clubstrip summary::-webkit-details-marker { display: none; }
+.clubstrip summary::after { content: "▾"; margin-left: auto; color: var(--label); }
+.clubstrip[open] summary::after { content: "▴"; }
+.clubstrip[open] summary { margin-bottom: 8px; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; background: var(--panel-deep);
+  border-top: 3px solid var(--edge-dark); padding-bottom: env(safe-area-inset-bottom); }
+.tb { flex: 1 1 auto; min-width: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; text-align: center;
+  font-family: var(--body); font-size: 20px; color: var(--ink); text-decoration: none; padding: 4px 2px; overflow: hidden; }
+.tb[aria-current="page"] { background: var(--ink); color: var(--panel-deep); }
+.toast { position: fixed; left: 10px; right: 10px; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 45;
+  background: var(--panel-deep); border: 2px solid var(--accent); padding: 10px 12px; }
+@media (max-width: 640px) {
+  .phonehide { display: none; }
+  .page { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .side { display: none; }
+  header.top { flex-wrap: wrap; gap: 6px 12px; padding-top: 8px; padding-bottom: 8px; }
+  header.top .club { display: none; }
+  header.top .headright { flex: 1 1 100%; justify-content: flex-start; }
+  header.top .headright > .btns { flex: 1 1 100%; flex-wrap: nowrap; } header.top .headright > .btns > .tab { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
+  header.top .headright:empty, header.top .headright:not(:has(> :not(.phonehide))) { display: none; }
+  .countdown { white-space: nowrap; }
+  .tab { min-height: 44px; }
+  .pager .tab { min-width: 44px; }
+  .chip { min-height: 44px; padding: 6px 12px; }
+  .chips { gap: 6px; }
+  .lnk { min-height: 44px; display: inline-flex; align-items: center; }
+  .talk { max-height: none; overflow: visible; }
+  .file { position: fixed; left: 0; right: 0; bottom: calc(59px + env(safe-area-inset-bottom)); z-index: 30; margin: 0;
+    max-height: 62vh; overflow-y: auto; transform: translateY(110%); visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5); }
+  .file.open { transform: none; visibility: visible; transition: transform 0.2s ease; }
+}
+/* '98: the bar in the skin's colours. */
+[data-skin="ninetyeight"] .tabbar { background: linear-gradient(180deg, rgba(30, 14, 110, 0.97), rgba(10, 6, 60, 0.98)); border-top: 3px solid #e0186a; }
+[data-skin="ninetyeight"] .tb { font-family: var(--display); font-size: 15px; font-weight: 700; }
+[data-skin="ninetyeight"] .tb[aria-current="page"] { background: var(--pill-on); color: var(--accent); text-shadow: 1px 1px 0 rgba(40, 0, 60, 0.8); }
+[data-skin="ninetyeight"] .file { border-radius: 18px 18px 0 0; }
+@media (max-width: 640px) {
+  .file { background: var(--panel-deep); max-height: 56vh; }
+  [data-skin="ninetyeight"] .file { background: linear-gradient(180deg, #3b1c9e 0%, #24107a 100%); backdrop-filter: none; }
+}
+@media (max-width: 360px) { .tb { font-size: 18px; } [data-skin="ninetyeight"] .tb { font-size: 14px; } }
+[data-skin="ninetyeight"] .toast { border-radius: 14px; border-color: #e0186a; }
+@media (max-width: 640px) {
+  [data-skin="ninetyeight"] .top h1 { font-size: 30px; }
+  [data-skin="ninetyeight"] .pager .tab { width: 44px; height: 44px; }
+  [data-skin="touchline"] .tab, [data-skin="touchline"] .btn { font-size: 12px; }
+  [data-skin="touchline"] .hd { font-size: 13px; }
 }
