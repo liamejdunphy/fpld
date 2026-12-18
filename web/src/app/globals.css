@@ -341,3 +341,28 @@ html[data-skin="ninetyeight"][data-view="live"] .vs-live, html[data-skin="ninety
   [data-skin="touchline"] .tab, [data-skin="touchline"] .btn { font-size: 12px; }
   [data-skin="touchline"] .hd { font-size: 13px; }
 }
+
+/* League on a phone: one line per manager, the rest behind a tap. */
+.leaguelist .ll-head, .leaguelist summary { display: grid; grid-template-columns: 2ch minmax(0, 1fr) 4ch 5ch 4.5ch; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.leaguelist .ll-head { font-size: 0.8em; }
+.leaguelist .ll-head { padding: 0 0 4px; border-bottom: 2px solid var(--edge-dark); }
+.leaguelist .r { text-align: right; }
+.leaguelist summary { list-style: none; cursor: pointer; min-height: 44px; border-bottom: 1px solid var(--edge-dark); }
+.leaguelist summary::-webkit-details-marker { display: none; }
+.leaguelist .ll-name { overflow-wrap: anywhere; line-height: 1.1; padding: 4px 0; }
+.leaguelist .ll.mine summary { color: var(--accent); }
+.leaguelist .ll[open] summary { border-bottom: 0; }
+.leaguelist .ll .kv { padding: 4px 0 10px; border-bottom: 1px solid var(--edge-dark); }
+/* '98 stripes on a stacked table: a band per row, not a box per cell. */
+@media (max-width: 640px) {
+  [data-skin="ninetyeight"] .t.stack tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.04); }
+  [data-skin="ninetyeight"] .t.stack tbody tr:nth-child(even) > * { background: none; }
+}
+/* Tabs inside tabs read as a second level: underlined words, not buttons. */
+.tabs .tabs .tab, [data-skin="ninetyeight"] .tabs .tabs .tab {
+  background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; color: var(--ink); padding-left: 6px; padding-right: 6px;
+}
+.tabs .tabs .tab[aria-selected="true"], [data-skin="ninetyeight"] .tabs .tabs .tab[aria-selected="true"] { background: none; color: var(--accent); border-bottom-color: var(--accent); box-shadow: none; }
+.tab .role { font-size: 0.8em; opacity: 0.85; }
+/* Opened from the home screen, the page sits under the status bar: keep the header below it. */
+@media (max-width: 640px) { .page { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); } }

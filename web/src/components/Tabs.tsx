@@ -1,14 +1,26 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-/** Sub-tabs inside a screen: one body shown at a time, so a busy screen still fits without scrolling. */
-export function Tabs({ label, tabs }: { label: string; tabs: { name: string; body: ReactNode }[] }) {
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Sub-tabs inside a screen: one body shown at a time, so a busy screen still fits without scrolling.
+ *  With `remember`, the chosen tab goes in the address (#chips), so a reload or Back returns to it. */
+export function Tabs({ label, tabs, remember = false }: { label: string; tabs: { name: string; body: ReactNode }[]; remember?: boolean }) {
   const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (!remember) return;
+    const k = tabs.findIndex((t) => slug(t.name) === window.location.hash.slice(1));
+    if (k > 0) setAt(k);
+  }, [remember]); // eslint-disable-line react-hooks/exhaustive-deps -- once, on arrival
+  const choose = (k: number) => {
+    setAt(k);
+    if (remember) history.replaceState(null, "", k ? `#${slug(tabs[k].name)}` : window.location.pathname + window.location.search);
+  };
   const i = Math.min(at, tabs.length - 1);
   return (
     <div className="tabs">
       <div className="tabstrip" role="tablist" aria-label={label}>
-        {tabs.map((t, k) => <button key={t.name} type="button" role="tab" aria-selected={k === i} className="tab" onClick={() => setAt(k)}>{t.name}</button>)}
+        {tabs.map((t, k) => <button key={t.name} type="button" role="tab" aria-selected={k === i} className="tab" onClick={() => choose(k)}>{t.name}</button>)}
       </div>
       <div role="tabpanel">{tabs[i]?.body}</div>
     </div>

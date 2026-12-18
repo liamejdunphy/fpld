@@ -120,7 +120,11 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
     try {
       await ask(session, who, lines, deep, (e) => {
         if (e.searching) setSearching(true);
-        if (e.text) { setSearching(false); said += e.text; put([...lines, { role: "assistant", text: said, deep }]); }
+        if (e.text) {
+          // The first words of an answer: bring the conversation into view, in case the page is scrolled elsewhere.
+          if (!said) requestAnimationFrame(() => document.getElementById(`thread-${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+          setSearching(false); said += e.text; put([...lines, { role: "assistant", text: said, deep }]);
+        }
         if (e.cut) setNote("The answer was cut off at its length limit.");
         if (e.error) throw new Error(e.error);
       });
@@ -147,7 +151,8 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
   // Built only once mounted: the server doesn't know the page's address.
   const signIn = API && ready ? `${API}/auth/login?return=${encodeURIComponent(window.location.pathname)}` : null;
 
-  if (!ready || !session || !API) {
+  if (!ready) return <section className="pnl"><h2 className="hd">ASK THE STAFF</h2><div className="soft">Loading…</div></section>;
+  if (!session || !API) {
     return (
       <><section className="pnl">
         <h2 className="hd">ASK THE STAFF</h2>
@@ -189,7 +194,7 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
       <section className="pnl col">
         <h2 className="hd">ASK THE STAFF</h2>
         <div className="btns" role="group" aria-label="Who to ask">
-          {WHO.map((k) => <button key={k} type="button" className="tab" aria-pressed={who === k} onClick={() => setWho(k)}>{STAFF[k].name}</button>)}
+          {WHO.map((k) => <button key={k} type="button" className="tab" aria-pressed={who === k} onClick={() => setWho(k)}>{STAFF[k].name}<span className="role"> · {STAFF[k].role.toLowerCase()}</span></button>)}
         </div>
         <div className="room-row">
           <label className="label" htmlFor="cap">CAPTAIN</label>
@@ -211,7 +216,7 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
         {note ? <div className="soft room-gap">{note}</div> : null}
         <div className="talk">
           {talk.length ? talk.map((t) => (
-            <div key={t.id} className="ask">
+            <div key={t.id} id={`thread-${t.id}`} className="ask">
               {t.lines.map((l, i) => l.role === "user"
                 ? <div key={i} className="soft small" style={{ whiteSpace: "pre-line" }}>You to {STAFF[t.who].name}: {l.text}</div>
                 : <div key={i} className="staff"><Avatar who={t.who} size={36} /><div className="reply"><Said text={l.text} />{l.deep ? <div className="soft small">Thought harder (Opus)</div> : null}</div></div>)}
