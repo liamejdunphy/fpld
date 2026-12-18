@@ -269,7 +269,26 @@ def test_xpts():
     assert abs(feats["minutes_last"] - 25 / 90) < 1e-9 and feats["matches_missed_in_a_row"] == 0.0
     out = dict(zip(xp.PLAY_FEATURES, xp.Context.appearance([game(90, 1), game(0, 0), game(0, 0)])))
     assert out["matches_missed_in_a_row"] == 0.5 and out["came_off_bench_last"] == 0.0
-    assert xp.Context.appearance([])[1:] == [0.0] * 10, "no record, no evidence"
+    assert xp.Context.appearance([])[1:] == [0.0] * 13, "no record, no evidence"
+
+    # Last season's record is each player's starting point, and fades as this season's matches arrive.
+    was = {"matches": 38, "apps": 30, "starts": 19, "minutes": 1710, "points": 360, "xgi": 15.0, "ict": 200.0}
+    new = dict(zip(xp.PLAY_FEATURES, xp.Context.appearance([], was)))
+    assert new["was_here_last_season"] == 1.0 and new["start_share_last_season"] == 0.5
+    assert abs(new["minutes_share_last_season"] - 0.5) < 1e-9
+    later = dict(zip(xp.PLAY_FEATURES, xp.Context.appearance([game(90, 1)] * 4, was)))
+    assert later["was_here_last_season"] == 0.5 and later["start_share_last_season"] == 0.25
+    with_prior, without = xp.Context(rows, 3, {1: was}), xp.Context(rows, 3)
+    a3, b3 = with_prior.player(1, "MID"), without.player(1, "MID")
+    assert a3["ppa"] > b3["ppa"] and a3["xgi90"] > b3["xgi90"], "twelve points a game last season lifts the early estimate"
+    assert with_prior.player(2, "MID") == without.player(2, "MID"), "a player without a last season is unchanged"
+    a9, b9 = xp.Context(rows, 10, {1: was}).player(1, "MID"), xp.Context(rows, 10).player(1, "MID")
+    assert abs(a9["ppa"] - b9["ppa"]) < abs(a3["ppa"] - b3["ppa"]), "and counts for less by gameweek 10"
+    # Ids change every summer; the code is what links the two seasons.
+    rec = xp.season_record([dict(element=7, gw=1, fixture=1, minutes=90, points=6, xgi=0.5, ict=8.0, starts=1),
+                            dict(element=7, gw=2, fixture=2, minutes=0, points=0, xgi=0.0, ict=0.0, starts=0)])
+    assert rec[7] == {"matches": 2, "apps": 1, "starts": 1, "minutes": 90, "points": 6, "xgi": 0.5, "ict": 8.0}
+    assert xp.link_prior(rec, {7: 5001}, {31: 5001, 32: 5002}) == {31: rec[7]}
 
     # Under an hour is worth the cameo average, not a share of a full game.
     subs = [dict(r, minutes=20, points=1, starts=0) if r["element"] % 5 == 0 and r["gw"] % 3 == 0 else r for r in rows]
@@ -451,6 +470,27 @@ def test_title_race():
         race = title_race(cfg, model, mine, xp, True, sims=300)
         assert race["me"]["win"] == 1.0, "identical squads cancel out, so a one-point lead holds"
         assert title_race(cfg, model, mine, xp, False) is None, "needs a trusted model"
+
+        # Chips: they still hold a Triple Captain and a Bench Boost before GW19; you have none.
+        model19 = {"gw": 17, "finished": 35, "players": model["players"]}
+        xp19 = {p["id"]: {"by_gw": {"17": 4.0, "18": 4.0, "19": 4.0}} for p in mine + theirs}
+        league(2010, 2000, [p["id"] for p in theirs])
+        c = sqlite3.connect(home / "league.db")
+        c.executemany("INSERT INTO entry_gw VALUES (?,?,?,0,0,0.0,100.0,0)",
+                      [(5, 1, "3xc"), (6, 1, "bboost"), (7, 1, "freehit"), (5, 2, "freehit")])
+        c.commit(); c.close()
+        assert fb.chips_held({5: "3xc", 22: "bboost"}, 17) == ["Wildcard", "Free Hit", "Bench Boost"]
+        assert fb.chips_held({}, 20) == [], "the second set is the same for everyone"
+        race = title_race(cfg, model19, mine, xp19, True, sims=400, state={"chips": [], "bank": 0.0})
+        mine_row = next(r for r in race["rows"] if r["me"]); them = next(r for r in race["rows"] if not r["me"])
+        assert mine_row["chips"] == [] and {c["chip"] for c in them["chips"]} == {"Bench Boost", "Triple Captain"}, them["chips"]
+        assert len({c["gw"] for c in them["chips"]}) == 2, "one chip a gameweek"
+        tc = next(c for c in them["chips"] if c["chip"] == "Triple Captain")
+        bb = next(c for c in them["chips"] if c["chip"] == "Bench Boost")
+        assert abs(tc["gain"] - 4.0) < 1e-9 and abs(bb["gain"] - 16.0) < 1e-9, (tc, bb)
+        assert them["horizon"] - mine_row["horizon"] == 20.0, "the chips are in their squad's xPts"
+        assert them["win"] > 0.5, "20 points of chips against a 10-point lead"
+        assert them["wildcard"], "a Wildcard still held is reported, not simulated"
     finally:
         fb.HOME = old_home
 
@@ -927,6 +967,15 @@ def test_call_scoring():
     other = grade_decision({**dec, "squad": list(range(2, 17))}, picks, {"points": 100}, pts, played(), pos, "bboost")
     assert other["team"]["same_start"] is False and other["team"]["chip"] == "bboost"
     assert "team" not in grade_decision(dec, picks, {"points": 100}, pts), "no minutes, no whole-week figure"
+    # Before FPL has made its own substitutions its figure for you lacks them; your picks are
+    # then scored the way the call is, so the same team gives the same score.
+    order = [p["id"] for p in dec["xi"]] + [p["id"] for p in dec["bench"]]
+    placed = [{"element": i, "position": n, "multiplier": 0 if n > 11 else 2 if i == 15 else 1,
+               "is_captain": i == 15, "is_vice_captain": i == 14} for n, i in enumerate(order, 1)]
+    early = grade_decision(dec, placed, {"points": sum(xi) + 15 - 13, "event_transfers_cost": 0}, pts, played({13}), pos, None)
+    assert early["team"]["your_pts"] == early["team"]["brief_pts"] == sub["pts"], early["team"]
+    chip = grade_decision(dec, placed, {"points": 100, "event_transfers_cost": 0}, pts, played({13}), pos, "3xc")
+    assert chip["team"]["your_pts"] == 100, "a chip week keeps FPL's own figure"
 
     cal = {"validation": {"gws": [3, 4, 5], "calibration": {
         "hour": [{"lo": 0.0, "n": 50, "said": 0.02, "did": 0.03}, {"lo": 0.7, "n": 40, "said": 0.8, "did": 0.7}],

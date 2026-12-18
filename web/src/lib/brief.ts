@@ -28,7 +28,8 @@ export interface Match {
   home: string; away: string; date: string;
   home_goals: number; away_goals: number; home_cs: number; away_cs: number;
 }
-export interface TitleRow { entry: number; name: string; total: number; win: number; top2: number; projected: number; edge_per_gw: number }
+export interface RaceChip { chip: string; gw: number; gain: number }
+export interface TitleRow { entry: number; name: string; total: number; win: number; top2: number; projected: number; edge_per_gw: number; chips?: RaceChip[]; wildcard?: boolean }
 export interface PlanMove { gw: number; out: { id: number; name: string; club: string }; in: { id: number; name: string; club: string; price: number }; is_hit: boolean }
 export interface Brief {
   date: string; written: string; gw: number; deadline: string;
