@@ -732,6 +732,57 @@ def test_staff_notes():
     long = cn.summary("First sentence here. " + "word " * 100)
     assert len(long) <= cn.LENGTH + 1 and long.endswith("…"), long
 
+# ---------------------------------------------------------------- deadline check
+
+def test_check():
+    import fpld_check as fc
+    el = {i: {"id": i, "web_name": f"P{i}", "team": 1 if i < 14 else 2, "status": "a",
+              "chance_of_playing_next_round": None, "news": "", "element_type": t}
+          for i, t in zip(range(1, 16), [1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 1, 2, 3, 4])}
+    el[20] = {"id": 20, "web_name": "New", "team": 1, "status": "a", "chance_of_playing_next_round": None,
+              "news": "", "element_type": 3}
+    picks = [{"element": i, "position": i, "is_captain": i == 9, "is_vice_captain": i == 10} for i in range(1, 16)]
+    pos = lambda e: el[e]["element_type"]
+
+    # Nothing wrong: only notes, if any.
+    items = fc.check(picks, [], el, {1, 2}, {}, {}, False)
+    assert not [i for i in items if i["level"] != "note"], items
+
+    # An injured starter, a doubtful captain, a club with no match.
+    el[5]["status"], el[5]["news"] = "i", "Knee - out for 3 weeks"
+    el[9]["status"], el[9]["chance_of_playing_next_round"] = "d", 50
+    items = fc.check(picks, [], el, {1}, {6: 0.3}, {}, False)
+    texts = " | ".join(i["text"] for i in items)
+    assert items[0]["level"] == "fix", items
+    assert "P5" in texts and "Knee" in texts, texts
+    assert "Your captain P9 is a doubt, 50%" in texts, texts
+    assert "P6" in texts and "30%" in texts, texts            # model's rotation risk
+    assert "P14" not in texts and "P15" not in texts           # bench players in a blank week are not flagged
+    assert "first substitute" not in texts                     # P13, the first outfield sub, is fine
+    el[5]["status"] = el[9]["status"] = "a"; el[9]["chance_of_playing_next_round"] = None
+
+    # A recorded transfer: the new man takes the sold man's slot; selling the captain must be fixed.
+    ov = {"gw": 16, "players": [i for i in range(1, 16) if i != 6] + [20]}
+    lineup, sold, unmatched = fc.apply_transfers(picks, ov, pos)
+    assert [p["element"] for p in lineup if p["position"] == 6] == [20] and not unmatched
+    assert [s["element"] for s in sold] == [6]
+    ov2 = {"gw": 16, "players": [i for i in range(1, 16) if i != 9] + [20]}
+    lineup, sold, unmatched = fc.apply_transfers(picks, ov2, pos)
+    assert unmatched == [20]                                   # a MID can't take a FWD's slot
+    items = fc.check(lineup, sold, el, {1, 2}, {}, {}, True)
+    assert items[0]["level"] == "fix" and "captain P9 has been sold" in items[0]["text"], items
+
+    # Against the call: a different captain and an unrecorded transfer are notes.
+    call = {"captain": {"id": 10, "name": "P10"}, "transfers": [{"out": {"name": "P4"}, "in": {"name": "X"}}],
+            "current": {"captain": {"id": 10, "name": "P10"}, "xi": [{"id": i} for i in range(1, 11)] + [{"id": 13}]}}
+    items = fc.check(picks, [], el, {1, 2}, {}, call, False)
+    texts = " | ".join(i["text"] for i in items)
+    assert all(i["level"] == "note" for i in items), items
+    assert "captains P10" in texts and "/done" in texts and "would start P13" in texts, texts
+    md = fc.render(items, 16, None, "test")
+    assert "Nothing in your XI" in md
+
+
 # ---------------------------------------------------------------- live
 
 def test_live():
@@ -806,7 +857,8 @@ def main():
                      ("score", test_score), ("captain_score", test_captain_score),
                      ("squad_state", test_squad_state), ("xpts", test_xpts),
                      ("call", test_call), ("plan", test_plan), ("call_scoring", test_call_scoring),
-                     ("live", test_live), ("free_hit", test_free_hit),
+                     ("live", test_live),
+                     ("check", test_check), ("free_hit", test_free_hit),
                      ("selling_prices", test_selling_prices), ("title_race", test_title_race),
                      ("board_report", test_board_report), ("staff_scorecard", test_staff_scorecard),
                      ("odds", test_odds), ("availability", test_availability), ("gate", test_gate), ("news_and_done", test_news_and_done),

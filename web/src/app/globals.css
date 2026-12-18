@@ -17,6 +17,7 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .col { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .key { margin-top: 8px; }
 .factline { margin-top: 6px; }
+.label.warn { color: var(--bad); }
 .vstack { display: flex; flex-direction: column; gap: 14px; }
 .side { flex: 1 1 230px; display: flex; flex-direction: column; gap: 8px; }
 .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
