@@ -4,12 +4,25 @@
 The public site (GitHub Pages) is read-only for everyone. This small
 service, run on Railway, lets one person sign in with GitHub and then:
 
-    POST /api/ask    talk to one of the staff. The answer comes from Claude
-                     straight away, streamed back as server-sent events.
-    POST /api/done   a transfer you have made, posted on the open brief
-                     issue as "/done Out>In"
+    POST /api/ask     ask one of the staff (two ways, below)
+    GET  /api/replies the staff's answers on the brief issue since a question
+    POST /api/done    a transfer you have made, posted on the open brief
+                      issue as "/done Out>In"
 
-A member of staff here is the same role as on GitHub: the role file in
+Two ways to answer, chosen by whether ANTHROPIC_API_KEY is set:
+
+- On GitHub (no key: the default). The question is posted as you on the
+  open brief issue, "/coach ...", "/gaffer ..." and so on, and the staff's
+  workflow answers it there, on the owner's Claude subscription
+  (CLAUDE_CODE_OAUTH_TOKEN in the repository's Actions secrets). /api/ask
+  returns the comment; the app asks /api/replies until the answer lands,
+  usually one to three minutes. The staff have the whole repository there:
+  the scripts, the league database and web search.
+- Direct (with a key). The answer comes from the Claude API straight away,
+  streamed back as server-sent events, billed to API credits. The rest of
+  this note describes that way.
+
+Direct, a member of staff is the same role as on GitHub: the role file in
 .claude/agents/, the shared rules in docs/agent-rules.md, and the files the
 GitHub agents read (today's brief, the playbook, the latest league report,
 every player's xPts by gameweek, the recorded squad), fetched from the
@@ -35,7 +48,8 @@ Environment (set in Railway's Variables, never in the repository):
     GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET   a GitHub OAuth app
     GITHUB_TOKEN     fine-grained token: this repository, Contents read and
                      Issues read and write
-    ANTHROPIC_API_KEY  for the staff's answers (Claude Console, API keys)
+    ANTHROPIC_API_KEY  optional: answer directly from the API (Claude Console
+                     credits) instead of through GitHub
     SESSION_SECRET   any long random string; changing it signs everyone out
     OWNER            the GitHub login let in (default: the repository's owner)
     REPO             owner/name (default liamejdunphy/fpld)
@@ -72,11 +86,16 @@ SESSION_DAYS = 30
 LABELS = ("daily-brief", "deadline-pack")     # the labels the daily run gives a brief issue
 MAX_TEXT = 4000                             # one message
 MAX_TURNS = 16                              # messages in one conversation
-POSTS_PER_HOUR = 30                         # each question is a paid model call
+POSTS_PER_HOUR = 30                         # each question starts a model run
 MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")          # every question
 DEEP_MODEL = os.environ.get("CLAUDE_DEEP_MODEL", "claude-opus-5-5")  # "think harder", one question at a time
 EFFORT = "medium"
 CONTEXT_TTL = 600                           # seconds a fetched repository file is kept
+
+
+def mode():
+    """'api' when a key is set (answers straight from Claude), else 'github'."""
+    return "api" if os.environ.get("ANTHROPIC_API_KEY") else "github"
 
 # Each member of staff: role file, name, title and voice, as in
 # .github/scripts/build_prompt.py (this folder is deployed on its own).
@@ -182,6 +201,53 @@ def done_body(moves):
 # --------------------------------------------------------- the staff's context
 
 _files = {}
+
+
+def question_body(who, text):
+    """The comment that asks one of the staff on GitHub. It starts with their
+    command, so the workflow for that member of staff answers it."""
+    text = re.sub(r"^\s*/\w+\s*", "", text.strip())        # no second command
+    return f"/{who} {text}\n\n_Asked from the app._"
+
+
+def reply_from(body):
+    """Which member of staff wrote a comment, from the header line their
+    workflow starts every answer with ("> 🎯 **Pep Talk** · Coach"), or from
+    the notice it posts when a run fails. Price alerts and other posts by the
+    same bots carry another title and are left out."""
+    first = (body or "").lstrip().split("\n", 1)[0]
+    for who, (_, name, title, _) in STAFF.items():
+        if f"**{name}**" in first and (f"· {title.title()}" in first or "didn't produce an answer" in first):
+            return who
+    return None
+
+
+def answer_text(body):
+    """The answer without its header line and hidden fpld-pick/fpld-facts lines."""
+    text = re.sub(r"<!--.*?-->", "", body or "", flags=re.S).strip()
+    lines = text.split("\n")
+    if lines and lines[0].lstrip().startswith(">") and "**" in lines[0] and "didn't produce" not in lines[0]:
+        lines = lines[1:]
+    return "\n".join(lines).strip()
+
+
+def replies(issue, after, token):
+    """The staff's answers on an issue posted after comment `after`, oldest first."""
+    out, page = [], 1
+    while page <= 10:
+        got = github(f"repos/{REPO}/issues/{issue}/comments?per_page=100&page={page}", token)
+        for c in got:
+            login = (c.get("user") or {}).get("login")
+            if c["id"] > after and login != OWNER:
+                who = reply_from(c.get("body"))
+                if who:
+                    out.append({"id": c["id"], "who": who, "at": c["created_at"], "url": c["html_url"],
+                                "failed": "didn't produce an answer" in (c.get("body") or "").split("\n", 1)[0],
+                                "text": answer_text(c.get("body"))})
+        if len(got) < 100:
+            break
+        page += 1
+    return out
 
 
 def repo_file(path, token=None):
@@ -451,7 +517,21 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect(f"{SITE_URL}{state['r']}#fpld-session={session}")
         if url.path == "/api/me":
             s = self.session()
-            return self.reply(200, {"login": s["u"], "expires": s["exp"]}) if s else self.reply(401, {"error": "sign in"})
+            return (self.reply(200, {"login": s["u"], "expires": s["exp"], "mode": mode()}) if s
+                    else self.reply(401, {"error": "sign in"}))
+        if url.path == "/api/replies":
+            if not self.session():
+                return self.reply(401, {"error": "sign in"})
+            try:
+                issue, after = int(q.get("issue", "0")), int(q.get("after", "0"))
+            except ValueError:
+                return self.reply(400, {"error": "issue and after are numbers"})
+            if issue <= 0:
+                return self.reply(400, {"error": "issue is a number"})
+            try:
+                return self.reply(200, {"replies": replies(issue, after, os.environ["GITHUB_TOKEN"])})
+            except urllib.error.HTTPError as e:
+                return self.reply(502, {"error": f"GitHub said {e.code}"})
         return self.reply(404, {"error": "not found"})
 
     def do_POST(self):
@@ -470,12 +550,19 @@ class Handler(BaseHTTPRequestHandler):
                                                  f"assistant, start and end with user, at most {MAX_TURNS}"})
             if not LIMIT.ok():
                 return self.reply(429, {"error": f"more than {POSTS_PER_HOUR} questions this hour; try again later"})
-            return self.stream(who, messages, data.get("deep") is True)
+            if mode() == "api":
+                return self.stream(who, messages, data.get("deep") is True)
+            # On GitHub the issue holds the conversation: post only the newest question.
+            return self.post(question_body(who, messages[-1]["content"]), mode="github", who=who)
         body = done_body(data.get("moves") or [])
         if not body:
             return self.reply(400, {"error": "moves is a list of [out, in] names"})
         if not LIMIT.ok():
             return self.reply(429, {"error": f"more than {POSTS_PER_HOUR} posts this hour; try again later"})
+        return self.post(body)
+
+    def post(self, body, **extra):
+        """Post a comment as the owner on the open brief issue."""
         token = os.environ["GITHUB_TOKEN"]
         try:
             issue = brief_issue(token)
@@ -484,16 +571,17 @@ class Handler(BaseHTTPRequestHandler):
             c = github(f"repos/{REPO}/issues/{issue}/comments", token, "POST", {"body": body})
         except urllib.error.HTTPError as e:
             return self.reply(502, {"error": f"GitHub said {e.code}"})
-        return self.reply(200, {"issue": issue, "id": c["id"], "url": c["html_url"], "at": c["created_at"]})
+        return self.reply(200, {"issue": issue, "id": c["id"], "url": c["html_url"], "at": c["created_at"], **extra})
 
 
 def main():
     secret()                                       # refuse to start without one
-    for name in ("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "GITHUB_TOKEN", "ANTHROPIC_API_KEY"):
+    for name in ("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "GITHUB_TOKEN"):
         if not os.environ.get(name):
             raise SystemExit(f"{name} is not set (Railway: the service's Variables)")
     port = int(os.environ.get("PORT", "8080"))
-    print(f"fpld server on port {port}, letting in {OWNER}, for {SITE_URL}")
+    how = "answering from the API" if mode() == "api" else "asking the staff on GitHub"
+    print(f"fpld server on port {port}, letting in {OWNER}, for {SITE_URL}, {how}")
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 

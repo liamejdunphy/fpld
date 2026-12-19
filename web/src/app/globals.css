@@ -366,3 +366,8 @@ html[data-skin="ninetyeight"][data-view="live"] .vs-live, html[data-skin="ninety
 .tab .role { font-size: 0.8em; opacity: 0.85; }
 /* Opened from the home screen, the page sits under the status bar: keep the header below it. */
 @media (max-width: 640px) { .page { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); } }
+
+/* Staff room on phones: the what-if total sits under the search box, so it
+   stays above the keyboard while players are added. */
+.room-total { padding: 6px 0 2px; }
+@media (max-width: 360px) { .t.tight th, .t.tight td { padding-left: 3px; padding-right: 3px; } }

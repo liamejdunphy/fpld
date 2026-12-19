@@ -25,14 +25,17 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   build:
     # The hourly gate runs that write no brief also end in "success"; they rebuild the same site, which is harmless.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Held per job, not per workflow: a run whose build is skipped (a staff
+    # workflow that had nothing to answer) must not cancel a real build. At
+    # workflow level, the skipped runs that finish with the daily brief
+    # cancelled its rebuild on 19 Dec 2026.
+    concurrency:
+      group: pages-build
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,6 +74,9 @@ jobs:
 
   deploy:
     needs: build
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: github-pages

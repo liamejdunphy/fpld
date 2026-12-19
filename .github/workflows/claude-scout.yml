@@ -53,7 +53,9 @@ jobs:
         id: claude
         with:
           trigger_phrase: "/scout"
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Your Claude subscription when the token is set (claude setup-token), else API credits.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
           github_token: ${{ steps.app-token.outputs.token }}
           claude_args: "--allowedTools Bash,Read,Grep,Glob,WebSearch,WebFetch --model claude-sonnet-5-5"
           prompt: ${{ steps.prompt.outputs.prompt }}
