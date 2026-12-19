@@ -1,7 +1,7 @@
 {
  "gw": 16,
  "status": "in_play",
- "written": "2026-12-19T14:39:12Z",
+ "written": "2026-12-19T16:39:17Z",
  "deadline": "2026-12-19T11:00:00Z",
  "fixtures": [
   {
@@ -15,26 +15,26 @@
   {
    "home": "BOU",
    "away": "COV",
-   "home_goals": null,
-   "away_goals": null,
+   "home_goals": 1,
+   "away_goals": 0,
    "kickoff": "2026-12-19T15:00:00Z",
-   "state": "to_play"
+   "state": "playing"
   },
   {
    "home": "LEE",
    "away": "FUL",
-   "home_goals": null,
-   "away_goals": null,
+   "home_goals": 0,
+   "away_goals": 0,
    "kickoff": "2026-12-19T15:00:00Z",
-   "state": "to_play"
+   "state": "playing"
   },
   {
    "home": "MCI",
    "away": "HUL",
-   "home_goals": null,
-   "away_goals": null,
+   "home_goals": 1,
+   "away_goals": 0,
    "kickoff": "2026-12-19T15:00:00Z",
-   "state": "to_play"
+   "state": "playing"
   },
   {
    "home": "LIV",
@@ -86,7 +86,7 @@
   }
  ],
  "team": {
-  "points": 0,
+  "points": 39,
   "hit": 0,
   "left": 11,
   "chip": null,
@@ -110,9 +110,9 @@
     "name": "Hill",
     "club": "BOU",
     "pos": "DEF",
-    "pts": 0,
-    "mins": 0,
-    "state": "to_play",
+    "pts": 11,
+    "mins": 81,
+    "state": "playing",
     "fixture": "COV (H)"
    },
    {
@@ -120,9 +120,9 @@
     "name": "Gvardiol",
     "club": "MCI",
     "pos": "DEF",
-    "pts": 0,
-    "mins": 0,
-    "state": "to_play",
+    "pts": 12,
+    "mins": 75,
+    "state": "playing",
     "fixture": "HUL (H)"
    },
    {
@@ -180,9 +180,9 @@
     "name": "Haaland",
     "club": "MCI",
     "pos": "FWD",
-    "pts": 0,
-    "mins": 0,
-    "state": "to_play",
+    "pts": 8,
+    "mins": 75,
+    "state": "playing",
     "fixture": "HUL (H)"
    },
    {
@@ -214,7 +214,7 @@
     "pos": "GK",
     "pts": 0,
     "mins": 0,
-    "state": "to_play",
+    "state": "playing",
     "fixture": "COV (H)"
    },
    {
@@ -244,97 +244,97 @@
     "pos": "DEF",
     "pts": 0,
     "mins": 0,
-    "state": "to_play",
+    "state": "playing",
     "fixture": "BOU (A)"
    }
   ],
   "subs": [],
-  "total": 868
+  "total": 907
  },
  "league": [
   {
    "entry": 5201601,
    "name": "Jolly Rogers",
    "before": 868,
-   "gw_points": 0,
+   "gw_points": 39,
    "hit": 0,
-   "total": 868,
+   "total": 907,
    "left": 11,
    "captain": "Haaland",
    "chip": null,
    "mine": true,
    "rank": 1,
-   "gap": 1
+   "gap": 12
   },
   {
    "entry": 5212633,
    "name": "Everyone a winner",
    "before": 860,
-   "gw_points": 7,
+   "gw_points": 35,
    "hit": 0,
-   "total": 867,
+   "total": 895,
    "left": 10,
    "captain": "Haaland",
    "chip": null,
    "mine": false,
    "rank": 2,
-   "gap": -1
+   "gap": -12
   },
   {
    "entry": 4649909,
    "name": "Beef Zirkzee",
    "before": 836,
-   "gw_points": 3,
+   "gw_points": 21,
    "hit": 0,
-   "total": 839,
+   "total": 857,
    "left": 9,
    "captain": "Haaland",
    "chip": null,
    "mine": false,
    "rank": 3,
-   "gap": -29
+   "gap": -50
   },
   {
    "entry": 2200885,
    "name": "Senne-sational",
    "before": 782,
-   "gw_points": 18,
+   "gw_points": 64,
    "hit": 0,
-   "total": 800,
+   "total": 846,
    "left": 10,
    "captain": "Haaland",
    "chip": "3xc",
    "mine": false,
    "rank": 4,
-   "gap": -68
-  },
-  {
-   "entry": 1978531,
-   "name": "Fc Wiberg",
-   "before": 759,
-   "gw_points": 0,
-   "hit": 0,
-   "total": 759,
-   "left": 11,
-   "captain": "Barcola",
-   "chip": null,
-   "mine": false,
-   "rank": 5,
-   "gap": -109
+   "gap": -61
   },
   {
    "entry": 2276961,
    "name": "SakaPotatoes",
    "before": 747,
-   "gw_points": 4,
+   "gw_points": 40,
    "hit": 0,
-   "total": 751,
+   "total": 787,
    "left": 9,
    "captain": "Haaland",
    "chip": "3xc",
    "mine": false,
+   "rank": 5,
+   "gap": -120
+  },
+  {
+   "entry": 1978531,
+   "name": "Fc Wiberg",
+   "before": 759,
+   "gw_points": 4,
+   "hit": 0,
+   "total": 763,
+   "left": 11,
+   "captain": "Barcola",
+   "chip": null,
+   "mine": false,
    "rank": 6,
-   "gap": -117
+   "gap": -144
   }
  ]
 }
