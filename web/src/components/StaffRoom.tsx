@@ -173,6 +173,8 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
         <div className="chips">{squad.map((p) => <button key={p.id} type="button" className="chip" aria-pressed={outs.includes(p.id)} onClick={() => toggle(outs, setOuts, p.id)}>{p.name}</button>)}</div>
         <div className="label room-gap">IN</div>
         <input className="field" placeholder="Search a name or club (e.g. palmer, CHE)" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search players" />
+        {outs.length && ins.length ? <div className="room-total phoneonly"><span className={w.gain >= 0 ? "good" : "bad"}>{w.gain >= 0 ? "+" : ""}{w.gain.toFixed(1)} xPts</span>
+            {w.money ? <span className={w.money.fits ? "soft" : "bad"}> · £{w.money.have.toFixed(1)}m to spend, £{w.money.need.toFixed(1)}m needed</span> : null}</div> : null}
         <div className="chips">
           {ins.map((i) => <button key={i} type="button" className="chip" aria-pressed onClick={() => toggle(ins, setIns, i)}>{byId.get(i)?.name} ✕</button>)}
           {found.map((p) => <button key={p.id} type="button" className="chip" onClick={() => { setIns([...ins, p.id]); setQ(""); }}>+ {p.name} <span className="soft">{p.club} £{p.price.toFixed(1)}m</span></button>)}
@@ -187,7 +189,7 @@ export function StaffRoom({ squad, players, weeks, bank, publicView }: { squad: 
           </table></div>
         ) : <div className="soft room-gap">Pick players to see the model&apos;s expected points.</div>}
         {outs.length && ins.length ? (
-          <div className="room-gap"><span className={w.gain >= 0 ? "good" : "bad"}>{w.gain >= 0 ? "+" : ""}{w.gain.toFixed(1)} xPts</span>
+          <div className="room-gap phonehide"><span className={w.gain >= 0 ? "good" : "bad"}>{w.gain >= 0 ? "+" : ""}{w.gain.toFixed(1)} xPts</span>
             {w.money ? <span className={w.money.fits ? "soft" : "bad"}> · £{w.money.have.toFixed(1)}m to spend, £{w.money.need.toFixed(1)}m needed</span> : null}</div>
         ) : null}
       </section>

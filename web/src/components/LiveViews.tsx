@@ -47,13 +47,13 @@ function LeagueTable({ live, short }: { live: Live; short?: boolean }) {
     <div className="scroll"><table className={short ? "t tight" : "t stack"}>
       <thead><tr><th scope="col">#</th><th scope="col">TEAM</th><th scope="col" className="r">GW{live.gw}</th>
         {short ? null : <><th scope="col" className="r">HIT</th><th scope="col">CAPTAIN</th><th scope="col">CHIP</th></>}
-        <th scope="col" className="r">LEFT</th><th scope="col" className="r">TOTAL</th><th scope="col" className="r">GAP</th></tr></thead>
+        <th scope="col" className={short ? "r phonehide" : "r"}>LEFT</th><th scope="col" className="r">TOTAL</th><th scope="col" className="r">GAP</th></tr></thead>
       <tbody>{live.league.map((r) => (
         <tr key={r.entry} className={r.mine ? "mine" : undefined}>
           <th scope="row" data-label="#">{r.rank}</th><td>{r.name}</td>
           <td className="r" data-label={`GW${live.gw}`}>{r.gw_points}</td>
           {short ? null : <><td className={r.hit ? "r" : "r none"} data-label="Hit">{r.hit ? `−${r.hit}` : "—"}</td><td data-label="Captain">{r.captain ?? "—"}</td><td className={r.chip ? undefined : "none"} data-label="Chip">{r.chip ?? "—"}</td></>}
-          <td className="r" data-label="Still to play">{r.left}</td><td className="r" data-label="Total">{r.total}</td>
+          <td className={short ? "r phonehide" : "r"} data-label="Still to play">{r.left}</td><td className="r" data-label="Total">{r.total}</td>
           <td className="r" data-label={r.rank === 1 ? "Lead" : "Gap"}>{r.rank === 1 ? `+${r.gap}` : minus(r.gap)}</td>
         </tr>
       ))}</tbody>
@@ -104,7 +104,7 @@ export function LiveOffice({ live }: { live: Live }) {
       </Panel>
       <div className="grid3">
         <Panel title="THE MATCHES"><Matches live={live} /></Panel>
-        <Panel title="LEAGUE AS IT STANDS"><LeagueTable live={live} short /><div className="soft foot">LEFT: players still to play.</div></Panel>
+        <Panel title="LEAGUE AS IT STANDS"><LeagueTable live={live} short /><div className="soft foot phonehide">LEFT: players still to play.</div></Panel>
         <Panel title="YOUR PLAYERS">
           <table className="t tight">
             <tbody>{[...live.team!.xi].sort((a, b) => counted(live, b) - counted(live, a)).slice(0, 8).map((p) => (
