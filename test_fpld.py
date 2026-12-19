@@ -681,7 +681,34 @@ def test_server():
         assert S.MODEL == "claude-sonnet-5-5" and S.DEEP_MODEL == "claude-opus-5-5"
         code, _, raw = call("/api/done", "POST", {"moves": [["Tavernier", "Odegaard"]]}, auth=tok)
         assert code == 200 and posted[-1][1].startswith("/done Tavernier>Odegaard")
-        assert call("/api/replies?issue=7&after=99", auth=tok)[0] == 404, "replies come back in the answer now"
+        assert J.loads(call("/api/me", auth=tok)[2])["mode"] == "api"
+
+        # Without a key the staff answer on GitHub, on the owner's subscription.
+        assert S.reply_from("> 🎯 **Pep Talk** · Coach\n\nCaptain Haaland.") == "coach"
+        assert S.reply_from("> 📋 **Gaffer** · Manager\n\nRoll.") == "gaffer"
+        assert S.reply_from("> 📊 **Dossier** · Price Alert\n\nRises tonight.") is None, "a price alert is not an answer"
+        assert S.reply_from("> ⚠️ **Radar** didn't produce an answer (error). [Run log](u).") == "scout"
+        assert S.reply_from("/coach who?") is None and S.reply_from("") is None
+        assert S.answer_text("> 🎯 **Pep Talk** · Coach\n\nCaptain Haaland.\n\n<!-- fpld-pick {\"captain\": 1} -->") == "Captain Haaland."
+        assert S.question_body("coach", "/gaffer Who starts?") == "/coach Who starts?\n\n_Asked from the app._"
+        os.environ.pop("ANTHROPIC_API_KEY")
+        assert S.mode() == "github" and J.loads(call("/api/me", auth=tok)[2])["mode"] == "github"
+        heard.clear()
+        follow = {"who": "coach", "messages": [u("Saka or Palmer?\n\nWhat if: ..."), a("Palmer."), u("Even away?")]}
+        code, _, raw = call("/api/ask", "POST", follow, auth=tok)
+        got = J.loads(raw)
+        assert code == 200 and got["issue"] == 7 and got["id"] == 99 and got["mode"] == "github" and not heard
+        assert posted[-1] == ("repos/boss/fpld/issues/7/comments", "/coach Even away?\n\n_Asked from the app._"), "only the newest question; the issue holds the rest"
+        thread = [{"id": 98, "user": {"login": "fpld-coach[bot]"}, "body": "> 🎯 **Pep Talk** · Coach\n\nOld.", "created_at": "t0", "html_url": "u0"},
+                  {"id": 99, "user": {"login": "boss"}, "body": "/coach Even away?", "created_at": "t1", "html_url": "u1"},
+                  {"id": 100, "user": {"login": "fpld-dossier[bot]"}, "body": "> 📊 **Dossier** · Price Alert\n\nx", "created_at": "t2", "html_url": "u2"},
+                  {"id": 101, "user": {"login": "fpld-coach[bot]"}, "body": "> 🎯 **Pep Talk** · Coach\n\nYes, even away.", "created_at": "t3", "html_url": "u3"}]
+        S.github = lambda path, token, *a, **k: thread if "/comments?" in path else fake_github(path, token, *a, **k)
+        code, _, raw = call("/api/replies?issue=7&after=99", auth=tok)
+        assert code == 200 and [(r["id"], r["who"], r["text"], r["failed"]) for r in J.loads(raw)["replies"]] == [(101, "coach", "Yes, even away.", False)]
+        assert call("/api/replies?issue=7&after=99")[0] == 401 and call("/api/replies?issue=x", auth=tok)[0] == 400
+        S.github = fake_github
+        os.environ["ANTHROPIC_API_KEY"] = "k"
         code, h, _ = call("/auth/login?return=/staff/")
         assert code == 302 and h["Location"].startswith("https://github.com/login/oauth/authorize?")
         state = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(h["Location"]).query))["state"]
