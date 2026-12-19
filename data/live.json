@@ -1,16 +1,16 @@
 {
  "gw": 16,
  "status": "in_play",
- "written": "2026-12-19T12:39:29Z",
+ "written": "2026-12-19T14:39:12Z",
  "deadline": "2026-12-19T11:00:00Z",
  "fixtures": [
   {
    "home": "BRE",
    "away": "NEW",
    "home_goals": 1,
-   "away_goals": 0,
+   "away_goals": 4,
    "kickoff": "2026-12-19T12:30:00Z",
-   "state": "playing"
+   "state": "done"
   },
   {
    "home": "BOU",
@@ -222,9 +222,9 @@
     "name": "Barnes",
     "club": "NEW",
     "pos": "MID",
-    "pts": 1,
-    "mins": 8,
-    "state": "playing",
+    "pts": 18,
+    "mins": 90,
+    "state": "done",
     "fixture": "BRE (A)"
    },
    {
@@ -264,49 +264,49 @@
    "chip": null,
    "mine": true,
    "rank": 1,
-   "gap": 2
+   "gap": 1
   },
   {
    "entry": 5212633,
    "name": "Everyone a winner",
    "before": 860,
-   "gw_points": 6,
+   "gw_points": 7,
    "hit": 0,
-   "total": 866,
-   "left": 11,
+   "total": 867,
+   "left": 10,
    "captain": "Haaland",
    "chip": null,
    "mine": false,
    "rank": 2,
-   "gap": -2
+   "gap": -1
   },
   {
    "entry": 4649909,
    "name": "Beef Zirkzee",
    "before": 836,
-   "gw_points": 1,
+   "gw_points": 3,
    "hit": 0,
-   "total": 837,
-   "left": 11,
+   "total": 839,
+   "left": 9,
    "captain": "Haaland",
    "chip": null,
    "mine": false,
    "rank": 3,
-   "gap": -31
+   "gap": -29
   },
   {
    "entry": 2200885,
    "name": "Senne-sational",
    "before": 782,
-   "gw_points": 1,
+   "gw_points": 18,
    "hit": 0,
-   "total": 783,
-   "left": 11,
+   "total": 800,
+   "left": 10,
    "captain": "Haaland",
    "chip": "3xc",
    "mine": false,
    "rank": 4,
-   "gap": -85
+   "gap": -68
   },
   {
    "entry": 1978531,
@@ -326,15 +326,15 @@
    "entry": 2276961,
    "name": "SakaPotatoes",
    "before": 747,
-   "gw_points": 2,
+   "gw_points": 4,
    "hit": 0,
-   "total": 749,
-   "left": 11,
+   "total": 751,
+   "left": 9,
    "captain": "Haaland",
    "chip": "3xc",
    "mine": false,
    "rank": 6,
-   "gap": -119
+   "gap": -117
   }
  ]
 }
