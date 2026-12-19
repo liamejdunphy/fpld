@@ -25,7 +25,9 @@ def final_answer():
         if entry.get("type") == "result":
             if entry.get("result") and not entry.get("is_error"):
                 return entry["result"], None
-            return None, entry.get("subtype") or "the run ended without an answer"
+            # An error's own words ("Invalid API key", "Credit balance is too low") say more than its subtype.
+            why = entry.get("result") or (entry.get("errors") or [None])[0] or entry.get("subtype")
+            return None, str(why or "the run ended without an answer").strip()[:300]
     return None, "the run ended without an answer"
 
 
