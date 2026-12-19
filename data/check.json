@@ -1,0 +1,17 @@
+{
+ "gw": 16,
+ "deadline": "2026-12-19T11:00:00+00:00",
+ "checked": "2026-12-19T00:03+00:00",
+ "source": "your GW15 line-up",
+ "items": [
+  {
+   "level": "note",
+   "text": "The call's transfer, Tavernier → Ødegaard, isn't recorded. If you made it, reply /done on the brief issue."
+  },
+  {
+   "level": "note",
+   "text": "With the squad you have, the call would start Tavernier."
+  }
+ ],
+ "urgent": 0
+}
