@@ -137,7 +137,7 @@ python3 fpld_xpts.py --predict --league
 2. **Update `config.json`** with your own `team_id` and `league_id` (from your FPL URLs)
 3. Settings > Actions > General > Workflow permissions > **Read and write**
 4. Settings > Pages > Source > **GitHub Actions**
-5. Add the `ANTHROPIC_API_KEY` secret (Settings > Secrets and variables > Actions)
+5. Give the agents a way to call Claude (Settings > Secrets and variables > Actions). With a Claude Pro or Max subscription, run `claude setup-token` on your own computer and save the token it prints as the `CLAUDE_CODE_OAUTH_TOKEN` secret: the agents then count against your subscription's usage limits. Otherwise add an `ANTHROPIC_API_KEY` secret from the Claude Console, which is billed per token from prepaid credits. When both are set, the token is used.
 6. Actions tab > *FPL daily brief* > **Run workflow**
 
 This gives you the full daily pipeline (brief, league sync, xPts, scout). The slash commands will work with `github-actions[bot]` as the commenter.
