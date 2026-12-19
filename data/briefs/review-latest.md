@@ -28,7 +28,7 @@
 
 _A plus is points in your favour. A player counts for you when he was in your XI and not theirs, against you the other way round; points you both had cancel out._
 
-**Title chance: 58%**, from 55% a week ago (top two 87%).
+**Title chance: 46%**, from 55% a week ago (top two 83%).
 
 ### Your decisions
 
@@ -51,3 +51,25 @@ _A plus is points in your favour. A player counts for you when he was in your XI
 - Staff (fpld-coach[bot]): captain Haaland (6pts) — agreed with the brief.
 - Staff transfer: roll.
 - Your 1 transfer(s) were worth +3 this week after hits.
+
+### Is the model honest?
+
+| Chance of an hour | Model said | Happened | Times |
+|---|---|---|---|
+| 0–10% | 1% | 2% | 4249 |
+| 10–30% | 19% | 18% | 1025 |
+| 30–50% | 39% | 36% | 663 |
+| 50–70% | 60% | 61% | 695 |
+| 70–90% | 81% | 82% | 1104 |
+| 90–100% | 93% | 92% | 921 |
+
+| xPts | Model said | Scored | Times |
+|---|---|---|---|
+| 0–1 | 0.2 | 0.2 | 4714 |
+| 1–2 | 1.5 | 1.5 | 1208 |
+| 2–3 | 2.5 | 2.8 | 1458 |
+| 3–4 | 3.4 | 3.5 | 1012 |
+| 4–5 | 4.4 | 4.3 | 269 |
+| 5+ | 5.5 | 5.1 | 53 |
+
+_Out of sample over GW3–15: each prediction used earlier gameweeks only. The two middle columns should match. Widest gap in playing time: 3 percentage points._
