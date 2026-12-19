@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "written": "2026-12-19T00:03:39Z",
+ "written": "2026-12-19T08:39:26Z",
  "gw": 16,
  "deadline": "2026-12-19T11:00:00Z",
  "dial": {
@@ -110,7 +110,7 @@
      "id": 15,
      "name": "\u00d8degaard"
     },
-    "gain": 5.55,
+    "gain": 5.74,
     "hit": false
    }
   ],
@@ -193,31 +193,31 @@
  "free_hit": {
   "play_gw": 19,
   "play_now": false,
-  "why": "GW19 looks best at +6.1 xPts against +2.8 this week. Later weeks are less certain, so this is re-checked every day.",
+  "why": "GW19 looks best at +5.4 xPts against +2.3 this week. Later weeks are less certain, so this is re-checked every day.",
   "weeks": [
    {
     "gw": 16,
-    "own": 58.4,
-    "free_hit": 61.2,
-    "gain": 2.8
+    "own": 55.2,
+    "free_hit": 57.5,
+    "gain": 2.3
    },
    {
     "gw": 17,
-    "own": 51.5,
-    "free_hit": 55.0,
-    "gain": 3.5
+    "own": 48.9,
+    "free_hit": 51.8,
+    "gain": 2.9
    },
    {
     "gw": 18,
-    "own": 50.7,
-    "free_hit": 54.6,
-    "gain": 3.9
+    "own": 48.1,
+    "free_hit": 51.2,
+    "gain": 3.1
    },
    {
     "gw": 19,
-    "own": 55.2,
-    "free_hit": 61.3,
-    "gain": 6.1
+    "own": 52.3,
+    "free_hit": 57.7,
+    "gain": 5.4
    }
   ],
   "xi": [
@@ -226,12 +226,12 @@
     "name": "Raya"
    },
    {
-    "id": 4,
-    "name": "Gabriel"
-   },
-   {
     "id": 115,
     "name": "De Cuyper"
+   },
+   {
+    "id": 4,
+    "name": "Gabriel"
    },
    {
     "id": 330,
@@ -242,12 +242,12 @@
     "name": "Gro\u00df"
    },
    {
-    "id": 366,
-    "name": "Wirtz"
-   },
-   {
     "id": 15,
     "name": "\u00d8degaard"
+   },
+   {
+    "id": 366,
+    "name": "Wirtz"
    },
    {
     "id": 368,
@@ -262,8 +262,8 @@
     "name": "Calvert-Lewin"
    },
    {
-    "id": 106,
-    "name": "Thiago"
+    "id": 379,
+    "name": "Isak"
    }
   ],
   "bench": [
@@ -280,23 +280,23 @@
     "name": "Hughes"
    },
    {
-    "id": 497,
-    "name": "Dubravka"
+    "id": 111,
+    "name": "Steele"
    }
   ],
   "captain": {
    "id": 124,
    "name": "Gro\u00df"
   },
-  "cost": 98.8
+  "cost": 100.3
  },
  "title_race": {
-  "win": 0.457,
-  "top2": 0.834,
+  "win": 0.492,
+  "top2": 0.84,
   "margin": {
-   "p10": -92,
-   "p50": -8,
-   "p90": 82
+   "p10": -87,
+   "p50": -1,
+   "p90": 81
   },
   "as_of_gw": 15,
   "simulated_gws": [
@@ -312,15 +312,15 @@
     "entry": 5201601,
     "name": "Jolly Rogers",
     "total": 868,
-    "win": 0.457,
-    "top2": 0.834,
-    "projected": 2138,
+    "win": 0.492,
+    "top2": 0.84,
+    "projected": 2123,
     "edge_per_gw": 1.5,
     "chips": [
      {
       "chip": "Free Hit",
       "gw": 19,
-      "gain": 5.3
+      "gain": 5.1
      }
     ],
     "wildcard": false
@@ -329,15 +329,15 @@
     "entry": 5212633,
     "name": "Everyone a winner",
     "total": 860,
-    "win": 0.449,
-    "top2": 0.83,
-    "projected": 2135,
+    "win": 0.412,
+    "top2": 0.815,
+    "projected": 2116,
     "edge_per_gw": 1.4,
     "chips": [
      {
       "chip": "Triple Captain",
       "gw": 16,
-      "gain": 6.3
+      "gain": 5.7
      },
      {
       "chip": "Bench Boost",
@@ -347,7 +347,7 @@
      {
       "chip": "Free Hit",
       "gw": 19,
-      "gain": 8.2
+      "gain": 8.0
      }
     ],
     "wildcard": false
@@ -356,20 +356,20 @@
     "entry": 4649909,
     "name": "Beef Zirkzee",
     "total": 836,
-    "win": 0.087,
-    "top2": 0.279,
-    "projected": 2074,
+    "win": 0.084,
+    "top2": 0.286,
+    "projected": 2059,
     "edge_per_gw": 0.8,
     "chips": [
      {
       "chip": "Triple Captain",
       "gw": 16,
-      "gain": 6.3
+      "gain": 5.7
      },
      {
       "chip": "Bench Boost",
       "gw": 17,
-      "gain": 3.5
+      "gain": 3.3
      }
     ],
     "wildcard": true
@@ -378,25 +378,25 @@
     "entry": 2200885,
     "name": "Senne-sational",
     "total": 782,
-    "win": 0.006,
-    "top2": 0.044,
-    "projected": 2017,
+    "win": 0.008,
+    "top2": 0.042,
+    "projected": 2002,
     "edge_per_gw": -0.7,
     "chips": [
      {
       "chip": "Triple Captain",
       "gw": 16,
-      "gain": 6.3
+      "gain": 5.7
      },
      {
       "chip": "Bench Boost",
       "gw": 17,
-      "gain": 10.2
+      "gain": 10.1
      },
      {
       "chip": "Free Hit",
       "gw": 19,
-      "gain": 8.2
+      "gain": 7.5
      }
     ],
     "wildcard": false
@@ -405,25 +405,25 @@
     "entry": 1978531,
     "name": "Fc Wiberg",
     "total": 759,
-    "win": 0.002,
-    "top2": 0.011,
-    "projected": 1969,
+    "win": 0.003,
+    "top2": 0.015,
+    "projected": 1959,
     "edge_per_gw": -1.4,
     "chips": [
      {
       "chip": "Triple Captain",
       "gw": 16,
-      "gain": 5.8
+      "gain": 5.5
      },
      {
       "chip": "Free Hit",
       "gw": 18,
-      "gain": 10.5
+      "gain": 8.1
      },
      {
       "chip": "Bench Boost",
       "gw": 19,
-      "gain": 9.0
+      "gain": 8.8
      }
     ],
     "wildcard": true
@@ -432,25 +432,25 @@
     "entry": 2276961,
     "name": "SakaPotatoes",
     "total": 747,
-    "win": 0.0,
-    "top2": 0.004,
-    "projected": 1946,
+    "win": 0.001,
+    "top2": 0.003,
+    "projected": 1932,
     "edge_per_gw": -1.6,
     "chips": [
      {
       "chip": "Bench Boost",
       "gw": 16,
-      "gain": 9.8
+      "gain": 9.2
      },
      {
       "chip": "Free Hit",
       "gw": 17,
-      "gain": 11.0
+      "gain": 9.5
      },
      {
       "chip": "Triple Captain",
       "gw": 19,
-      "gain": 5.6
+      "gain": 5.3
      }
     ],
     "wildcard": true
@@ -467,74 +467,74 @@
    {
     "label": "The call: Tavernier \u2192 \u00d8degaard, captain Haaland",
     "kind": "call",
-    "win": 0.4718,
+    "win": 0.509,
     "vs_call": 0.0,
     "se": 0.0,
-    "xpts": 274.8
+    "xpts": 260.9
    },
    {
     "label": "Roll",
     "kind": "transfer",
-    "win": 0.4567,
-    "vs_call": -0.015,
-    "se": 0.0036,
-    "xpts": 271.6
+    "win": 0.492,
+    "vs_call": -0.017,
+    "se": 0.0034,
+    "xpts": 257.5
    },
    {
     "label": "Van Hecke \u2192 Bogle instead",
     "kind": "transfer",
-    "win": 0.4632,
-    "vs_call": -0.0085,
-    "se": 0.0041,
-    "xpts": 273.0
+    "win": 0.4985,
+    "vs_call": -0.0105,
+    "se": 0.004,
+    "xpts": 258.8
    },
    {
     "label": "Tavernier \u2192 Neto instead",
     "kind": "transfer",
-    "win": 0.4592,
-    "vs_call": -0.0125,
-    "se": 0.0036,
-    "xpts": 272.6
+    "win": 0.491,
+    "vs_call": -0.018,
+    "se": 0.0035,
+    "xpts": 258.3
    },
    {
     "label": "Van Hecke \u2192 N.Williams instead",
     "kind": "transfer",
-    "win": 0.4617,
-    "vs_call": -0.01,
-    "se": 0.0037,
-    "xpts": 272.5
+    "win": 0.4945,
+    "vs_call": -0.0145,
+    "se": 0.0038,
+    "xpts": 258.3
    },
    {
     "label": "Captain Gro\u00df instead",
     "kind": "captain",
-    "win": 0.4652,
-    "vs_call": -0.0065,
-    "se": 0.0025,
-    "xpts": 274.3
+    "win": 0.5075,
+    "vs_call": -0.0015,
+    "se": 0.0024,
+    "xpts": 260.7
    },
    {
     "label": "Captain De Cuyper instead",
     "kind": "captain",
-    "win": 0.4695,
-    "vs_call": -0.0022,
-    "se": 0.0025,
-    "xpts": 274.1
+    "win": 0.5062,
+    "vs_call": -0.0027,
+    "se": 0.0024,
+    "xpts": 260.6
    },
    {
     "label": "Captain \u00d8degaard instead",
     "kind": "captain",
-    "win": 0.4652,
-    "vs_call": -0.0065,
-    "se": 0.0026,
-    "xpts": 273.6
+    "win": 0.5072,
+    "vs_call": -0.0018,
+    "se": 0.0024,
+    "xpts": 260.2
    },
    {
     "label": "Captain Gibbs-White instead",
     "kind": "captain",
-    "win": 0.4665,
-    "vs_call": -0.0053,
-    "se": 0.0027,
-    "xpts": 273.4
+    "win": 0.504,
+    "vs_call": -0.005,
+    "se": 0.0024,
+    "xpts": 259.8
    }
   ]
  },
@@ -871,7 +871,7 @@
     "to_score": 0.455
    }
   ],
-  "matches_pulled": "2026-12-19T00:02:09.705293+00:00",
+  "matches_pulled": "2026-12-19T08:39:17.594198+00:00",
   "scorers_pulled": "2026-12-19T00:02:09.705293+00:00"
  },
  "availability": {
@@ -979,7 +979,7 @@
     ],
     "starts": 6,
     "matches": 6,
-    "p_play": 1.0
+    "p_play": 0.99
    },
    {
     "id": 480,
@@ -1000,7 +1000,7 @@
     ],
     "starts": 6,
     "matches": 6,
-    "p_play": 1.0
+    "p_play": 0.98
    },
    {
     "id": 453,
@@ -1021,7 +1021,7 @@
     ],
     "starts": 6,
     "matches": 6,
-    "p_play": 0.93
+    "p_play": 0.92
    },
    {
     "id": 366,
@@ -1042,7 +1042,7 @@
     ],
     "starts": 6,
     "matches": 6,
-    "p_play": 0.97
+    "p_play": 0.96
    },
    {
     "id": 411,
@@ -1063,7 +1063,7 @@
     ],
     "starts": 6,
     "matches": 6,
-    "p_play": 1.0
+    "p_play": 0.99
    },
    {
     "id": 379,
@@ -1084,7 +1084,7 @@
     ],
     "starts": 6,
     "matches": 6,
-    "p_play": 0.87
+    "p_play": 0.88
    },
    {
     "id": 166,
@@ -1105,7 +1105,7 @@
     ],
     "starts": 5,
     "matches": 6,
-    "p_play": 0.89
+    "p_play": 0.9
    },
    {
     "id": 58,
@@ -1126,7 +1126,7 @@
     ],
     "starts": 0,
     "matches": 6,
-    "p_play": 0.02
+    "p_play": 0.03
    },
    {
     "id": 68,
@@ -1147,7 +1147,7 @@
     ],
     "starts": 5,
     "matches": 6,
-    "p_play": 0.88
+    "p_play": 0.86
    },
    {
     "id": 112,
@@ -1168,7 +1168,7 @@
     ],
     "starts": 4,
     "matches": 6,
-    "p_play": 0.76
+    "p_play": 0.78
    },
    {
     "id": 176,
@@ -1228,7 +1228,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.75
+    "p_play": 0.74
    },
    {
     "id": 165,
@@ -1242,7 +1242,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.1
+    "p_play": 0.09
    },
    {
     "id": 356,
@@ -1270,7 +1270,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.36
+    "p_play": 0.35
    },
    {
     "id": 12,
@@ -1301,20 +1301,6 @@
     "p_play": 0.69
    },
    {
-    "id": 295,
-    "name": "McBurnie",
-    "club": "HUL",
-    "pos": "FWD",
-    "status": "Injured",
-    "chance": 0,
-    "news": "Thigh injury - Unknown return date",
-    "news_date": "14 Dec",
-    "minutes": [],
-    "starts": 0,
-    "matches": 0,
-    "p_play": 0.0
-   },
-   {
     "id": 142,
     "name": "James",
     "club": "CHE",
@@ -1323,6 +1309,20 @@
     "chance": 0,
     "news": "Knee injury - Unknown return date",
     "news_date": "10 Oct",
+    "minutes": [],
+    "starts": 0,
+    "matches": 0,
+    "p_play": 0.0
+   },
+   {
+    "id": 295,
+    "name": "McBurnie",
+    "club": "HUL",
+    "pos": "FWD",
+    "status": "Injured",
+    "chance": 0,
+    "news": "Thigh injury - Unknown return date",
+    "news_date": "14 Dec",
     "minutes": [],
     "starts": 0,
     "matches": 0,
@@ -1340,7 +1340,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.1
+    "p_play": 0.09
    },
    {
     "id": 55,
@@ -1410,7 +1410,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.15
+    "p_play": 0.14
    },
    {
     "id": 544,
@@ -1497,20 +1497,6 @@
     "p_play": 0.0
    },
    {
-    "id": 170,
-    "name": "Emegha",
-    "club": "CHE",
-    "pos": "FWD",
-    "status": "Injured",
-    "chance": 0,
-    "news": "Hamstring injury - Unknown return date",
-    "news_date": "12 Dec",
-    "minutes": [],
-    "starts": 0,
-    "matches": 0,
-    "p_play": 0.0
-   },
-   {
     "id": 336,
     "name": "Okafor",
     "club": "LEE",
@@ -1547,6 +1533,20 @@
     "chance": 0,
     "news": "Shin injury - Unknown return date",
     "news_date": "20 Sep",
+    "minutes": [],
+    "starts": 0,
+    "matches": 0,
+    "p_play": 0.0
+   },
+   {
+    "id": 170,
+    "name": "Emegha",
+    "club": "CHE",
+    "pos": "FWD",
+    "status": "Injured",
+    "chance": 0,
+    "news": "Hamstring injury - Unknown return date",
+    "news_date": "12 Dec",
     "minutes": [],
     "starts": 0,
     "matches": 0,
@@ -1648,7 +1648,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.5
+    "p_play": 0.51
    },
    {
     "id": 171,
@@ -1774,7 +1774,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.05
+    "p_play": 0.04
    },
    {
     "id": 148,
@@ -1844,7 +1844,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.32
+    "p_play": 0.33
    },
    {
     "id": 463,
@@ -1911,20 +1911,6 @@
     "chance": 0,
     "news": "Has joined Wolves on loan for the rest of the season",
     "news_date": "4 Sep",
-    "minutes": [],
-    "starts": 0,
-    "matches": 0,
-    "p_play": 0.0
-   },
-   {
-    "id": 403,
-    "name": "S\u00e1vio",
-    "club": "TOT",
-    "pos": "MID",
-    "status": "Injured",
-    "chance": 0,
-    "news": "Hamstring injury - Unknown return date",
-    "news_date": "21 Nov",
     "minutes": [],
     "starts": 0,
     "matches": 0,
@@ -2040,7 +2026,21 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.69
+    "p_play": 0.68
+   },
+   {
+    "id": 403,
+    "name": "S\u00e1vio",
+    "club": "TOT",
+    "pos": "MID",
+    "status": "Injured",
+    "chance": 0,
+    "news": "Hamstring injury - Unknown return date",
+    "news_date": "21 Nov",
+    "minutes": [],
+    "starts": 0,
+    "matches": 0,
+    "p_play": 0.0
    },
    {
     "id": 505,
@@ -2068,7 +2068,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.42
+    "p_play": 0.41
    },
    {
     "id": 18,
@@ -2180,7 +2180,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.66
+    "p_play": 0.65
    },
    {
     "id": 143,
@@ -2292,7 +2292,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.04
+    "p_play": 0.03
    },
    {
     "id": 610,
@@ -2600,7 +2600,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.06
+    "p_play": 0.05
    },
    {
     "id": 540,
@@ -2894,7 +2894,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.01
+    "p_play": 0.02
    },
    {
     "id": 139,
@@ -3146,7 +3146,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.01
+    "p_play": 0.03
    },
    {
     "id": 219,
@@ -3398,7 +3398,7 @@
     "minutes": [],
     "starts": 0,
     "matches": 0,
-    "p_play": 0.01
+    "p_play": 0.03
    },
    {
     "id": 299,
@@ -4130,8 +4130,8 @@
     "at": "2026-12-15T06:40:24Z",
     "url": "https://github.com/liamejdunphy/fpld/issues/159#issuecomment-7726184896",
     "model": 0.65,
-    "before": 3.27,
-    "after": 3.77
+    "before": 3.17,
+    "after": 3.66
    },
    {
     "id": 112,
@@ -4144,9 +4144,9 @@
     "date": "2026-12-15",
     "at": "2026-12-16T06:45:32Z",
     "url": "https://github.com/liamejdunphy/fpld/issues/160#issuecomment-7761871651",
-    "model": 0.34,
-    "before": 1.51,
-    "after": 2.22
+    "model": 0.32,
+    "before": 1.4,
+    "after": 2.19
    }
   ],
   "ignored": []
@@ -4163,7 +4163,7 @@
    "form": 5.0,
    "ppg": 5.5,
    "xgi90": 0.02,
-   "owned": 27.9,
+   "owned": 28.0,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -4200,8 +4200,8 @@
    ],
    "score": 60.2,
    "captain_score": 13.6,
-   "xpts": 4.31,
-   "xpts_horizon": 19.08
+   "xpts": 4.23,
+   "xpts_horizon": 18.71
   },
   {
    "id": 391,
@@ -4251,8 +4251,8 @@
    ],
    "score": 49.8,
    "captain_score": 18.9,
-   "xpts": 4.0,
-   "xpts_horizon": 17.68
+   "xpts": 3.8,
+   "xpts_horizon": 16.8
   },
   {
    "id": 60,
@@ -4265,7 +4265,7 @@
    "form": 7.0,
    "ppg": 5.1,
    "xgi90": 0.14,
-   "owned": 12.6,
+   "owned": 13.0,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -4302,8 +4302,8 @@
    ],
    "score": 77.8,
    "captain_score": 34.5,
-   "xpts": 4.4,
-   "xpts_horizon": 18.72
+   "xpts": 4.26,
+   "xpts_horizon": 18.08
   },
   {
    "id": 115,
@@ -4316,7 +4316,7 @@
    "form": 3.2,
    "ppg": 6.1,
    "xgi90": 0.47,
-   "owned": 54.0,
+   "owned": 54.1,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -4353,8 +4353,8 @@
    ],
    "score": 56.4,
    "captain_score": 22.7,
-   "xpts": 5.68,
-   "xpts_horizon": 23.63
+   "xpts": 5.39,
+   "xpts_horizon": 22.55
   },
   {
    "id": 124,
@@ -4367,7 +4367,7 @@
    "form": 4.4,
    "ppg": 6.1,
    "xgi90": 0.56,
-   "owned": 49.4,
+   "owned": 49.6,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -4404,8 +4404,8 @@
    ],
    "score": 70.4,
    "captain_score": 62.0,
-   "xpts": 5.83,
-   "xpts_horizon": 24.53
+   "xpts": 5.51,
+   "xpts_horizon": 23.26
   },
   {
    "id": 480,
@@ -4455,8 +4455,8 @@
    ],
    "score": 66.0,
    "captain_score": 58.4,
-   "xpts": 4.97,
-   "xpts_horizon": 23.94
+   "xpts": 4.58,
+   "xpts_horizon": 22.1
   },
   {
    "id": 453,
@@ -4469,7 +4469,7 @@
    "form": 7.2,
    "ppg": 5.3,
    "xgi90": 0.44,
-   "owned": 23.3,
+   "owned": 23.0,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [
@@ -4506,8 +4506,8 @@
    ],
    "score": 69.8,
    "captain_score": 40.8,
-   "xpts": 3.56,
-   "xpts_horizon": 18.3
+   "xpts": 3.4,
+   "xpts_horizon": 17.41
   },
   {
    "id": 366,
@@ -4557,8 +4557,8 @@
    ],
    "score": 72.3,
    "captain_score": 57.9,
-   "xpts": 4.39,
-   "xpts_horizon": 23.37
+   "xpts": 4.15,
+   "xpts_horizon": 21.96
   },
   {
    "id": 411,
@@ -4571,7 +4571,7 @@
    "form": 6.2,
    "ppg": 6.7,
    "xgi90": 0.84,
-   "owned": 78.4,
+   "owned": 78.5,
    "status": "a",
    "fdr": 3.2,
    "fixtures": [
@@ -4608,8 +4608,8 @@
    ],
    "score": 65.8,
    "captain_score": 75.0,
-   "xpts": 6.33,
-   "xpts_horizon": 27.82
+   "xpts": 5.71,
+   "xpts_horizon": 25.26
   },
   {
    "id": 379,
@@ -4622,7 +4622,7 @@
    "form": 2.6,
    "ppg": 5.3,
    "xgi90": 0.65,
-   "owned": 25.3,
+   "owned": 25.0,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -4659,8 +4659,8 @@
    ],
    "score": 54.4,
    "captain_score": 56.5,
-   "xpts": 3.8,
-   "xpts_horizon": 20.31
+   "xpts": 3.74,
+   "xpts_horizon": 19.94
   },
   {
    "id": 166,
@@ -4673,7 +4673,7 @@
    "form": 5.4,
    "ppg": 5.8,
    "xgi90": 0.63,
-   "owned": 31.2,
+   "owned": 31.1,
    "status": "a",
    "fdr": 3.4,
    "fixtures": [
@@ -4710,8 +4710,8 @@
    ],
    "score": 66.9,
    "captain_score": 47.3,
-   "xpts": 4.08,
-   "xpts_horizon": 19.64
+   "xpts": 4.13,
+   "xpts_horizon": 19.86
   },
   {
    "id": 58,
@@ -4761,8 +4761,8 @@
    ],
    "score": 0.0,
    "captain_score": 9.2,
-   "xpts": 0.02,
-   "xpts_horizon": 0.08
+   "xpts": 0.03,
+   "xpts_horizon": 0.17
   },
   {
    "id": 68,
@@ -4775,7 +4775,7 @@
    "form": 4.6,
    "ppg": 5.4,
    "xgi90": 0.57,
-   "owned": 37.6,
+   "owned": 37.8,
    "status": "a",
    "fdr": 2.8,
    "fixtures": [
@@ -4812,8 +4812,8 @@
    ],
    "score": 65.8,
    "captain_score": 62.9,
-   "xpts": 4.3,
-   "xpts_horizon": 18.48
+   "xpts": 3.99,
+   "xpts_horizon": 17.26
   },
   {
    "id": 112,
@@ -4826,7 +4826,7 @@
    "form": 3.0,
    "ppg": 5.1,
    "xgi90": 0.2,
-   "owned": 21.0,
+   "owned": 20.6,
    "status": "a",
    "fdr": 3.6,
    "fixtures": [
@@ -4863,8 +4863,8 @@
    ],
    "score": 51.5,
    "captain_score": 12.8,
-   "xpts": 2.22,
-   "xpts_horizon": 8.91
+   "xpts": 2.19,
+   "xpts_horizon": 8.37
   },
   {
    "id": 176,
@@ -4930,7 +4930,7 @@
    "form": 6.2,
    "ppg": 6.7,
    "xgi90": 0.84,
-   "owned": 78.4,
+   "owned": 78.5,
    "status": "a",
    "fdr": 3.2,
    "fixtures": [
@@ -4967,8 +4967,8 @@
    ],
    "score": 65.8,
    "captain_score": 75.0,
-   "xpts": 6.33,
-   "xpts_horizon": 27.82
+   "xpts": 5.71,
+   "xpts_horizon": 25.26
   },
   {
    "id": 124,
@@ -4981,7 +4981,7 @@
    "form": 4.4,
    "ppg": 6.1,
    "xgi90": 0.56,
-   "owned": 49.4,
+   "owned": 49.6,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -5018,8 +5018,8 @@
    ],
    "score": 70.4,
    "captain_score": 62.0,
-   "xpts": 5.83,
-   "xpts_horizon": 24.53
+   "xpts": 5.51,
+   "xpts_horizon": 23.26
   },
   {
    "id": 115,
@@ -5032,7 +5032,7 @@
    "form": 3.2,
    "ppg": 6.1,
    "xgi90": 0.47,
-   "owned": 54.0,
+   "owned": 54.1,
    "status": "a",
    "fdr": 2.4,
    "fixtures": [
@@ -5069,8 +5069,8 @@
    ],
    "score": 56.4,
    "captain_score": 22.7,
-   "xpts": 5.68,
-   "xpts_horizon": 23.63
+   "xpts": 5.39,
+   "xpts_horizon": 22.55
   },
   {
    "id": 480,
@@ -5120,8 +5120,8 @@
    ],
    "score": 66.0,
    "captain_score": 58.4,
-   "xpts": 4.97,
-   "xpts_horizon": 23.94
+   "xpts": 4.58,
+   "xpts_horizon": 22.1
   }
  ],
  "plans": {
@@ -5142,11 +5142,11 @@
       "pos": "MID",
       "club": "ARS",
       "price": 6.7,
-      "owned": 18.5
+      "owned": 19.0
      },
-     "gain": 4.8,
+     "gain": 5.1,
      "is_hit": false,
-     "reason": "+4.8 xPts over the rest of the plan"
+     "reason": "+5.1 xPts over the rest of the plan"
     },
     {
      "gw": 17,
@@ -5163,53 +5163,11 @@
       "pos": "DEF",
       "club": "LEE",
       "price": 4.9,
-      "owned": 12.1
+      "owned": 12.2
      },
      "gain": 2.7,
      "is_hit": false,
      "reason": "+2.7 xPts over the rest of the plan"
-    },
-    {
-     "gw": 19,
-     "out": {
-      "id": 166,
-      "name": "N.Jackson",
-      "pos": "FWD",
-      "club": "AVL",
-      "price": 7.1
-     },
-     "in": {
-      "id": 223,
-      "name": "Mateta",
-      "pos": "FWD",
-      "club": "CRY",
-      "price": 6.4,
-      "owned": 3.6
-     },
-     "gain": 1.1,
-     "is_hit": false,
-     "reason": "+1.1 xPts over the rest of the plan"
-    },
-    {
-     "gw": 19,
-     "out": {
-      "id": 176,
-      "name": "Dasilva",
-      "pos": "DEF",
-      "club": "COV",
-      "price": 4.0
-     },
-     "in": {
-      "id": 469,
-      "name": "N.Williams",
-      "pos": "DEF",
-      "club": "NFO",
-      "price": 4.8,
-      "owned": 4.4
-     },
-     "gain": 1.3,
-     "is_hit": false,
-     "reason": "+1.3 xPts over the rest of the plan"
     }
    ],
    "ft_sequence": [
@@ -5219,7 +5177,7 @@
      "used": 1,
      "rolled": false,
      "hits": 0,
-     "xi_xpts": 59.3
+     "xi_xpts": 56.2
     },
     {
      "gw": 17,
@@ -5227,7 +5185,7 @@
      "used": 1,
      "rolled": false,
      "hits": 0,
-     "xi_xpts": 52.8
+     "xi_xpts": 50.1
     },
     {
      "gw": 18,
@@ -5235,29 +5193,29 @@
      "used": 0,
      "rolled": true,
      "hits": 0,
-     "xi_xpts": 51.4
+     "xi_xpts": 48.9
     },
     {
      "gw": 19,
      "ft_avail": 2,
-     "used": 2,
-     "rolled": false,
-     "hits": 0,
-     "xi_xpts": 57.7
-    },
-    {
-     "gw": 20,
-     "ft_avail": 1,
      "used": 0,
      "rolled": true,
      "hits": 0,
-     "xi_xpts": 53.3
+     "xi_xpts": 54.4
+    },
+    {
+     "gw": 20,
+     "ft_avail": 3,
+     "used": 0,
+     "rolled": true,
+     "hits": 0,
+     "xi_xpts": 49.4
     }
    ],
-   "summary": "4 transfers over GW16\u201320: +8.1 xPts against making none",
-   "gain": 8.1,
-   "points": 274.4,
-   "roll_points": 266.3
+   "summary": "2 transfers over GW16\u201320: +6.6 xPts against making none",
+   "gain": 6.6,
+   "points": 259.0,
+   "roll_points": 252.4
   },
   "alternative": {
    "moves": [
@@ -5276,11 +5234,11 @@
       "pos": "DEF",
       "club": "LEE",
       "price": 4.9,
-      "owned": 12.1
+      "owned": 12.2
      },
-     "gain": 3.3,
+     "gain": 3.2,
      "is_hit": false,
-     "reason": "+3.3 xPts over the rest of the plan"
+     "reason": "+3.2 xPts over the rest of the plan"
     },
     {
      "gw": 17,
@@ -5297,53 +5255,11 @@
       "pos": "MID",
       "club": "ARS",
       "price": 6.7,
-      "owned": 18.5
+      "owned": 19.0
      },
-     "gain": 3.9,
+     "gain": 4.1,
      "is_hit": false,
-     "reason": "+3.9 xPts over the rest of the plan"
-    },
-    {
-     "gw": 19,
-     "out": {
-      "id": 166,
-      "name": "N.Jackson",
-      "pos": "FWD",
-      "club": "AVL",
-      "price": 7.1
-     },
-     "in": {
-      "id": 223,
-      "name": "Mateta",
-      "pos": "FWD",
-      "club": "CRY",
-      "price": 6.4,
-      "owned": 3.6
-     },
-     "gain": 1.1,
-     "is_hit": false,
-     "reason": "+1.1 xPts over the rest of the plan"
-    },
-    {
-     "gw": 19,
-     "out": {
-      "id": 176,
-      "name": "Dasilva",
-      "pos": "DEF",
-      "club": "COV",
-      "price": 4.0
-     },
-     "in": {
-      "id": 469,
-      "name": "N.Williams",
-      "pos": "DEF",
-      "club": "NFO",
-      "price": 4.8,
-      "owned": 4.4
-     },
-     "gain": 1.3,
-     "is_hit": false,
-     "reason": "+1.3 xPts over the rest of the plan"
+     "reason": "+4.1 xPts over the rest of the plan"
     }
    ],
    "ft_sequence": [
@@ -5353,7 +5269,7 @@
      "used": 1,
      "rolled": false,
      "hits": 0,
-     "xi_xpts": 58.8
+     "xi_xpts": 55.5
     },
     {
      "gw": 17,
@@ -5361,7 +5277,7 @@
      "used": 1,
      "rolled": false,
      "hits": 0,
-     "xi_xpts": 52.8
+     "xi_xpts": 50.1
     },
     {
      "gw": 18,
@@ -5369,29 +5285,29 @@
      "used": 0,
      "rolled": true,
      "hits": 0,
-     "xi_xpts": 51.4
+     "xi_xpts": 48.9
     },
     {
      "gw": 19,
      "ft_avail": 2,
-     "used": 2,
-     "rolled": false,
-     "hits": 0,
-     "xi_xpts": 57.7
-    },
-    {
-     "gw": 20,
-     "ft_avail": 1,
      "used": 0,
      "rolled": true,
      "hits": 0,
-     "xi_xpts": 53.3
+     "xi_xpts": 54.4
+    },
+    {
+     "gw": 20,
+     "ft_avail": 3,
+     "used": 0,
+     "rolled": true,
+     "hits": 0,
+     "xi_xpts": 49.4
     }
    ],
-   "summary": "4 transfers over GW16\u201320: +7.6 xPts against making none",
-   "gain": 7.6,
-   "points": 273.9,
-   "roll_points": 266.3
+   "summary": "2 transfers over GW16\u201320: +5.9 xPts against making none",
+   "gain": 5.9,
+   "points": 258.3,
+   "roll_points": 252.4
   }
  },
  "chips": {
@@ -5409,18 +5325,198 @@
     "play_gw": 19,
     "play_now": false,
     "consider_gw": null,
-    "why": "worth most in GW19 (+6.1 xPts) of the gameweeks left before it expires after GW19.",
+    "why": "worth most in GW19 (+5.4 xPts) of the gameweeks left before it expires after GW19.",
     "gains": {
-     "16": 2.8,
-     "17": 3.5,
-     "18": 3.9,
-     "19": 6.1
+     "16": 2.3,
+     "17": 2.9,
+     "18": 3.1,
+     "19": 5.4
     }
    }
   ],
   "wildcard_squad": []
  },
  "shortlists": [
+  {
+   "out": {
+    "id": 112,
+    "name": "Van Hecke",
+    "pos": "DEF",
+    "club": "TOT",
+    "price": 5.2,
+    "owned": 20.6,
+    "form": 3.0,
+    "score": 8.37,
+    "fixtures": [
+     {
+      "gw": 16,
+      "opp": "LIV",
+      "home": false,
+      "fdr": 4
+     },
+     {
+      "gw": 17,
+      "opp": "BOU",
+      "home": true,
+      "fdr": 3
+     },
+     {
+      "gw": 18,
+      "opp": "BHA",
+      "home": true,
+      "fdr": 4
+     },
+     {
+      "gw": 19,
+      "opp": "MCI",
+      "home": false,
+      "fdr": 5
+     },
+     {
+      "gw": 20,
+      "opp": "FUL",
+      "home": false,
+      "fdr": 2
+     }
+    ],
+    "sell": 5.1,
+    "status": "a",
+    "news": ""
+   },
+   "budget": 5.1,
+   "ranked_by": "xPts",
+   "options": [
+    {
+     "id": 330,
+     "name": "Bogle",
+     "pos": "DEF",
+     "club": "LEE",
+     "price": 4.9,
+     "owned": 12.2,
+     "form": 3.4,
+     "score": 18.63,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "FUL",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "AVL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "HUL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "EVE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "MCI",
+       "home": true,
+       "fdr": 4
+      }
+     ],
+     "gain": 10.26
+    },
+    {
+     "id": 469,
+     "name": "N.Williams",
+     "pos": "DEF",
+     "club": "NFO",
+     "price": 4.8,
+     "owned": 4.3,
+     "form": 2.2,
+     "score": 17.24,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "EVE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 17,
+       "opp": "MUN",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "NEW",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "FUL",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 20,
+       "opp": "HUL",
+       "home": true,
+       "fdr": 3
+      }
+     ],
+     "gain": 8.87
+    },
+    {
+     "id": 598,
+     "name": "Elvedi",
+     "pos": "DEF",
+     "club": "LEE",
+     "price": 4.5,
+     "owned": 0.6,
+     "form": 5.4,
+     "score": 16.45,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "FUL",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "AVL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "HUL",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 19,
+       "opp": "EVE",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "MCI",
+       "home": true,
+       "fdr": 4
+      }
+     ],
+     "gain": 8.08
+    }
+   ]
+  },
   {
    "out": {
     "id": 176,
@@ -5478,7 +5574,7 @@
      "price": 3.9,
      "owned": 3.0,
      "form": 5.6,
-     "score": 15.42,
+     "score": 15.46,
      "fixtures": [
       {
        "gw": 16,
@@ -5511,7 +5607,7 @@
        "fdr": 4
       }
      ],
-     "gain": 6.78
+     "gain": 6.82
     },
     {
      "id": 305,
@@ -5562,7 +5658,7 @@
      "pos": "DEF",
      "club": "HUL",
      "price": 3.9,
-     "owned": 5.1,
+     "owned": 5.0,
      "form": 3.0,
      "score": 12.16,
      "fixtures": [
@@ -5603,186 +5699,6 @@
   },
   {
    "out": {
-    "id": 112,
-    "name": "Van Hecke",
-    "pos": "DEF",
-    "club": "TOT",
-    "price": 5.2,
-    "owned": 21.0,
-    "form": 3.0,
-    "score": 8.91,
-    "fixtures": [
-     {
-      "gw": 16,
-      "opp": "LIV",
-      "home": false,
-      "fdr": 4
-     },
-     {
-      "gw": 17,
-      "opp": "BOU",
-      "home": true,
-      "fdr": 3
-     },
-     {
-      "gw": 18,
-      "opp": "BHA",
-      "home": true,
-      "fdr": 4
-     },
-     {
-      "gw": 19,
-      "opp": "MCI",
-      "home": false,
-      "fdr": 5
-     },
-     {
-      "gw": 20,
-      "opp": "FUL",
-      "home": false,
-      "fdr": 2
-     }
-    ],
-    "sell": 5.1,
-    "status": "a",
-    "news": ""
-   },
-   "budget": 5.1,
-   "ranked_by": "xPts",
-   "options": [
-    {
-     "id": 330,
-     "name": "Bogle",
-     "pos": "DEF",
-     "club": "LEE",
-     "price": 4.9,
-     "owned": 12.1,
-     "form": 3.4,
-     "score": 19.41,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "FUL",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 17,
-       "opp": "AVL",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 18,
-       "opp": "HUL",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 19,
-       "opp": "EVE",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 20,
-       "opp": "MCI",
-       "home": true,
-       "fdr": 4
-      }
-     ],
-     "gain": 10.5
-    },
-    {
-     "id": 469,
-     "name": "N.Williams",
-     "pos": "DEF",
-     "club": "NFO",
-     "price": 4.8,
-     "owned": 4.4,
-     "form": 2.2,
-     "score": 18.28,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "EVE",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 17,
-       "opp": "MUN",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 18,
-       "opp": "NEW",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 19,
-       "opp": "FUL",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 20,
-       "opp": "HUL",
-       "home": true,
-       "fdr": 3
-      }
-     ],
-     "gain": 9.37
-    },
-    {
-     "id": 88,
-     "name": "Kayode",
-     "pos": "DEF",
-     "club": "BRE",
-     "price": 4.5,
-     "owned": 7.0,
-     "form": 5.0,
-     "score": 17.16,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "NEW",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 17,
-       "opp": "IPS",
-       "home": false,
-       "fdr": 2
-      },
-      {
-       "gw": 18,
-       "opp": "COV",
-       "home": false,
-       "fdr": 2
-      },
-      {
-       "gw": 19,
-       "opp": "CRY",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 20,
-       "opp": "ARS",
-       "home": false,
-       "fdr": 5
-      }
-     ],
-     "gain": 8.25
-    }
-   ]
-  },
-  {
-   "out": {
     "id": 391,
     "name": "Gvardiol",
     "pos": "DEF",
@@ -5790,7 +5706,7 @@
     "price": 5.5,
     "owned": 17.6,
     "form": 3.4,
-    "score": 17.68,
+    "score": 16.8,
     "fixtures": [
      {
       "gw": 16,
@@ -5836,9 +5752,9 @@
      "pos": "DEF",
      "club": "LEE",
      "price": 4.9,
-     "owned": 12.1,
+     "owned": 12.2,
      "form": 3.4,
-     "score": 19.41,
+     "score": 18.63,
      "fixtures": [
       {
        "gw": 16,
@@ -5871,50 +5787,7 @@
        "fdr": 4
       }
      ],
-     "gain": 1.73
-    },
-    {
-     "id": 469,
-     "name": "N.Williams",
-     "pos": "DEF",
-     "club": "NFO",
-     "price": 4.8,
-     "owned": 4.4,
-     "form": 2.2,
-     "score": 18.28,
-     "fixtures": [
-      {
-       "gw": 16,
-       "opp": "EVE",
-       "home": true,
-       "fdr": 3
-      },
-      {
-       "gw": 17,
-       "opp": "MUN",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 18,
-       "opp": "NEW",
-       "home": false,
-       "fdr": 3
-      },
-      {
-       "gw": 19,
-       "opp": "FUL",
-       "home": true,
-       "fdr": 2
-      },
-      {
-       "gw": 20,
-       "opp": "HUL",
-       "home": true,
-       "fdr": 3
-      }
-     ],
-     "gain": 0.6
+     "gain": 1.83
     },
     {
      "id": 334,
@@ -5922,7 +5795,7 @@
      "pos": "DEF",
      "club": "LEE",
      "price": 5.4,
-     "owned": 14.2,
+     "owned": 14.5,
      "form": 4.6,
      "score": 18.27,
      "fixtures": [
@@ -5957,7 +5830,50 @@
        "fdr": 4
       }
      ],
-     "gain": 0.59
+     "gain": 1.47
+    },
+    {
+     "id": 566,
+     "name": "Silva",
+     "pos": "DEF",
+     "club": "BOU",
+     "price": 5.2,
+     "owned": 7.2,
+     "form": 4.8,
+     "score": 17.82,
+     "fixtures": [
+      {
+       "gw": 16,
+       "opp": "COV",
+       "home": true,
+       "fdr": 2
+      },
+      {
+       "gw": 17,
+       "opp": "TOT",
+       "home": false,
+       "fdr": 3
+      },
+      {
+       "gw": 18,
+       "opp": "CRY",
+       "home": false,
+       "fdr": 2
+      },
+      {
+       "gw": 19,
+       "opp": "AVL",
+       "home": true,
+       "fdr": 3
+      },
+      {
+       "gw": 20,
+       "opp": "BHA",
+       "home": false,
+       "fdr": 4
+      }
+     ],
+     "gain": 1.02
     }
    ]
   }
@@ -8023,7 +7939,7 @@
    "form": 5.0,
    "ppg": 5.0,
    "xgi90": 0.55,
-   "owned": 18.5,
+   "owned": 19.0,
    "status": "a",
    "fdr": 2.2,
    "fixtures": [
@@ -8060,8 +7976,8 @@
    ],
    "score": 70.2,
    "captain_score": 62.9,
-   "xpts": 5.2,
-   "xpts_horizon": 24.03
+   "xpts": 4.97,
+   "xpts_horizon": 23.13
   }
  ],
  "all_players": {
@@ -8071,7 +7987,7 @@
    "club": "ARS",
    "price": 6.2,
    "score": 46.1,
-   "owned": 42.5,
+   "owned": 42.4,
    "status": "a",
    "fixtures": [
     [
@@ -8106,11 +8022,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.9,
-    "17": 4.01,
-    "18": 4.04,
-    "19": 4.51,
-    "20": 3.97
+    "16": 3.79,
+    "17": 3.89,
+    "18": 3.93,
+    "19": 4.38,
+    "20": 3.85
    }
   },
   "4": {
@@ -8119,7 +8035,7 @@
    "club": "ARS",
    "price": 8.3,
    "score": 57.6,
-   "owned": 30.2,
+   "owned": 30.3,
    "status": "a",
    "fixtures": [
     [
@@ -8154,11 +8070,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.61,
-    "17": 4.51,
-    "18": 4.37,
-    "19": 5.19,
-    "20": 4.54
+    "16": 4.26,
+    "17": 4.2,
+    "18": 4.08,
+    "19": 4.84,
+    "20": 4.21
    }
   },
   "5": {
@@ -8202,11 +8118,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.39,
-    "17": 1.35,
-    "18": 1.3,
-    "19": 1.56,
-    "20": 1.36
+    "16": 1.22,
+    "17": 1.2,
+    "18": 1.16,
+    "19": 1.37,
+    "20": 1.2
    }
   },
   "6": {
@@ -8215,7 +8131,7 @@
    "club": "ARS",
    "price": 5.9,
    "score": 35.3,
-   "owned": 1.3,
+   "owned": 1.4,
    "status": "a",
    "fixtures": [
     [
@@ -8250,11 +8166,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.76,
-    "17": 2.75,
-    "18": 2.7,
-    "19": 3.17,
-    "20": 2.75
+    "16": 2.41,
+    "17": 2.44,
+    "18": 2.42,
+    "19": 2.82,
+    "20": 2.42
    }
   },
   "7": {
@@ -8298,11 +8214,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.12,
-    "17": 1.1,
-    "18": 1.08,
-    "19": 1.14,
-    "20": 1.1
+    "16": 1.13,
+    "17": 1.12,
+    "18": 1.1,
+    "19": 1.16,
+    "20": 1.12
    }
   },
   "8": {
@@ -8311,7 +8227,7 @@
    "club": "ARS",
    "price": 5.6,
    "score": 50.3,
-   "owned": 40.1,
+   "owned": 40.0,
    "status": "a",
    "fixtures": [
     [
@@ -8346,11 +8262,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.08,
-    "17": 2.98,
-    "18": 2.86,
-    "19": 3.45,
-    "20": 3.01
+    "16": 2.89,
+    "17": 2.82,
+    "18": 2.73,
+    "19": 3.25,
+    "20": 2.84
    }
   },
   "9": {
@@ -8394,11 +8310,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.57,
-    "17": 1.58,
-    "18": 1.57,
-    "19": 1.78,
-    "20": 1.58
+    "16": 1.44,
+    "17": 1.47,
+    "18": 1.47,
+    "19": 1.64,
+    "20": 1.46
    }
   },
   "10": {
@@ -8442,11 +8358,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.46,
-    "17": 3.37,
-    "18": 3.26,
-    "19": 3.89,
-    "20": 3.4
+    "16": 3.31,
+    "17": 3.25,
+    "18": 3.16,
+    "19": 3.74,
+    "20": 3.27
    }
   },
   "11": {
@@ -8490,7 +8406,7 @@
     ]
    ],
    "xpts": {
-    "16": 0.12,
+    "16": 0.13,
     "17": 0.13,
     "18": 0.13,
     "19": 0.14,
@@ -8538,11 +8454,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.51,
-    "17": 4.18,
-    "18": 3.81,
-    "19": 4.71,
-    "20": 4.23
+    "16": 4.11,
+    "17": 3.86,
+    "18": 3.54,
+    "19": 4.32,
+    "20": 3.88
    }
   },
   "14": {
@@ -8586,11 +8502,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.17,
-    "17": 2.01,
-    "18": 1.84,
-    "19": 2.24,
-    "20": 2.04
+    "16": 1.97,
+    "17": 1.87,
+    "18": 1.74,
+    "19": 2.05,
+    "20": 1.88
    }
   },
   "15": {
@@ -8599,7 +8515,7 @@
    "club": "ARS",
    "price": 6.7,
    "score": 70.2,
-   "owned": 18.5,
+   "owned": 19.0,
    "status": "a",
    "fixtures": [
     [
@@ -8634,11 +8550,11 @@
     ]
    ],
    "xpts": {
-    "16": 5.2,
-    "17": 4.64,
-    "18": 4.05,
-    "19": 5.39,
-    "20": 4.76
+    "16": 4.97,
+    "17": 4.47,
+    "18": 3.94,
+    "19": 5.17,
+    "20": 4.57
    }
   },
   "16": {
@@ -8682,11 +8598,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.38,
-    "17": 3.08,
-    "18": 2.76,
-    "19": 3.52,
-    "20": 3.14
+    "16": 3.19,
+    "17": 2.95,
+    "18": 2.67,
+    "19": 3.34,
+    "20": 2.98
    }
   },
   "17": {
@@ -8730,11 +8646,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.22,
-    "17": 1.12,
-    "18": 1.0,
-    "19": 1.26,
-    "20": 1.14
+    "16": 1.11,
+    "17": 1.04,
+    "18": 0.96,
+    "19": 1.15,
+    "20": 1.05
    }
   },
   "19": {
@@ -8778,11 +8694,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.12,
-    "17": 0.16,
-    "18": 0.15,
-    "19": 0.17,
-    "20": 0.16
+    "16": 0.07,
+    "17": 0.09,
+    "18": 0.09,
+    "19": 0.09,
+    "20": 0.09
    }
   },
   "20": {
@@ -8826,11 +8742,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.48,
-    "17": 1.41,
-    "18": 1.33,
-    "19": 1.53,
-    "20": 1.42
+    "16": 1.31,
+    "17": 1.3,
+    "18": 1.28,
+    "19": 1.36,
+    "20": 1.29
    }
   },
   "25": {
@@ -8874,11 +8790,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.19,
-    "17": 1.97,
-    "18": 1.76,
-    "19": 2.23,
-    "20": 2.02
+    "16": 1.91,
+    "17": 1.77,
+    "18": 1.63,
+    "19": 1.96,
+    "20": 1.8
    }
   },
   "26": {
@@ -8887,7 +8803,7 @@
    "club": "ARS",
    "price": 7.4,
    "score": 59.7,
-   "owned": 6.2,
+   "owned": 6.3,
    "status": "a",
    "fixtures": [
     [
@@ -8922,11 +8838,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.97,
-    "17": 3.59,
-    "18": 3.19,
-    "19": 4.13,
-    "20": 3.67
+    "16": 3.75,
+    "17": 3.45,
+    "18": 3.11,
+    "19": 3.91,
+    "20": 3.5
    }
   },
   "31": {
@@ -8935,7 +8851,7 @@
    "club": "ARS",
    "price": 4.6,
    "score": 52.0,
-   "owned": 17.6,
+   "owned": 17.3,
    "status": "a",
    "fixtures": [
     [
@@ -8970,11 +8886,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.35,
-    "17": 1.36,
-    "18": 1.35,
-    "19": 1.53,
-    "20": 1.36
+    "16": 1.27,
+    "17": 1.28,
+    "18": 1.27,
+    "19": 1.44,
+    "20": 1.27
    }
   },
   "452": {
@@ -9018,11 +8934,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.86,
-    "17": 3.59,
-    "18": 3.26,
-    "19": 4.05,
-    "20": 3.62
+    "16": 3.39,
+    "17": 3.22,
+    "18": 2.98,
+    "19": 3.58,
+    "20": 3.22
    }
   },
   "557": {
@@ -9114,11 +9030,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.06,
-    "17": 0.06,
-    "18": 0.06,
-    "19": 0.06,
-    "20": 0.06
+    "16": 0.07,
+    "17": 0.08,
+    "18": 0.07,
+    "19": 0.07,
+    "20": 0.07
    }
   },
   "32": {
@@ -9162,11 +9078,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.94,
-    "17": 2.05,
-    "18": 1.9,
-    "19": 1.8,
-    "20": 1.99
+    "16": 1.81,
+    "17": 1.92,
+    "18": 1.77,
+    "19": 1.69,
+    "20": 1.86
    }
   },
   "33": {
@@ -9210,11 +9126,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.61,
-    "17": 1.7,
-    "18": 1.57,
-    "19": 1.51,
-    "20": 1.65
+    "16": 1.53,
+    "17": 1.63,
+    "18": 1.49,
+    "19": 1.45,
+    "20": 1.58
    }
   },
   "34": {
@@ -9258,11 +9174,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.74,
-    "17": 1.83,
-    "18": 1.71,
-    "19": 1.59,
-    "20": 1.77
+    "16": 1.68,
+    "17": 1.77,
+    "18": 1.65,
+    "19": 1.55,
+    "20": 1.72
    }
   },
   "36": {
@@ -9306,11 +9222,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.7,
-    "17": 2.88,
-    "18": 2.64,
-    "19": 2.45,
-    "20": 2.77
+    "16": 2.6,
+    "17": 2.78,
+    "18": 2.53,
+    "19": 2.38,
+    "20": 2.67
    }
   },
   "41": {
@@ -9354,11 +9270,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.85,
-    "17": 2.82,
-    "18": 2.8,
-    "19": 2.51,
-    "20": 2.8
+    "16": 2.72,
+    "17": 2.69,
+    "18": 2.66,
+    "19": 2.42,
+    "20": 2.68
    }
   },
   "45": {
@@ -9367,7 +9283,7 @@
    "club": "AVL",
    "price": 5.4,
    "score": 47.7,
-   "owned": 3.6,
+   "owned": 3.5,
    "status": "a",
    "fixtures": [
     [
@@ -9402,11 +9318,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.8,
-    "17": 3.75,
-    "18": 3.74,
-    "19": 3.29,
-    "20": 3.73
+    "16": 3.61,
+    "17": 3.57,
+    "18": 3.54,
+    "19": 3.15,
+    "20": 3.55
    }
   },
   "46": {
@@ -9450,11 +9366,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.69,
-    "17": 0.69,
-    "18": 0.68,
+    "16": 0.68,
+    "17": 0.68,
+    "18": 0.67,
     "19": 0.66,
-    "20": 0.69
+    "20": 0.68
    }
   },
   "47": {
@@ -9498,11 +9414,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.63,
-    "17": 2.61,
-    "18": 2.54,
-    "19": 2.47,
-    "20": 2.64
+    "16": 2.56,
+    "17": 2.54,
+    "18": 2.47,
+    "19": 2.41,
+    "20": 2.57
    }
   },
   "51": {
@@ -9546,11 +9462,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.16,
-    "17": 0.15,
-    "18": 0.15,
-    "19": 0.15,
-    "20": 0.16
+    "16": 0.19,
+    "17": 0.19,
+    "18": 0.18,
+    "19": 0.18,
+    "20": 0.19
    }
   },
   "52": {
@@ -9559,7 +9475,7 @@
    "club": "AVL",
    "price": 5.0,
    "score": 61.8,
-   "owned": 1.9,
+   "owned": 2.0,
    "status": "a",
    "fixtures": [
     [
@@ -9594,11 +9510,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.81,
-    "17": 1.8,
-    "18": 1.77,
-    "19": 1.69,
-    "20": 1.8
+    "16": 1.85,
+    "17": 1.83,
+    "18": 1.81,
+    "19": 1.73,
+    "20": 1.84
    }
   },
   "53": {
@@ -9607,7 +9523,7 @@
    "club": "AVL",
    "price": 6.2,
    "score": 63.0,
-   "owned": 8.3,
+   "owned": 8.2,
    "status": "a",
    "fixtures": [
     [
@@ -9690,11 +9606,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.42,
-    "17": 3.39,
-    "18": 3.31,
-    "19": 3.14,
-    "20": 3.41
+    "16": 3.29,
+    "17": 3.26,
+    "18": 3.17,
+    "19": 3.04,
+    "20": 3.29
    }
   },
   "56": {
@@ -9738,11 +9654,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.07,
-    "17": 0.07,
-    "18": 0.07,
-    "19": 0.07,
-    "20": 0.07
+    "16": 0.09,
+    "17": 0.09,
+    "18": 0.08,
+    "19": 0.08,
+    "20": 0.09
    }
   },
   "166": {
@@ -9751,7 +9667,7 @@
    "club": "AVL",
    "price": 7.1,
    "score": 66.9,
-   "owned": 31.2,
+   "owned": 31.1,
    "status": "a",
    "fixtures": [
     [
@@ -9786,11 +9702,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.08,
-    "17": 4.03,
-    "18": 4.03,
-    "19": 3.52,
-    "20": 3.99
+    "16": 4.13,
+    "17": 4.07,
+    "18": 4.07,
+    "19": 3.56,
+    "20": 4.04
    }
   },
   "582": {
@@ -9978,11 +9894,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.23,
-    "17": 0.25,
-    "18": 0.23,
-    "19": 0.22,
-    "20": 0.24
+    "16": 0.2,
+    "17": 0.22,
+    "18": 0.2,
+    "19": 0.19,
+    "20": 0.21
    }
   },
   "630": {
@@ -10122,11 +10038,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.78,
-    "17": 3.08,
-    "18": 3.29,
-    "19": 3.28,
-    "20": 2.84
+    "16": 3.72,
+    "17": 3.03,
+    "18": 3.24,
+    "19": 3.23,
+    "20": 2.79
    }
   },
   "58": {
@@ -10170,11 +10086,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.02,
-    "17": 0.02,
-    "18": 0.02,
-    "19": 0.02,
-    "20": 0.02
+    "16": 0.03,
+    "17": 0.03,
+    "18": 0.03,
+    "19": 0.03,
+    "20": 0.03
    }
   },
   "60": {
@@ -10183,7 +10099,7 @@
    "club": "BOU",
    "price": 5.9,
    "score": 77.8,
-   "owned": 12.6,
+   "owned": 13.0,
    "status": "a",
    "fixtures": [
     [
@@ -10218,11 +10134,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.4,
-    "17": 3.44,
-    "18": 3.81,
-    "19": 3.83,
-    "20": 3.23
+    "16": 4.26,
+    "17": 3.33,
+    "18": 3.68,
+    "19": 3.7,
+    "20": 3.12
    }
   },
   "61": {
@@ -10266,11 +10182,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.98,
-    "17": 3.07,
-    "18": 3.41,
-    "19": 3.42,
-    "20": 2.85
+    "16": 3.75,
+    "17": 2.89,
+    "18": 3.2,
+    "19": 3.21,
+    "20": 2.67
    }
   },
   "64": {
@@ -10314,10 +10230,10 @@
     ]
    ],
    "xpts": {
-    "16": 2.65,
-    "17": 2.07,
-    "18": 2.27,
-    "19": 2.28,
+    "16": 2.64,
+    "17": 2.06,
+    "18": 2.26,
+    "19": 2.27,
     "20": 1.91
    }
   },
@@ -10362,11 +10278,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.85,
-    "17": 2.95,
-    "18": 3.47,
-    "19": 3.46,
-    "20": 2.93
+    "16": 3.58,
+    "17": 2.78,
+    "18": 3.24,
+    "19": 3.22,
+    "20": 2.75
    }
   },
   "68": {
@@ -10375,7 +10291,7 @@
    "club": "BOU",
    "price": 6.9,
    "score": 65.8,
-   "owned": 37.6,
+   "owned": 37.8,
    "status": "a",
    "fixtures": [
     [
@@ -10410,11 +10326,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.3,
-    "17": 3.21,
-    "18": 3.85,
-    "19": 3.88,
-    "20": 3.23
+    "16": 3.99,
+    "17": 3.03,
+    "18": 3.59,
+    "19": 3.61,
+    "20": 3.04
    }
   },
   "69": {
@@ -10458,11 +10374,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.75,
-    "17": 2.95,
-    "18": 3.41,
-    "19": 3.39,
-    "20": 2.93
+    "16": 3.48,
+    "17": 2.78,
+    "18": 3.18,
+    "19": 3.15,
+    "20": 2.75
    }
   },
   "70": {
@@ -10506,11 +10422,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.03,
-    "17": 2.31,
-    "18": 2.73,
-    "19": 2.74,
-    "20": 2.31
+    "16": 2.91,
+    "17": 2.28,
+    "18": 2.64,
+    "19": 2.64,
+    "20": 2.27
    }
   },
   "71": {
@@ -10602,11 +10518,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.05,
-    "17": 0.97,
-    "18": 1.02,
-    "19": 1.01,
-    "20": 0.97
+    "16": 1.06,
+    "17": 1.0,
+    "18": 1.03,
+    "19": 1.03,
+    "20": 0.99
    }
   },
   "73": {
@@ -10650,11 +10566,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.17,
-    "17": 2.71,
-    "18": 2.96,
-    "19": 2.89,
-    "20": 2.64
+    "16": 3.09,
+    "17": 2.65,
+    "18": 2.88,
+    "19": 2.82,
+    "20": 2.58
    }
   },
   "74": {
@@ -10698,11 +10614,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.82,
-    "17": 1.46,
-    "18": 1.67,
-    "19": 1.68,
-    "20": 1.46
+    "16": 1.51,
+    "17": 1.35,
+    "18": 1.44,
+    "19": 1.43,
+    "20": 1.33
    }
   },
   "75": {
@@ -10746,11 +10662,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.36,
-    "17": 1.93,
-    "18": 2.18,
-    "19": 2.17,
-    "20": 1.91
+    "16": 2.29,
+    "17": 1.9,
+    "18": 2.12,
+    "19": 2.1,
+    "20": 1.88
    }
   },
   "77": {
@@ -10794,11 +10710,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.9,
-    "17": 1.52,
-    "18": 1.74,
-    "19": 1.75,
-    "20": 1.53
+    "16": 1.72,
+    "17": 1.45,
+    "18": 1.6,
+    "19": 1.6,
+    "20": 1.44
    }
   },
   "78": {
@@ -10842,11 +10758,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.48,
-    "17": 1.85,
-    "18": 2.22,
-    "19": 2.24,
-    "20": 1.86
+    "16": 2.09,
+    "17": 1.67,
+    "18": 1.91,
+    "19": 1.91,
+    "20": 1.66
    }
   },
   "79": {
@@ -10855,7 +10771,7 @@
    "club": "BOU",
    "price": 6.8,
    "score": 61.8,
-   "owned": 32.8,
+   "owned": 33.3,
    "status": "a",
    "fixtures": [
     [
@@ -10890,11 +10806,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.51,
-    "17": 3.39,
-    "18": 4.04,
-    "19": 4.06,
-    "20": 3.39
+    "16": 4.25,
+    "17": 3.25,
+    "18": 3.83,
+    "19": 3.84,
+    "20": 3.25
    }
   },
   "81": {
@@ -10951,7 +10867,7 @@
    "club": "BOU",
    "price": 5.2,
    "score": 66.9,
-   "owned": 7.0,
+   "owned": 7.2,
    "status": "a",
    "fixtures": [
     [
@@ -11034,11 +10950,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.64,
-    "17": 3.46,
-    "18": 3.47,
-    "19": 3.67,
-    "20": 2.75
+    "16": 3.55,
+    "17": 3.37,
+    "18": 3.39,
+    "19": 3.57,
+    "20": 2.68
    }
   },
   "85": {
@@ -11082,11 +10998,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.19,
-    "17": 3.02,
-    "18": 3.02,
-    "19": 3.25,
-    "20": 2.28
+    "16": 2.95,
+    "17": 2.79,
+    "18": 2.79,
+    "19": 3.0,
+    "20": 2.11
    }
   },
   "86": {
@@ -11095,7 +11011,7 @@
    "club": "BRE",
    "price": 5.6,
    "score": 69.6,
-   "owned": 3.8,
+   "owned": 3.9,
    "status": "a",
    "fixtures": [
     [
@@ -11130,11 +11046,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.47,
-    "17": 3.48,
-    "18": 3.39,
-    "19": 3.69,
-    "20": 2.77
+    "16": 3.32,
+    "17": 3.33,
+    "18": 3.25,
+    "19": 3.52,
+    "20": 2.67
    }
   },
   "87": {
@@ -11178,11 +11094,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.7,
-    "17": 1.62,
-    "18": 1.61,
-    "19": 1.74,
-    "20": 1.25
+    "16": 1.65,
+    "17": 1.58,
+    "18": 1.57,
+    "19": 1.69,
+    "20": 1.22
    }
   },
   "88": {
@@ -11226,11 +11142,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.71,
-    "17": 3.53,
-    "18": 3.5,
-    "19": 3.84,
-    "20": 2.6
+    "16": 3.54,
+    "17": 3.37,
+    "18": 3.34,
+    "19": 3.66,
+    "20": 2.48
    }
   },
   "94": {
@@ -11274,11 +11190,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.96,
-    "17": 2.98,
-    "18": 2.89,
-    "19": 3.16,
-    "20": 2.38
+    "16": 2.74,
+    "17": 2.75,
+    "18": 2.68,
+    "19": 2.89,
+    "20": 2.24
    }
   },
   "95": {
@@ -11287,7 +11203,7 @@
    "club": "BRE",
    "price": 6.3,
    "score": 68.1,
-   "owned": 2.7,
+   "owned": 2.8,
    "status": "a",
    "fixtures": [
     [
@@ -11322,11 +11238,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.02,
-    "17": 3.03,
-    "18": 2.94,
-    "19": 3.23,
-    "20": 2.38
+    "16": 2.74,
+    "17": 2.75,
+    "18": 2.69,
+    "19": 2.9,
+    "20": 2.21
    }
   },
   "96": {
@@ -11370,11 +11286,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.43,
-    "17": 3.45,
-    "18": 3.35,
-    "19": 3.69,
-    "20": 2.65
+    "16": 3.16,
+    "17": 3.18,
+    "18": 3.09,
+    "19": 3.37,
+    "20": 2.48
    }
   },
   "97": {
@@ -11418,11 +11334,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.45,
-    "17": 2.46,
-    "18": 2.41,
-    "19": 2.58,
-    "20": 2.03
+    "16": 2.23,
+    "17": 2.24,
+    "18": 2.21,
+    "19": 2.31,
+    "20": 1.91
    }
   },
   "98": {
@@ -11466,11 +11382,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.41,
-    "17": 3.43,
-    "18": 3.38,
-    "19": 3.55,
-    "20": 2.86
+    "16": 3.3,
+    "17": 3.32,
+    "18": 3.28,
+    "19": 3.42,
+    "20": 2.79
    }
   },
   "102": {
@@ -11514,11 +11430,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.54,
-    "17": 1.54,
-    "18": 1.52,
-    "19": 1.59,
-    "20": 1.34
+    "16": 1.46,
+    "17": 1.47,
+    "18": 1.45,
+    "19": 1.51,
+    "20": 1.28
    }
   },
   "105": {
@@ -11562,11 +11478,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.84,
-    "17": 3.85,
-    "18": 3.73,
-    "19": 4.13,
-    "20": 2.96
+    "16": 3.59,
+    "17": 3.61,
+    "18": 3.5,
+    "19": 3.85,
+    "20": 2.8
    }
   },
   "106": {
@@ -11575,7 +11491,7 @@
    "club": "BRE",
    "price": 7.8,
    "score": 49.5,
-   "owned": 7.7,
+   "owned": 7.8,
    "status": "a",
    "fixtures": [
     [
@@ -11610,11 +11526,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.41,
-    "17": 4.43,
-    "18": 4.25,
-    "19": 4.83,
-    "20": 3.25
+    "16": 3.95,
+    "17": 3.96,
+    "18": 3.82,
+    "19": 4.29,
+    "20": 2.96
    }
   },
   "565": {
@@ -11706,11 +11622,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.21,
-    "17": 1.17,
-    "18": 1.16,
-    "19": 1.23,
-    "20": 0.97
+    "16": 1.1,
+    "17": 1.06,
+    "18": 1.06,
+    "19": 1.11,
+    "20": 0.89
    }
   },
   "109": {
@@ -11719,7 +11635,7 @@
    "club": "BHA",
    "price": 4.9,
    "score": 60.2,
-   "owned": 27.9,
+   "owned": 28.0,
    "status": "a",
    "fixtures": [
     [
@@ -11754,11 +11670,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.31,
-    "17": 3.81,
-    "18": 3.57,
-    "19": 3.73,
-    "20": 3.66
+    "16": 4.23,
+    "17": 3.73,
+    "18": 3.5,
+    "19": 3.65,
+    "20": 3.59
    }
   },
   "113": {
@@ -11802,11 +11718,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.33,
-    "17": 2.79,
-    "18": 2.6,
-    "19": 2.88,
-    "20": 2.7
+    "16": 3.1,
+    "17": 2.64,
+    "18": 2.45,
+    "19": 2.66,
+    "20": 2.54
    }
   },
   "114": {
@@ -11850,11 +11766,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.07,
-    "17": 2.55,
-    "18": 2.38,
-    "19": 2.69,
-    "20": 2.48
+    "16": 3.03,
+    "17": 2.52,
+    "18": 2.35,
+    "19": 2.64,
+    "20": 2.45
    }
   },
   "115": {
@@ -11863,7 +11779,7 @@
    "club": "BHA",
    "price": 5.7,
    "score": 56.4,
-   "owned": 54.0,
+   "owned": 54.1,
    "status": "a",
    "fixtures": [
     [
@@ -11898,11 +11814,11 @@
     ]
    ],
    "xpts": {
-    "16": 5.68,
-    "17": 4.34,
-    "18": 4.07,
-    "19": 5.18,
-    "20": 4.36
+    "16": 5.39,
+    "17": 4.17,
+    "18": 3.91,
+    "19": 4.9,
+    "20": 4.18
    }
   },
   "119": {
@@ -12042,11 +11958,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.68,
-    "17": 0.61,
-    "18": 0.6,
-    "19": 0.66,
-    "20": 0.61
+    "16": 0.57,
+    "17": 0.54,
+    "18": 0.53,
+    "19": 0.55,
+    "20": 0.54
    }
   },
   "123": {
@@ -12090,11 +12006,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.49,
-    "17": 2.5,
-    "18": 2.38,
-    "19": 3.4,
-    "20": 2.58
+    "16": 3.14,
+    "17": 2.34,
+    "18": 2.23,
+    "19": 3.04,
+    "20": 2.39
    }
   },
   "124": {
@@ -12103,7 +12019,7 @@
    "club": "BHA",
    "price": 6.4,
    "score": 70.4,
-   "owned": 49.4,
+   "owned": 49.6,
    "status": "a",
    "fixtures": [
     [
@@ -12138,11 +12054,11 @@
     ]
    ],
    "xpts": {
-    "16": 5.83,
-    "17": 4.39,
-    "18": 4.2,
-    "19": 5.64,
-    "20": 4.47
+    "16": 5.51,
+    "17": 4.18,
+    "18": 4.0,
+    "19": 5.31,
+    "20": 4.25
    }
   },
   "125": {
@@ -12186,11 +12102,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.35,
-    "17": 1.92,
-    "18": 1.86,
-    "19": 2.28,
-    "20": 1.93
+    "16": 2.18,
+    "17": 1.84,
+    "18": 1.79,
+    "19": 2.11,
+    "20": 1.84
    }
   },
   "127": {
@@ -12199,7 +12115,7 @@
    "club": "BHA",
    "price": 5.0,
    "score": 65.7,
-   "owned": 4.6,
+   "owned": 4.7,
    "status": "a",
    "fixtures": [
     [
@@ -12234,11 +12150,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.82,
-    "17": 3.78,
-    "18": 3.62,
-    "19": 4.62,
-    "20": 3.8
+    "16": 4.57,
+    "17": 3.65,
+    "18": 3.5,
+    "19": 4.37,
+    "20": 3.65
    }
   },
   "129": {
@@ -12282,11 +12198,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.68,
-    "17": 2.23,
-    "18": 2.15,
-    "19": 2.58,
-    "20": 2.22
+    "16": 2.57,
+    "17": 2.16,
+    "18": 2.09,
+    "19": 2.47,
+    "20": 2.15
    }
   },
   "130": {
@@ -12330,11 +12246,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.75,
-    "17": 2.26,
-    "18": 2.11,
-    "19": 2.4,
-    "20": 2.2
+    "16": 2.45,
+    "17": 2.06,
+    "18": 1.91,
+    "19": 2.1,
+    "20": 1.99
    }
   },
   "138": {
@@ -12343,7 +12259,7 @@
    "club": "BHA",
    "price": 5.4,
    "score": 54.0,
-   "owned": 5.4,
+   "owned": 5.5,
    "status": "a",
    "fixtures": [
     [
@@ -12378,11 +12294,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.44,
-    "17": 2.72,
-    "18": 2.61,
-    "19": 3.31,
-    "20": 2.74
+    "16": 3.28,
+    "17": 2.68,
+    "18": 2.58,
+    "19": 3.15,
+    "20": 2.68
    }
   },
   "328": {
@@ -12426,11 +12342,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.59,
-    "17": 2.8,
-    "18": 2.59,
-    "19": 2.97,
-    "20": 2.72
+    "16": 2.39,
+    "17": 2.62,
+    "18": 2.42,
+    "19": 2.71,
+    "20": 2.53
    }
   },
   "504": {
@@ -12439,7 +12355,7 @@
    "club": "BHA",
    "price": 5.6,
    "score": 65.1,
-   "owned": 14.4,
+   "owned": 14.5,
    "status": "a",
    "fixtures": [
     [
@@ -12474,11 +12390,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.45,
-    "17": 3.73,
-    "18": 3.48,
-    "19": 3.89,
-    "20": 3.62
+    "16": 4.49,
+    "17": 3.76,
+    "18": 3.51,
+    "19": 3.92,
+    "20": 3.66
    }
   },
   "614": {
@@ -12618,11 +12534,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.93,
-    "17": 3.07,
-    "18": 3.05,
-    "19": 3.23,
-    "20": 2.94
+    "16": 2.85,
+    "17": 2.99,
+    "18": 2.97,
+    "19": 3.14,
+    "20": 2.86
    }
   },
   "40": {
@@ -12631,7 +12547,7 @@
    "club": "CHE",
    "price": 8.0,
    "score": 60.2,
-   "owned": 41.6,
+   "owned": 41.7,
    "status": "a",
    "fixtures": [
     [
@@ -12666,11 +12582,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.39,
-    "17": 4.42,
-    "18": 4.55,
-    "19": 4.53,
-    "20": 4.39
+    "16": 4.09,
+    "17": 4.14,
+    "18": 4.25,
+    "19": 4.23,
+    "20": 4.11
    }
   },
   "101": {
@@ -12714,11 +12630,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.84,
-    "17": 1.88,
-    "18": 1.9,
-    "19": 1.89,
-    "20": 1.86
+    "16": 1.78,
+    "17": 1.83,
+    "18": 1.84,
+    "19": 1.84,
+    "20": 1.81
    }
   },
   "136": {
@@ -12762,11 +12678,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.35,
-    "17": 2.37,
-    "18": 2.43,
-    "19": 2.42,
-    "20": 2.36
+    "16": 1.97,
+    "17": 2.03,
+    "18": 2.05,
+    "19": 2.04,
+    "20": 2.01
    }
   },
   "144": {
@@ -12810,11 +12726,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.28,
-    "17": 1.31,
-    "18": 1.31,
-    "19": 1.37,
-    "20": 1.27
+    "16": 1.17,
+    "17": 1.2,
+    "18": 1.2,
+    "19": 1.25,
+    "20": 1.16
    }
   },
   "145": {
@@ -12858,11 +12774,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.47,
-    "17": 0.49,
-    "18": 0.49,
-    "19": 0.52,
-    "20": 0.47
+    "16": 0.45,
+    "17": 0.47,
+    "18": 0.47,
+    "19": 0.49,
+    "20": 0.45
    }
   },
   "149": {
@@ -12907,9 +12823,9 @@
    ],
    "xpts": {
     "16": 3.02,
-    "17": 3.13,
-    "18": 3.14,
-    "19": 3.32,
+    "17": 3.14,
+    "18": 3.15,
+    "19": 3.33,
     "20": 3.01
    }
   },
@@ -12954,11 +12870,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.55,
-    "17": 2.67,
-    "18": 2.66,
-    "19": 2.83,
-    "20": 2.56
+    "16": 2.51,
+    "17": 2.64,
+    "18": 2.63,
+    "19": 2.8,
+    "20": 2.52
    }
   },
   "152": {
@@ -13050,11 +12966,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.18,
-    "17": 4.21,
-    "18": 4.33,
-    "19": 4.32,
-    "20": 4.18
+    "16": 3.84,
+    "17": 3.89,
+    "18": 3.99,
+    "19": 3.97,
+    "20": 3.86
    }
   },
   "156": {
@@ -13063,7 +12979,7 @@
    "club": "CHE",
    "price": 6.5,
    "score": 68.2,
-   "owned": 4.9,
+   "owned": 5.0,
    "status": "a",
    "fixtures": [
     [
@@ -13098,11 +13014,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.08,
-    "17": 4.11,
-    "18": 4.23,
-    "19": 4.21,
-    "20": 4.09
+    "16": 3.79,
+    "17": 3.84,
+    "18": 3.94,
+    "19": 3.92,
+    "20": 3.81
    }
   },
   "157": {
@@ -13146,11 +13062,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.62,
-    "17": 1.62,
-    "18": 1.65,
-    "19": 1.65,
-    "20": 1.62
+    "16": 1.49,
+    "17": 1.51,
+    "18": 1.53,
+    "19": 1.52,
+    "20": 1.5
    }
   },
   "159": {
@@ -13194,11 +13110,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.66,
-    "17": 2.75,
-    "18": 2.78,
-    "19": 2.77,
-    "20": 2.72
+    "16": 2.51,
+    "17": 2.61,
+    "18": 2.63,
+    "19": 2.62,
+    "20": 2.57
    }
   },
   "161": {
@@ -13242,11 +13158,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.75,
-    "17": 2.85,
-    "18": 2.89,
-    "19": 2.87,
-    "20": 2.81
+    "16": 2.77,
+    "17": 2.87,
+    "18": 2.9,
+    "19": 2.89,
+    "20": 2.83
    }
   },
   "164": {
@@ -13338,11 +13254,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.43,
-    "17": 0.58,
-    "18": 0.59,
-    "19": 0.59,
-    "20": 0.57
+    "16": 0.33,
+    "17": 0.45,
+    "18": 0.46,
+    "19": 0.46,
+    "20": 0.45
    }
   },
   "200": {
@@ -13386,11 +13302,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.4,
-    "17": 0.42,
-    "18": 0.42,
-    "19": 0.44,
-    "20": 0.4
+    "16": 0.33,
+    "17": 0.34,
+    "18": 0.34,
+    "19": 0.36,
+    "20": 0.33
    }
   },
   "560": {
@@ -13434,11 +13350,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.15,
-    "17": 0.15,
-    "18": 0.15,
-    "19": 0.16,
-    "20": 0.15
+    "16": 0.17,
+    "17": 0.18,
+    "18": 0.18,
+    "19": 0.19,
+    "20": 0.18
    }
   },
   "568": {
@@ -13578,11 +13494,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.16,
-    "17": 2.57,
-    "18": 2.47,
-    "19": 2.01,
-    "20": 2.63
+    "16": 2.15,
+    "17": 2.56,
+    "18": 2.46,
+    "19": 2.0,
+    "20": 2.62
    }
   },
   "104": {
@@ -13626,11 +13542,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.52,
-    "17": 0.55,
-    "18": 0.54,
-    "19": 0.51,
-    "20": 0.56
+    "16": 0.54,
+    "17": 0.57,
+    "18": 0.56,
+    "19": 0.54,
+    "20": 0.58
    }
   },
   "110": {
@@ -13674,11 +13590,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.42,
-    "17": 2.77,
-    "18": 2.67,
-    "19": 2.25,
-    "20": 2.84
+    "16": 2.44,
+    "17": 2.8,
+    "18": 2.7,
+    "19": 2.27,
+    "20": 2.87
    }
   },
   "173": {
@@ -13735,7 +13651,7 @@
    "club": "COV",
    "price": 3.8,
    "score": 42.1,
-   "owned": 6.1,
+   "owned": 6.0,
    "status": "a",
    "fixtures": [
     [
@@ -13879,7 +13795,7 @@
    "club": "COV",
    "price": 5.1,
    "score": 71.5,
-   "owned": 4.5,
+   "owned": 4.4,
    "status": "a",
    "fixtures": [
     [
@@ -14155,10 +14071,10 @@
    ],
    "xpts": {
     "16": 0.14,
-    "17": 0.16,
-    "18": 0.15,
+    "17": 0.15,
+    "18": 0.14,
     "19": 0.14,
-    "20": 0.16
+    "20": 0.15
    }
   },
   "194": {
@@ -14490,11 +14406,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.28,
-    "17": 2.76,
-    "18": 2.65,
-    "19": 2.16,
-    "20": 2.8
+    "16": 2.31,
+    "17": 2.79,
+    "18": 2.69,
+    "19": 2.19,
+    "20": 2.83
    }
   },
   "42": {
@@ -14586,11 +14502,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.04,
-    "17": 1.83,
-    "18": 2.01,
-    "19": 1.91,
-    "20": 2.22
+    "16": 1.91,
+    "17": 1.71,
+    "18": 1.89,
+    "19": 1.79,
+    "20": 2.08
    }
   },
   "198": {
@@ -14634,11 +14550,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.37,
-    "17": 2.17,
-    "18": 2.37,
-    "19": 2.24,
-    "20": 2.52
+    "16": 2.3,
+    "17": 2.1,
+    "18": 2.3,
+    "19": 2.17,
+    "20": 2.44
    }
   },
   "199": {
@@ -14682,11 +14598,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.19,
-    "17": 0.18,
-    "18": 0.19,
-    "19": 0.18,
-    "20": 0.2
+    "16": 0.21,
+    "17": 0.2,
+    "18": 0.21,
+    "19": 0.2,
+    "20": 0.22
    }
   },
   "202": {
@@ -14730,11 +14646,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.34,
-    "17": 2.11,
-    "18": 2.33,
-    "19": 2.19,
-    "20": 2.53
+    "16": 2.19,
+    "17": 1.97,
+    "18": 2.19,
+    "19": 2.05,
+    "20": 2.37
    }
   },
   "203": {
@@ -14778,11 +14694,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.09,
-    "17": 1.88,
-    "18": 2.08,
-    "19": 1.95,
-    "20": 2.26
+    "16": 1.97,
+    "17": 1.77,
+    "18": 1.97,
+    "19": 1.84,
+    "20": 2.13
    }
   },
   "204": {
@@ -14791,7 +14707,7 @@
    "club": "CRY",
    "price": 4.2,
    "score": 0.0,
-   "owned": 2.9,
+   "owned": 2.8,
    "status": "d",
    "fixtures": [
     [
@@ -14826,11 +14742,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.21,
-    "17": 0.75,
-    "18": 0.81,
-    "19": 0.78,
-    "20": 0.89
+    "16": 0.19,
+    "17": 0.68,
+    "18": 0.73,
+    "19": 0.7,
+    "20": 0.8
    }
   },
   "207": {
@@ -14922,11 +14838,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.08,
-    "17": 2.78,
-    "18": 2.88,
-    "19": 2.98,
-    "20": 3.23
+    "16": 2.9,
+    "17": 2.63,
+    "18": 2.72,
+    "19": 2.81,
+    "20": 3.01
    }
   },
   "211": {
@@ -14970,11 +14886,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.29,
-    "17": 2.94,
-    "18": 3.03,
-    "19": 3.17,
-    "20": 3.57
+    "16": 3.09,
+    "17": 2.78,
+    "18": 2.87,
+    "19": 2.99,
+    "20": 3.31
    }
   },
   "213": {
@@ -15018,11 +14934,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.5,
-    "17": 1.4,
-    "18": 1.43,
-    "19": 1.47,
-    "20": 1.55
+    "16": 1.44,
+    "17": 1.36,
+    "18": 1.38,
+    "19": 1.41,
+    "20": 1.48
    }
   },
   "214": {
@@ -15066,11 +14982,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.09,
-    "17": 2.79,
-    "18": 2.89,
-    "19": 2.99,
-    "20": 3.24
+    "16": 3.0,
+    "17": 2.72,
+    "18": 2.82,
+    "19": 2.91,
+    "20": 3.12
    }
   },
   "222": {
@@ -15114,11 +15030,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.18,
-    "17": 1.09,
-    "18": 1.11,
-    "19": 1.15,
-    "20": 1.24
+    "16": 1.12,
+    "17": 1.04,
+    "18": 1.06,
+    "19": 1.09,
+    "20": 1.17
    }
   },
   "223": {
@@ -15127,7 +15043,7 @@
    "club": "CRY",
    "price": 6.4,
    "score": 75.1,
-   "owned": 3.6,
+   "owned": 3.7,
    "status": "a",
    "fixtures": [
     [
@@ -15162,11 +15078,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.14,
-    "17": 3.63,
-    "18": 3.71,
-    "19": 3.97,
-    "20": 4.72
+    "16": 3.64,
+    "17": 3.23,
+    "18": 3.31,
+    "19": 3.51,
+    "20": 4.08
    }
   },
   "224": {
@@ -15210,11 +15126,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.36,
-    "17": 0.34,
-    "18": 0.34,
-    "19": 0.35,
-    "20": 0.38
+    "16": 0.37,
+    "17": 0.35,
+    "18": 0.36,
+    "19": 0.36,
+    "20": 0.39
    }
   },
   "241": {
@@ -15258,11 +15174,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.36,
-    "17": 1.27,
-    "18": 1.3,
-    "19": 1.33,
-    "20": 1.41
+    "16": 1.32,
+    "17": 1.24,
+    "18": 1.27,
+    "19": 1.29,
+    "20": 1.35
    }
   },
   "577": {
@@ -15498,11 +15414,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.04,
-    "17": 1.09,
-    "18": 1.04,
-    "19": 1.03,
-    "20": 1.07
+    "16": 1.01,
+    "17": 1.06,
+    "18": 1.01,
+    "19": 1.0,
+    "20": 1.04
    }
   },
   "226": {
@@ -15546,11 +15462,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.8,
-    "17": 3.32,
-    "18": 2.83,
-    "19": 2.87,
-    "20": 3.16
+    "16": 2.73,
+    "17": 3.24,
+    "18": 2.77,
+    "19": 2.81,
+    "20": 3.09
    }
   },
   "229": {
@@ -15594,11 +15510,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.39,
-    "17": 2.83,
-    "18": 2.43,
-    "19": 2.44,
-    "20": 2.7
+    "16": 2.19,
+    "17": 2.6,
+    "18": 2.22,
+    "19": 2.24,
+    "20": 2.48
    }
   },
   "230": {
@@ -15642,11 +15558,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.86,
-    "17": 3.46,
-    "18": 2.92,
-    "19": 2.9,
-    "20": 3.28
+    "16": 2.82,
+    "17": 3.42,
+    "18": 2.88,
+    "19": 2.87,
+    "20": 3.24
    }
   },
   "231": {
@@ -15690,11 +15606,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.73,
-    "17": 0.86,
-    "18": 0.74,
-    "19": 0.74,
-    "20": 0.82
+    "16": 0.64,
+    "17": 0.75,
+    "18": 0.65,
+    "19": 0.66,
+    "20": 0.72
    }
   },
   "232": {
@@ -15738,11 +15654,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.66,
-    "17": 0.78,
-    "18": 0.68,
-    "19": 0.67,
-    "20": 0.75
+    "16": 0.59,
+    "17": 0.7,
+    "18": 0.6,
+    "19": 0.6,
+    "20": 0.66
    }
   },
   "233": {
@@ -15786,11 +15702,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.67,
-    "17": 3.27,
-    "18": 2.73,
-    "19": 2.72,
-    "20": 3.09
+    "16": 2.58,
+    "17": 3.15,
+    "18": 2.63,
+    "19": 2.63,
+    "20": 2.98
    }
   },
   "236": {
@@ -15834,11 +15750,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.81,
-    "17": 4.42,
-    "18": 3.88,
-    "19": 3.71,
-    "20": 4.2
+    "16": 3.56,
+    "17": 4.1,
+    "18": 3.62,
+    "19": 3.48,
+    "20": 3.9
    }
   },
   "238": {
@@ -15882,11 +15798,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.12,
-    "17": 2.44,
-    "18": 2.15,
-    "19": 2.07,
-    "20": 2.32
+    "16": 1.96,
+    "17": 2.23,
+    "18": 1.98,
+    "19": 1.93,
+    "20": 2.13
    }
   },
   "239": {
@@ -15930,11 +15846,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.09,
-    "17": 3.51,
-    "18": 3.1,
-    "19": 3.04,
-    "20": 3.34
+    "16": 2.87,
+    "17": 3.24,
+    "18": 2.87,
+    "19": 2.83,
+    "20": 3.09
    }
   },
   "242": {
@@ -15978,11 +15894,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.82,
-    "17": 2.02,
-    "18": 1.83,
+    "16": 1.81,
+    "17": 1.98,
+    "18": 1.82,
     "19": 1.79,
-    "20": 1.94
+    "20": 1.91
    }
   },
   "244": {
@@ -16026,10 +15942,10 @@
     ]
    ],
    "xpts": {
-    "16": 1.95,
+    "16": 1.96,
     "17": 2.14,
-    "18": 1.95,
-    "19": 1.93,
+    "18": 1.96,
+    "19": 1.95,
     "20": 2.07
    }
   },
@@ -16074,11 +15990,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.28,
-    "17": 2.61,
-    "18": 2.29,
-    "19": 2.23,
-    "20": 2.48
+    "16": 2.31,
+    "17": 2.63,
+    "18": 2.33,
+    "19": 2.28,
+    "20": 2.51
    }
   },
   "246": {
@@ -16122,11 +16038,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.48,
-    "17": 2.72,
-    "18": 2.45,
-    "19": 2.47,
-    "20": 2.62
+    "16": 2.46,
+    "17": 2.68,
+    "18": 2.42,
+    "19": 2.46,
+    "20": 2.59
    }
   },
   "247": {
@@ -16218,11 +16134,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.77,
-    "17": 3.98,
-    "18": 3.41,
-    "19": 3.12,
-    "20": 3.73
+    "16": 3.66,
+    "17": 3.82,
+    "18": 3.29,
+    "19": 3.04,
+    "20": 3.59
    }
   },
   "649": {
@@ -16314,11 +16230,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.8,
-    "17": 2.95,
-    "18": 2.74,
-    "19": 2.73,
-    "20": 3.21
+    "16": 2.76,
+    "17": 2.91,
+    "18": 2.7,
+    "19": 2.69,
+    "20": 3.16
    }
   },
   "253": {
@@ -16362,11 +16278,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.11,
-    "17": 1.16,
-    "18": 1.09,
-    "19": 1.09,
-    "20": 1.22
+    "16": 0.99,
+    "17": 1.03,
+    "18": 0.98,
+    "19": 0.98,
+    "20": 1.1
    }
   },
   "254": {
@@ -16410,11 +16326,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.67,
-    "17": 2.87,
-    "18": 2.64,
-    "19": 2.64,
-    "20": 3.08
+    "16": 2.57,
+    "17": 2.75,
+    "18": 2.53,
+    "19": 2.53,
+    "20": 2.97
    }
   },
   "255": {
@@ -16458,11 +16374,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.13,
-    "17": 1.19,
-    "18": 1.11,
-    "19": 1.11,
-    "20": 1.28
+    "16": 1.1,
+    "17": 1.16,
+    "18": 1.07,
+    "19": 1.07,
+    "20": 1.25
    }
   },
   "256": {
@@ -16506,11 +16422,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.02,
-    "17": 2.17,
-    "18": 2.0,
-    "19": 2.01,
-    "20": 2.32
+    "16": 1.89,
+    "17": 2.02,
+    "18": 1.86,
+    "19": 1.86,
+    "20": 2.18
    }
   },
   "257": {
@@ -16554,11 +16470,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.23,
-    "17": 1.31,
-    "18": 1.21,
-    "19": 1.21,
-    "20": 1.42
+    "16": 1.17,
+    "17": 1.24,
+    "18": 1.15,
+    "19": 1.15,
+    "20": 1.35
    }
   },
   "258": {
@@ -16602,11 +16518,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.39,
-    "17": 1.47,
-    "18": 1.39,
-    "19": 1.39,
-    "20": 1.54
+    "16": 1.35,
+    "17": 1.42,
+    "18": 1.34,
+    "19": 1.35,
+    "20": 1.49
    }
   },
   "261": {
@@ -16650,11 +16566,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.8,
-    "17": 2.95,
-    "18": 2.8,
-    "19": 2.89,
-    "20": 2.96
+    "16": 2.66,
+    "17": 2.8,
+    "18": 2.65,
+    "19": 2.74,
+    "20": 2.81
    }
   },
   "263": {
@@ -16698,11 +16614,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.0,
-    "17": 2.08,
-    "18": 1.98,
-    "19": 2.05,
-    "20": 2.1
+    "16": 1.91,
+    "17": 1.95,
+    "18": 1.87,
+    "19": 1.93,
+    "20": 1.99
    }
   },
   "265": {
@@ -16746,11 +16662,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.82,
-    "17": 2.9,
-    "18": 2.75,
-    "19": 2.86,
-    "20": 2.95
+    "16": 2.74,
+    "17": 2.81,
+    "18": 2.68,
+    "19": 2.78,
+    "20": 2.87
    }
   },
   "266": {
@@ -16794,11 +16710,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.43,
-    "17": 1.46,
-    "18": 1.41,
-    "19": 1.44,
-    "20": 1.47
+    "16": 1.39,
+    "17": 1.4,
+    "18": 1.36,
+    "19": 1.39,
+    "20": 1.42
    }
   },
   "271": {
@@ -16842,11 +16758,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.95,
-    "17": 3.15,
-    "18": 2.96,
-    "19": 3.07,
-    "20": 3.14
+    "16": 2.88,
+    "17": 3.05,
+    "18": 2.88,
+    "19": 2.98,
+    "20": 3.05
    }
   },
   "569": {
@@ -17095,7 +17011,7 @@
    "club": "HUL",
    "price": 3.9,
    "score": 53.3,
-   "owned": 5.1,
+   "owned": 5.0,
    "status": "a",
    "fixtures": [
     [
@@ -17143,7 +17059,7 @@
    "club": "HUL",
    "price": 4.2,
    "score": 64.7,
-   "owned": 12.0,
+   "owned": 12.1,
    "status": "a",
    "fixtures": [
     [
@@ -17239,7 +17155,7 @@
    "club": "HUL",
    "price": 5.1,
    "score": 57.5,
-   "owned": 7.2,
+   "owned": 7.1,
    "status": "a",
    "fixtures": [
     [
@@ -17418,11 +17334,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.06,
-    "17": 0.07,
-    "18": 0.07,
-    "19": 0.07,
-    "20": 0.07
+    "16": 0.1,
+    "17": 0.1,
+    "18": 0.1,
+    "19": 0.1,
+    "20": 0.1
    }
   },
   "572": {
@@ -17767,7 +17683,7 @@
    "club": "HUL",
    "price": 5.5,
    "score": 40.9,
-   "owned": 0.0,
+   "owned": 0.1,
    "status": "a",
    "fixtures": [
     [
@@ -17850,11 +17766,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.22,
-    "17": 1.39,
-    "18": 1.45,
+    "16": 1.21,
+    "17": 1.38,
+    "18": 1.43,
     "19": 1.13,
-    "20": 1.66
+    "20": 1.64
    }
   },
   "267": {
@@ -17898,11 +17814,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.5,
-    "17": 1.61,
-    "18": 1.64,
-    "19": 1.46,
-    "20": 1.73
+    "16": 1.46,
+    "17": 1.53,
+    "18": 1.56,
+    "19": 1.42,
+    "20": 1.64
    }
   },
   "300": {
@@ -18439,7 +18355,7 @@
    "club": "IPS",
    "price": 5.1,
    "score": 26.4,
-   "owned": 0.2,
+   "owned": 0.1,
    "status": "a",
    "fixtures": [
     [
@@ -18522,11 +18438,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.14,
-    "17": 0.15,
-    "18": 0.16,
-    "19": 0.13,
-    "20": 0.18
+    "16": 0.16,
+    "17": 0.18,
+    "18": 0.18,
+    "19": 0.15,
+    "20": 0.21
    }
   },
   "571": {
@@ -18570,11 +18486,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.24,
-    "17": 2.42,
-    "18": 2.47,
-    "19": 2.17,
-    "20": 2.61
+    "16": 2.18,
+    "17": 2.34,
+    "18": 2.39,
+    "19": 2.11,
+    "20": 2.53
    }
   },
   "591": {
@@ -18583,7 +18499,7 @@
    "club": "IPS",
    "price": 5.5,
    "score": 45.7,
-   "owned": 1.0,
+   "owned": 0.9,
    "status": "a",
    "fixtures": [
     [
@@ -18618,11 +18534,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.45,
-    "17": 2.9,
-    "18": 2.98,
-    "19": 2.34,
-    "20": 3.17
+    "16": 2.49,
+    "17": 2.94,
+    "18": 3.02,
+    "19": 2.38,
+    "20": 3.21
    }
   },
   "592": {
@@ -18714,11 +18630,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.32,
-    "17": 2.76,
-    "18": 2.83,
-    "19": 2.23,
-    "20": 2.98
+    "16": 2.15,
+    "17": 2.45,
+    "18": 2.5,
+    "19": 2.07,
+    "20": 2.64
    }
   },
   "260": {
@@ -18762,11 +18678,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.55,
-    "17": 2.42,
-    "18": 2.53,
-    "19": 2.65,
-    "20": 2.41
+    "16": 2.27,
+    "17": 2.15,
+    "18": 2.25,
+    "19": 2.32,
+    "20": 2.12
    }
   },
   "327": {
@@ -18810,11 +18726,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.55,
-    "17": 0.49,
-    "18": 0.52,
-    "19": 0.54,
-    "20": 0.49
+    "16": 0.5,
+    "17": 0.45,
+    "18": 0.48,
+    "19": 0.49,
+    "20": 0.45
    }
   },
   "329": {
@@ -18858,11 +18774,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.72,
-    "17": 0.61,
-    "18": 0.67,
-    "19": 0.69,
-    "20": 0.6
+    "16": 0.63,
+    "17": 0.53,
+    "18": 0.59,
+    "19": 0.61,
+    "20": 0.53
    }
   },
   "330": {
@@ -18871,7 +18787,7 @@
    "club": "LEE",
    "price": 4.9,
    "score": 53.0,
-   "owned": 12.1,
+   "owned": 12.2,
    "status": "a",
    "fixtures": [
     [
@@ -18906,11 +18822,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.17,
-    "17": 3.56,
-    "18": 3.9,
-    "19": 4.18,
-    "20": 3.6
+    "16": 4.01,
+    "17": 3.42,
+    "18": 3.75,
+    "19": 4.01,
+    "20": 3.44
    }
   },
   "331": {
@@ -18954,11 +18870,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.53,
-    "17": 2.79,
-    "18": 3.11,
-    "19": 3.27,
-    "20": 2.77
+    "16": 2.45,
+    "17": 2.69,
+    "18": 3.01,
+    "19": 3.15,
+    "20": 2.67
    }
   },
   "332": {
@@ -18967,7 +18883,7 @@
    "club": "LEE",
    "price": 4.6,
    "score": 0.0,
-   "owned": 3.2,
+   "owned": 3.1,
    "status": "d",
    "fixtures": [
     [
@@ -19002,11 +18918,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.84,
-    "17": 3.18,
-    "18": 3.52,
-    "19": 3.72,
-    "20": 3.18
+    "16": 2.75,
+    "17": 3.06,
+    "18": 3.39,
+    "19": 3.58,
+    "20": 3.06
    }
   },
   "334": {
@@ -19015,7 +18931,7 @@
    "club": "LEE",
    "price": 5.4,
    "score": 66.3,
-   "owned": 14.2,
+   "owned": 14.5,
    "status": "a",
    "fixtures": [
     [
@@ -19098,11 +19014,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.35,
-    "17": 1.3,
-    "18": 1.34,
-    "19": 1.4,
-    "20": 1.3
+    "16": 1.24,
+    "17": 1.19,
+    "18": 1.23,
+    "19": 1.27,
+    "20": 1.18
    }
   },
   "338": {
@@ -19146,11 +19062,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.47,
-    "17": 3.27,
-    "18": 3.44,
-    "19": 3.53,
-    "20": 3.21
+    "16": 3.33,
+    "17": 3.14,
+    "18": 3.3,
+    "19": 3.37,
+    "20": 3.07
    }
   },
   "339": {
@@ -19194,11 +19110,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.87,
-    "17": 2.71,
-    "18": 2.83,
-    "19": 3.01,
-    "20": 2.71
+    "16": 2.73,
+    "17": 2.57,
+    "18": 2.7,
+    "19": 2.82,
+    "20": 2.55
    }
   },
   "343": {
@@ -19290,11 +19206,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.68,
-    "17": 2.52,
-    "18": 2.65,
-    "19": 2.77,
-    "20": 2.5
+    "16": 2.62,
+    "17": 2.47,
+    "18": 2.59,
+    "19": 2.69,
+    "20": 2.44
    }
   },
   "346": {
@@ -19303,7 +19219,7 @@
    "club": "LEE",
    "price": 6.4,
    "score": 0.0,
-   "owned": 26.5,
+   "owned": 26.3,
    "status": "d",
    "fixtures": [
     [
@@ -19338,11 +19254,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.5,
-    "17": 4.45,
-    "18": 4.62,
-    "19": 5.07,
-    "20": 4.53
+    "16": 3.28,
+    "17": 4.16,
+    "18": 4.33,
+    "19": 4.7,
+    "20": 4.21
    }
   },
   "347": {
@@ -19386,11 +19302,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.6,
-    "17": 1.55,
-    "18": 1.59,
-    "19": 1.67,
-    "20": 1.57
+    "16": 1.48,
+    "17": 1.44,
+    "18": 1.47,
+    "19": 1.51,
+    "20": 1.43
    }
   },
   "385": {
@@ -19399,7 +19315,7 @@
    "club": "LEE",
    "price": 5.2,
    "score": 54.4,
-   "owned": 11.0,
+   "owned": 11.1,
    "status": "a",
    "fixtures": [
     [
@@ -19434,11 +19350,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.04,
-    "17": 3.39,
-    "18": 3.75,
-    "19": 3.86,
-    "20": 3.34
+    "16": 4.06,
+    "17": 3.4,
+    "18": 3.77,
+    "19": 3.88,
+    "20": 3.36
    }
   },
   "598": {
@@ -19543,7 +19459,7 @@
    "club": "LIV",
    "price": 5.5,
    "score": 50.9,
-   "owned": 4.9,
+   "owned": 4.8,
    "status": "a",
    "fixtures": [
     [
@@ -19578,11 +19494,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.66,
-    "17": 3.61,
-    "18": 3.25,
-    "19": 4.06,
-    "20": 3.4
+    "16": 3.61,
+    "17": 3.57,
+    "18": 3.2,
+    "19": 4.01,
+    "20": 3.36
    }
   },
   "356": {
@@ -19591,7 +19507,7 @@
    "club": "LIV",
    "price": 6.4,
    "score": 0.0,
-   "owned": 13.0,
+   "owned": 12.8,
    "status": "d",
    "fixtures": [
     [
@@ -19626,11 +19542,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.44,
-    "17": 1.74,
-    "18": 1.57,
-    "19": 1.99,
-    "20": 1.66
+    "16": 0.4,
+    "17": 1.59,
+    "18": 1.43,
+    "19": 1.82,
+    "20": 1.51
    }
   },
   "357": {
@@ -19674,11 +19590,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.03,
-    "17": 1.03,
-    "18": 0.97,
-    "19": 1.15,
-    "20": 1.0
+    "16": 0.99,
+    "17": 0.98,
+    "18": 0.92,
+    "19": 1.09,
+    "20": 0.95
    }
   },
   "358": {
@@ -19722,11 +19638,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.12,
-    "17": 3.08,
-    "18": 2.74,
-    "19": 3.58,
-    "20": 2.9
+    "16": 3.04,
+    "17": 3.01,
+    "18": 2.67,
+    "19": 3.48,
+    "20": 2.83
    }
   },
   "359": {
@@ -19770,11 +19686,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.8,
-    "17": 1.79,
-    "18": 1.61,
-    "19": 2.07,
-    "20": 1.7
+    "16": 1.74,
+    "17": 1.71,
+    "18": 1.53,
+    "19": 1.96,
+    "20": 1.61
    }
   },
   "362": {
@@ -19866,11 +19782,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.38,
-    "17": 0.38,
-    "18": 0.35,
-    "19": 0.42,
-    "20": 0.36
+    "16": 0.41,
+    "17": 0.41,
+    "18": 0.38,
+    "19": 0.46,
+    "20": 0.39
    }
   },
   "366": {
@@ -19914,11 +19830,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.39,
-    "17": 4.56,
-    "18": 4.39,
-    "19": 5.4,
-    "20": 4.64
+    "16": 4.15,
+    "17": 4.3,
+    "18": 4.13,
+    "19": 5.03,
+    "20": 4.35
    }
   },
   "367": {
@@ -19962,11 +19878,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.15,
-    "17": 3.26,
-    "18": 3.14,
-    "19": 3.82,
-    "20": 3.31
+    "16": 2.89,
+    "17": 2.99,
+    "18": 2.87,
+    "19": 3.44,
+    "20": 3.01
    }
   },
   "368": {
@@ -19975,7 +19891,7 @@
    "club": "LIV",
    "price": 6.9,
    "score": 61.9,
-   "owned": 17.3,
+   "owned": 17.2,
    "status": "a",
    "fixtures": [
     [
@@ -20010,11 +19926,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.01,
-    "17": 4.16,
-    "18": 4.0,
-    "19": 4.92,
-    "20": 4.23
+    "16": 3.71,
+    "17": 3.85,
+    "18": 3.7,
+    "19": 4.52,
+    "20": 3.9
    }
   },
   "369": {
@@ -20023,7 +19939,7 @@
    "club": "LIV",
    "price": 5.7,
    "score": 52.8,
-   "owned": 0.8,
+   "owned": 0.7,
    "status": "a",
    "fixtures": [
     [
@@ -20058,11 +19974,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.04,
-    "17": 2.11,
-    "18": 2.04,
-    "19": 2.47,
-    "20": 2.15
+    "16": 1.95,
+    "17": 2.01,
+    "18": 1.94,
+    "19": 2.29,
+    "20": 2.03
    }
   },
   "372": {
@@ -20106,11 +20022,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.32,
-    "17": 1.36,
-    "18": 1.31,
-    "19": 1.52,
-    "20": 1.36
+    "16": 1.24,
+    "17": 1.28,
+    "18": 1.23,
+    "19": 1.42,
+    "20": 1.28
    }
   },
   "375": {
@@ -20154,10 +20070,10 @@
     ]
    ],
    "xpts": {
-    "16": 2.27,
-    "17": 2.34,
-    "18": 2.23,
-    "19": 2.62,
+    "16": 2.28,
+    "17": 2.35,
+    "18": 2.24,
+    "19": 2.59,
     "20": 2.33
    }
   },
@@ -20215,7 +20131,7 @@
    "club": "LIV",
    "price": 9.3,
    "score": 54.4,
-   "owned": 25.3,
+   "owned": 25.0,
    "status": "a",
    "fixtures": [
     [
@@ -20250,11 +20166,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.8,
-    "17": 3.94,
-    "18": 3.81,
-    "19": 4.73,
-    "20": 4.03
+    "16": 3.74,
+    "17": 3.88,
+    "18": 3.74,
+    "19": 4.62,
+    "20": 3.96
    }
   },
   "381": {
@@ -20442,11 +20358,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.08,
-    "17": 3.68,
-    "18": 3.64,
-    "19": 3.57,
-    "20": 3.35
+    "16": 3.65,
+    "17": 3.33,
+    "18": 3.29,
+    "19": 3.23,
+    "20": 3.05
    }
   },
   "237": {
@@ -20490,11 +20406,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.6,
-    "17": 3.28,
-    "18": 3.24,
-    "19": 3.19,
-    "20": 3.02
+    "16": 3.35,
+    "17": 3.07,
+    "18": 3.04,
+    "19": 2.99,
+    "20": 2.84
    }
   },
   "384": {
@@ -20538,11 +20454,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.75,
-    "17": 3.38,
-    "18": 3.23,
-    "19": 3.48,
-    "20": 3.04
+    "16": 3.66,
+    "17": 3.29,
+    "18": 3.15,
+    "19": 3.39,
+    "20": 2.96
    }
   },
   "387": {
@@ -20586,11 +20502,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.18,
-    "17": 1.05,
-    "18": 1.02,
-    "19": 1.06,
-    "20": 0.95
+    "16": 1.02,
+    "17": 0.91,
+    "18": 0.89,
+    "19": 0.93,
+    "20": 0.83
    }
   },
   "388": {
@@ -20634,11 +20550,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.12,
-    "17": 3.64,
-    "18": 3.5,
-    "19": 3.72,
-    "20": 3.25
+    "16": 3.81,
+    "17": 3.35,
+    "18": 3.22,
+    "19": 3.44,
+    "20": 2.98
    }
   },
   "389": {
@@ -20682,11 +20598,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.48,
-    "17": 1.32,
-    "18": 1.28,
-    "19": 1.36,
-    "20": 1.2
+    "16": 1.35,
+    "17": 1.21,
+    "18": 1.16,
+    "19": 1.24,
+    "20": 1.09
    }
   },
   "390": {
@@ -20730,11 +20646,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.4,
-    "17": 2.99,
-    "18": 2.87,
-    "19": 3.07,
-    "20": 2.65
+    "16": 3.27,
+    "17": 2.86,
+    "18": 2.74,
+    "19": 2.94,
+    "20": 2.54
    }
   },
   "391": {
@@ -20778,11 +20694,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.0,
-    "17": 3.53,
-    "18": 3.41,
-    "19": 3.59,
-    "20": 3.16
+    "16": 3.8,
+    "17": 3.35,
+    "18": 3.23,
+    "19": 3.42,
+    "20": 3.0
    }
   },
   "393": {
@@ -20826,11 +20742,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.03,
-    "17": 2.68,
-    "18": 2.57,
-    "19": 2.76,
-    "20": 2.39
+    "16": 2.93,
+    "17": 2.6,
+    "18": 2.48,
+    "19": 2.68,
+    "20": 2.31
    }
   },
   "395": {
@@ -20874,11 +20790,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.08,
-    "17": 0.07,
-    "18": 0.07,
-    "19": 0.07,
-    "20": 0.06
+    "16": 0.09,
+    "17": 0.08,
+    "18": 0.08,
+    "19": 0.08,
+    "20": 0.08
    }
   },
   "397": {
@@ -20922,11 +20838,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.14,
-    "17": 1.99,
-    "18": 1.97,
-    "19": 1.95,
-    "20": 1.87
+    "16": 1.88,
+    "17": 1.77,
+    "18": 1.75,
+    "19": 1.74,
+    "20": 1.67
    }
   },
   "398": {
@@ -20970,11 +20886,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.19,
-    "17": 1.09,
-    "18": 1.08,
-    "19": 1.06,
-    "20": 1.01
+    "16": 1.07,
+    "17": 0.98,
+    "18": 0.97,
+    "19": 0.96,
+    "20": 0.92
    }
   },
   "399": {
@@ -20983,7 +20899,7 @@
    "club": "MCI",
    "price": 7.5,
    "score": 43.7,
-   "owned": 18.8,
+   "owned": 18.7,
    "status": "a",
    "fixtures": [
     [
@@ -21018,11 +20934,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.8,
-    "17": 1.67,
-    "18": 1.67,
-    "19": 1.64,
-    "20": 1.58
+    "16": 1.64,
+    "17": 1.55,
+    "18": 1.54,
+    "19": 1.52,
+    "20": 1.48
    }
   },
   "400": {
@@ -21031,7 +20947,7 @@
    "club": "MCI",
    "price": 7.4,
    "score": 47.1,
-   "owned": 3.2,
+   "owned": 3.3,
    "status": "a",
    "fixtures": [
     [
@@ -21066,11 +20982,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.96,
-    "17": 3.59,
-    "18": 3.55,
-    "19": 3.49,
-    "20": 3.29
+    "16": 3.59,
+    "17": 3.29,
+    "18": 3.25,
+    "19": 3.2,
+    "20": 3.03
    }
   },
   "411": {
@@ -21079,7 +20995,7 @@
    "club": "MCI",
    "price": 15.8,
    "score": 65.8,
-   "owned": 78.4,
+   "owned": 78.5,
    "status": "a",
    "fixtures": [
     [
@@ -21114,11 +21030,11 @@
     ]
    ],
    "xpts": {
-    "16": 6.33,
-    "17": 5.56,
-    "18": 5.53,
-    "19": 5.38,
-    "20": 5.02
+    "16": 5.71,
+    "17": 5.05,
+    "18": 5.02,
+    "19": 4.9,
+    "20": 4.58
    }
   },
   "481": {
@@ -21162,11 +21078,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.86,
-    "17": 3.58,
-    "18": 3.53,
-    "19": 3.49,
-    "20": 3.32
+    "16": 3.58,
+    "17": 3.33,
+    "18": 3.28,
+    "19": 3.25,
+    "20": 3.09
    }
   },
   "616": {
@@ -21258,11 +21174,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.16,
-    "17": 2.49,
-    "18": 2.66,
-    "19": 2.25,
-    "20": 2.63
+    "16": 2.09,
+    "17": 2.38,
+    "18": 2.54,
+    "19": 2.17,
+    "20": 2.52
    }
   },
   "162": {
@@ -21306,11 +21222,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.76,
-    "17": 1.99,
-    "18": 2.12,
-    "19": 1.83,
-    "20": 2.1
+    "16": 1.75,
+    "17": 1.92,
+    "18": 2.03,
+    "19": 1.8,
+    "20": 2.03
    }
   },
   "412": {
@@ -21354,11 +21270,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.18,
-    "17": 2.62,
-    "18": 2.87,
-    "19": 2.34,
-    "20": 3.02
+    "16": 2.15,
+    "17": 2.58,
+    "18": 2.82,
+    "19": 2.3,
+    "20": 2.97
    }
   },
   "415": {
@@ -21402,11 +21318,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.76,
-    "17": 2.05,
-    "18": 2.2,
-    "19": 1.83,
-    "20": 2.15
+    "16": 1.66,
+    "17": 1.91,
+    "18": 2.03,
+    "19": 1.72,
+    "20": 1.99
    }
   },
   "416": {
@@ -21450,11 +21366,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.58,
-    "17": 0.94,
-    "18": 1.03,
-    "19": 0.83,
-    "20": 1.06
+    "16": 0.53,
+    "17": 0.84,
+    "18": 0.92,
+    "19": 0.75,
+    "20": 0.96
    }
   },
   "417": {
@@ -21498,11 +21414,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.93,
-    "17": 2.45,
-    "18": 2.72,
-    "19": 2.09,
-    "20": 2.8
+    "16": 1.81,
+    "17": 2.29,
+    "18": 2.55,
+    "19": 1.96,
+    "20": 2.64
    }
   },
   "418": {
@@ -21511,7 +21427,7 @@
    "club": "MUN",
    "price": 4.5,
    "score": 31.5,
-   "owned": 3.9,
+   "owned": 3.8,
    "status": "a",
    "fixtures": [
     [
@@ -21546,11 +21462,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.88,
-    "17": 2.41,
-    "18": 2.68,
-    "19": 2.04,
-    "20": 2.75
+    "16": 1.79,
+    "17": 2.3,
+    "18": 2.56,
+    "19": 1.95,
+    "20": 2.64
    }
   },
   "419": {
@@ -21594,11 +21510,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.28,
-    "17": 0.7,
-    "18": 0.77,
-    "19": 0.6,
-    "20": 0.8
+    "16": 0.27,
+    "17": 0.68,
+    "18": 0.75,
+    "19": 0.59,
+    "20": 0.78
    }
   },
   "421": {
@@ -21642,11 +21558,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.03,
-    "17": 1.25,
-    "18": 1.36,
-    "19": 1.1,
-    "20": 1.42
+    "16": 1.02,
+    "17": 1.22,
+    "18": 1.33,
+    "19": 1.09,
+    "20": 1.39
    }
   },
   "422": {
@@ -21691,7 +21607,7 @@
    ],
    "xpts": {
     "16": 0.42,
-    "17": 0.47,
+    "17": 0.46,
     "18": 0.49,
     "19": 0.43,
     "20": 0.5
@@ -21738,11 +21654,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.97,
-    "17": 2.48,
-    "18": 2.75,
-    "19": 2.12,
-    "20": 2.82
+    "16": 1.87,
+    "17": 2.35,
+    "18": 2.6,
+    "19": 2.01,
+    "20": 2.68
    }
   },
   "426": {
@@ -21751,7 +21667,7 @@
    "club": "MUN",
    "price": 11.7,
    "score": 58.5,
-   "owned": 20.1,
+   "owned": 19.9,
    "status": "a",
    "fixtures": [
     [
@@ -21786,11 +21702,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.95,
-    "17": 5.0,
-    "18": 5.48,
-    "19": 4.17,
-    "20": 5.26
+    "16": 3.53,
+    "17": 4.43,
+    "18": 4.84,
+    "19": 3.72,
+    "20": 4.66
    }
   },
   "427": {
@@ -21799,7 +21715,7 @@
    "club": "MUN",
    "price": 7.6,
    "score": 52.2,
-   "owned": 11.8,
+   "owned": 11.7,
    "status": "a",
    "fixtures": [
     [
@@ -21834,11 +21750,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.5,
-    "17": 4.51,
-    "18": 4.97,
-    "19": 3.71,
-    "20": 4.75
+    "16": 3.25,
+    "17": 4.13,
+    "18": 4.53,
+    "19": 3.43,
+    "20": 4.35
    }
   },
   "428": {
@@ -21847,7 +21763,7 @@
    "club": "MUN",
    "price": 7.8,
    "score": 0.0,
-   "owned": 5.7,
+   "owned": 5.6,
    "status": "d",
    "fixtures": [
     [
@@ -21882,11 +21798,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.97,
-    "17": 1.51,
-    "18": 1.62,
-    "19": 1.35,
-    "20": 1.58
+    "16": 0.9,
+    "17": 1.37,
+    "18": 1.46,
+    "19": 1.24,
+    "20": 1.44
    }
   },
   "429": {
@@ -21930,11 +21846,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.87,
-    "17": 2.15,
-    "18": 2.29,
-    "19": 1.94,
-    "20": 2.25
+    "16": 1.9,
+    "17": 2.18,
+    "18": 2.33,
+    "19": 1.97,
+    "20": 2.29
    }
   },
   "430": {
@@ -21978,11 +21894,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.19,
-    "17": 2.67,
-    "18": 2.91,
-    "19": 2.31,
-    "20": 2.83
+    "16": 2.1,
+    "17": 2.49,
+    "18": 2.69,
+    "19": 2.2,
+    "20": 2.64
    }
   },
   "431": {
@@ -22026,11 +21942,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.18,
-    "17": 1.32,
-    "18": 1.39,
-    "19": 1.21,
-    "20": 1.37
+    "16": 1.11,
+    "17": 1.21,
+    "18": 1.26,
+    "19": 1.13,
+    "20": 1.25
    }
   },
   "432": {
@@ -22074,11 +21990,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.9,
-    "17": 2.1,
-    "18": 2.21,
-    "19": 1.96,
-    "20": 2.2
+    "16": 1.87,
+    "17": 2.05,
+    "18": 2.15,
+    "19": 1.93,
+    "20": 2.15
    }
   },
   "435": {
@@ -22122,11 +22038,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.08,
-    "17": 1.15,
-    "18": 1.19,
-    "19": 1.1,
-    "20": 1.19
+    "16": 1.11,
+    "17": 1.18,
+    "18": 1.22,
+    "19": 1.13,
+    "20": 1.22
    }
   },
   "440": {
@@ -22170,11 +22086,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.41,
-    "17": 1.65,
-    "18": 1.76,
-    "19": 1.47,
-    "20": 1.72
+    "16": 1.38,
+    "17": 1.56,
+    "18": 1.66,
+    "19": 1.43,
+    "20": 1.63
    }
   },
   "405": {
@@ -22218,11 +22134,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.46,
-    "17": 2.4,
-    "18": 2.52,
-    "19": 2.51,
-    "20": 2.52
+    "16": 2.4,
+    "17": 2.34,
+    "18": 2.45,
+    "19": 2.45,
+    "20": 2.45
    }
   },
   "445": {
@@ -22266,11 +22182,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.87,
-    "17": 2.87,
-    "18": 3.13,
-    "19": 2.97,
-    "20": 2.88
+    "16": 2.67,
+    "17": 2.67,
+    "18": 2.92,
+    "19": 2.77,
+    "20": 2.66
    }
   },
   "446": {
@@ -22314,11 +22230,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.12,
-    "17": 0.12,
-    "18": 0.13,
+    "16": 0.11,
+    "17": 0.11,
+    "18": 0.12,
     "19": 0.12,
-    "20": 0.12
+    "20": 0.11
    }
   },
   "447": {
@@ -22362,11 +22278,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.85,
-    "17": 0.85,
-    "18": 0.89,
-    "19": 0.87,
-    "20": 0.85
+    "16": 0.81,
+    "17": 0.81,
+    "18": 0.84,
+    "19": 0.82,
+    "20": 0.8
    }
   },
   "448": {
@@ -22410,11 +22326,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.37,
-    "17": 2.37,
-    "18": 2.58,
-    "19": 2.46,
-    "20": 2.35
+    "16": 2.27,
+    "17": 2.26,
+    "18": 2.47,
+    "19": 2.35,
+    "20": 2.23
    }
   },
   "449": {
@@ -22458,11 +22374,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.18,
-    "17": 3.18,
-    "18": 3.46,
-    "19": 3.29,
-    "20": 3.19
+    "16": 3.07,
+    "17": 3.07,
+    "18": 3.33,
+    "19": 3.17,
+    "20": 3.07
    }
   },
   "453": {
@@ -22471,7 +22387,7 @@
    "club": "NEW",
    "price": 6.5,
    "score": 69.8,
-   "owned": 23.3,
+   "owned": 23.0,
    "status": "a",
    "fixtures": [
     [
@@ -22506,11 +22422,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.56,
-    "17": 3.53,
-    "18": 3.75,
-    "19": 3.65,
-    "20": 3.81
+    "16": 3.4,
+    "17": 3.36,
+    "18": 3.56,
+    "19": 3.48,
+    "20": 3.61
    }
   },
   "454": {
@@ -22554,11 +22470,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.88,
-    "17": 1.16,
-    "18": 1.22,
-    "19": 1.2,
-    "20": 1.23
+    "16": 0.86,
+    "17": 1.13,
+    "18": 1.19,
+    "19": 1.17,
+    "20": 1.19
    }
   },
   "456": {
@@ -22602,11 +22518,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.22,
-    "17": 2.16,
-    "18": 2.28,
-    "19": 2.27,
-    "20": 2.29
+    "16": 2.12,
+    "17": 2.06,
+    "18": 2.17,
+    "19": 2.16,
+    "20": 2.17
    }
   },
   "457": {
@@ -22650,11 +22566,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.73,
-    "17": 2.69,
-    "18": 2.84,
-    "19": 2.79,
-    "20": 2.87
+    "16": 2.57,
+    "17": 2.52,
+    "18": 2.65,
+    "19": 2.62,
+    "20": 2.66
    }
   },
   "458": {
@@ -22698,11 +22614,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.54,
-    "17": 1.51,
-    "18": 1.57,
-    "19": 1.57,
-    "20": 1.58
+    "16": 1.45,
+    "17": 1.42,
+    "18": 1.47,
+    "19": 1.47,
+    "20": 1.47
    }
   },
   "459": {
@@ -22746,11 +22662,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.63,
-    "17": 2.55,
-    "18": 2.69,
-    "19": 2.68,
-    "20": 2.69
+    "16": 2.52,
+    "17": 2.44,
+    "18": 2.56,
+    "19": 2.57,
+    "20": 2.56
    }
   },
   "460": {
@@ -22794,11 +22710,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.86,
-    "17": 1.13,
-    "18": 1.19,
-    "19": 1.17,
-    "20": 1.2
+    "16": 0.85,
+    "17": 1.12,
+    "18": 1.18,
+    "19": 1.16,
+    "20": 1.19
    }
   },
   "461": {
@@ -22903,7 +22819,7 @@
    "club": "NEW",
    "price": 5.7,
    "score": 31.0,
-   "owned": 6.0,
+   "owned": 5.9,
    "status": "a",
    "fixtures": [
     [
@@ -22939,10 +22855,10 @@
    ],
    "xpts": {
     "16": 1.45,
-    "17": 1.45,
-    "18": 1.5,
+    "17": 1.44,
+    "18": 1.48,
     "19": 1.47,
-    "20": 1.51
+    "20": 1.49
    }
   },
   "465": {
@@ -22951,7 +22867,7 @@
    "club": "NEW",
    "price": 5.8,
    "score": 34.8,
-   "owned": 0.5,
+   "owned": 0.4,
    "status": "a",
    "fixtures": [
     [
@@ -22986,11 +22902,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.87,
-    "17": 1.85,
-    "18": 1.92,
-    "19": 1.9,
-    "20": 1.93
+    "16": 1.77,
+    "17": 1.74,
+    "18": 1.8,
+    "19": 1.8,
+    "20": 1.81
    }
   },
   "559": {
@@ -23047,7 +22963,7 @@
    "club": "NEW",
    "price": 5.0,
    "score": 45.9,
-   "owned": 1.3,
+   "owned": 1.2,
    "status": "a",
    "fixtures": [
     [
@@ -23226,11 +23142,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.33,
-    "17": 3.23,
-    "18": 3.07,
-    "19": 3.13,
-    "20": 3.39
+    "16": 3.25,
+    "17": 3.14,
+    "18": 3.02,
+    "19": 3.08,
+    "20": 3.31
    }
   },
   "201": {
@@ -23274,11 +23190,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.75,
-    "17": 3.17,
-    "18": 3.46,
-    "19": 3.8,
-    "20": 3.95
+    "16": 3.44,
+    "17": 2.87,
+    "18": 3.19,
+    "19": 3.52,
+    "20": 3.64
    }
   },
   "467": {
@@ -23322,11 +23238,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.41,
-    "17": 2.8,
-    "18": 3.25,
-    "19": 3.6,
-    "20": 3.62
+    "16": 3.36,
+    "17": 2.76,
+    "18": 3.2,
+    "19": 3.55,
+    "20": 3.56
    }
   },
   "469": {
@@ -23335,7 +23251,7 @@
    "club": "NFO",
    "price": 4.8,
    "score": 45.7,
-   "owned": 4.4,
+   "owned": 4.3,
    "status": "a",
    "fixtures": [
     [
@@ -23370,11 +23286,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.78,
-    "17": 3.19,
-    "18": 3.49,
-    "19": 3.84,
-    "20": 3.97
+    "16": 3.56,
+    "17": 2.98,
+    "18": 3.3,
+    "19": 3.64,
+    "20": 3.75
    }
   },
   "471": {
@@ -23418,11 +23334,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.58,
-    "17": 0.48,
-    "18": 0.55,
-    "19": 0.6,
-    "20": 0.61
+    "16": 0.51,
+    "17": 0.42,
+    "18": 0.48,
+    "19": 0.53,
+    "20": 0.54
    }
   },
   "473": {
@@ -23466,11 +23382,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.31,
-    "17": 0.26,
-    "18": 0.29,
-    "19": 0.32,
-    "20": 0.32
+    "16": 0.28,
+    "17": 0.23,
+    "18": 0.26,
+    "19": 0.29,
+    "20": 0.3
    }
   },
   "474": {
@@ -23514,11 +23430,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.18,
-    "17": 2.6,
-    "18": 2.98,
-    "19": 3.32,
-    "20": 3.37
+    "16": 3.21,
+    "17": 2.62,
+    "18": 3.01,
+    "19": 3.35,
+    "20": 3.4
    }
   },
   "478": {
@@ -23562,11 +23478,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.44,
-    "17": 0.4,
+    "16": 0.43,
+    "17": 0.39,
     "18": 0.42,
     "19": 0.44,
-    "20": 0.45
+    "20": 0.44
    }
   },
   "480": {
@@ -23610,11 +23526,11 @@
     ]
    ],
    "xpts": {
-    "16": 4.97,
-    "17": 4.83,
-    "18": 4.5,
-    "19": 4.59,
-    "20": 5.04
+    "16": 4.58,
+    "17": 4.44,
+    "18": 4.17,
+    "19": 4.25,
+    "20": 4.65
    }
   },
   "482": {
@@ -23658,11 +23574,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.47,
-    "17": 1.44,
-    "18": 1.42,
-    "19": 1.43,
-    "20": 1.49
+    "16": 1.3,
+    "17": 1.26,
+    "18": 1.28,
+    "19": 1.29,
+    "20": 1.32
    }
   },
   "483": {
@@ -23706,11 +23622,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.69,
-    "17": 2.6,
-    "18": 2.47,
-    "19": 2.52,
-    "20": 2.73
+    "16": 2.62,
+    "17": 2.54,
+    "18": 2.43,
+    "19": 2.48,
+    "20": 2.67
    }
   },
   "488": {
@@ -23754,11 +23670,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.74,
-    "17": 1.68,
-    "18": 1.7,
-    "19": 1.73,
-    "20": 1.77
+    "16": 1.63,
+    "17": 1.57,
+    "18": 1.61,
+    "19": 1.63,
+    "20": 1.66
    }
   },
   "489": {
@@ -23804,8 +23720,8 @@
    "xpts": {
     "16": 1.87,
     "17": 1.79,
-    "18": 1.81,
-    "19": 1.84,
+    "18": 1.82,
+    "19": 1.85,
     "20": 1.91
    }
   },
@@ -23850,11 +23766,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.31,
-    "17": 1.27,
-    "18": 1.23,
-    "19": 1.25,
-    "20": 1.33
+    "16": 1.19,
+    "17": 1.16,
+    "18": 1.14,
+    "19": 1.16,
+    "20": 1.21
    }
   },
   "493": {
@@ -23898,11 +23814,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.42,
-    "17": 0.42,
-    "18": 0.42,
-    "19": 0.42,
-    "20": 0.43
+    "16": 0.45,
+    "17": 0.44,
+    "18": 0.45,
+    "19": 0.45,
+    "20": 0.46
    }
   },
   "558": {
@@ -24007,7 +23923,7 @@
    "club": "TOT",
    "price": 5.2,
    "score": 51.5,
-   "owned": 21.0,
+   "owned": 20.6,
    "status": "a",
    "fixtures": [
     [
@@ -24042,11 +23958,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.22,
-    "17": 1.72,
-    "18": 1.71,
-    "19": 1.5,
-    "20": 1.75
+    "16": 2.19,
+    "17": 1.59,
+    "18": 1.58,
+    "19": 1.38,
+    "20": 1.62
    }
   },
   "401": {
@@ -24090,11 +24006,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.77,
-    "17": 1.82,
-    "18": 1.84,
-    "19": 1.76,
-    "20": 1.84
+    "16": 1.73,
+    "17": 1.78,
+    "18": 1.79,
+    "19": 1.72,
+    "20": 1.81
    }
   },
   "455": {
@@ -24103,7 +24019,7 @@
    "club": "TOT",
    "price": 5.2,
    "score": 36.4,
-   "owned": 1.5,
+   "owned": 1.4,
    "status": "a",
    "fixtures": [
     [
@@ -24138,11 +24054,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.51,
-    "17": 1.58,
-    "18": 1.6,
-    "19": 1.5,
-    "20": 1.61
+    "16": 1.46,
+    "17": 1.52,
+    "18": 1.54,
+    "19": 1.44,
+    "20": 1.55
    }
   },
   "496": {
@@ -24151,7 +24067,7 @@
    "club": "TOT",
    "price": 4.5,
    "score": 46.2,
-   "owned": 16.8,
+   "owned": 16.7,
    "status": "a",
    "fixtures": [
     [
@@ -24186,11 +24102,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.13,
-    "17": 3.65,
-    "18": 3.6,
-    "19": 3.11,
-    "20": 3.82
+    "16": 3.16,
+    "17": 3.67,
+    "18": 3.62,
+    "19": 3.14,
+    "20": 3.85
    }
   },
   "498": {
@@ -24234,11 +24150,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.14,
-    "17": 2.46,
-    "18": 2.44,
-    "19": 2.13,
-    "20": 2.54
+    "16": 1.85,
+    "17": 2.15,
+    "18": 2.12,
+    "19": 1.83,
+    "20": 2.24
    }
   },
   "499": {
@@ -24282,11 +24198,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.99,
-    "17": 3.45,
-    "18": 3.47,
-    "19": 2.96,
-    "20": 3.5
+    "16": 2.76,
+    "17": 3.21,
+    "18": 3.21,
+    "19": 2.73,
+    "20": 3.27
    }
   },
   "502": {
@@ -24330,11 +24246,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.59,
-    "17": 2.96,
-    "18": 2.96,
-    "19": 2.56,
-    "20": 3.01
+    "16": 2.52,
+    "17": 2.88,
+    "18": 2.88,
+    "19": 2.49,
+    "20": 2.94
    }
   },
   "503": {
@@ -24343,7 +24259,7 @@
    "club": "TOT",
    "price": 5.0,
    "score": 38.7,
-   "owned": 3.7,
+   "owned": 3.6,
    "status": "a",
    "fixtures": [
     [
@@ -24378,11 +24294,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.87,
-    "17": 3.38,
-    "18": 3.35,
-    "19": 2.84,
-    "20": 3.51
+    "16": 2.74,
+    "17": 3.24,
+    "18": 3.21,
+    "19": 2.72,
+    "20": 3.38
    }
   },
   "506": {
@@ -24426,11 +24342,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.31,
-    "17": 1.48,
-    "18": 1.48,
-    "19": 1.3,
-    "20": 1.52
+    "16": 1.3,
+    "17": 1.47,
+    "18": 1.46,
+    "19": 1.29,
+    "20": 1.51
    }
   },
   "512": {
@@ -24474,11 +24390,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.2,
-    "17": 3.36,
-    "18": 3.41,
-    "19": 3.17,
-    "20": 3.39
+    "16": 3.05,
+    "17": 3.19,
+    "18": 3.24,
+    "19": 3.02,
+    "20": 3.24
    }
   },
   "514": {
@@ -24522,11 +24438,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.51,
-    "17": 1.56,
-    "18": 1.58,
-    "19": 1.5,
-    "20": 1.57
+    "16": 1.45,
+    "17": 1.5,
+    "18": 1.51,
+    "19": 1.45,
+    "20": 1.52
    }
   },
   "515": {
@@ -24570,11 +24486,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.38,
-    "17": 2.49,
-    "18": 2.54,
-    "19": 2.35,
-    "20": 2.49
+    "16": 2.4,
+    "17": 2.52,
+    "18": 2.56,
+    "19": 2.38,
+    "20": 2.52
    }
   },
   "516": {
@@ -24618,11 +24534,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.43,
-    "17": 2.54,
-    "18": 2.56,
-    "19": 2.41,
-    "20": 2.63
+    "16": 2.34,
+    "17": 2.45,
+    "18": 2.46,
+    "19": 2.32,
+    "20": 2.54
    }
   },
   "519": {
@@ -24666,11 +24582,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.61,
-    "17": 0.63,
-    "18": 0.64,
-    "19": 0.61,
-    "20": 0.64
+    "16": 0.55,
+    "17": 0.57,
+    "18": 0.58,
+    "19": 0.55,
+    "20": 0.58
    }
   },
   "520": {
@@ -24714,11 +24630,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.8,
-    "17": 0.83,
-    "18": 0.83,
-    "19": 0.8,
-    "20": 0.84
+    "16": 0.79,
+    "17": 0.81,
+    "18": 0.82,
+    "19": 0.79,
+    "20": 0.83
    }
   },
   "521": {
@@ -24762,11 +24678,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.96,
-    "17": 0.97,
-    "18": 0.97,
-    "19": 0.96,
-    "20": 0.99
+    "16": 0.99,
+    "17": 1.01,
+    "18": 1.01,
+    "19": 0.99,
+    "20": 1.02
    }
   },
   "522": {
@@ -24810,11 +24726,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.4,
-    "17": 2.52,
-    "18": 2.54,
-    "19": 2.39,
-    "20": 2.59
+    "16": 2.36,
+    "17": 2.46,
+    "18": 2.48,
+    "19": 2.34,
+    "20": 2.54
    }
   },
   "525": {
@@ -24858,11 +24774,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.96,
-    "17": 1.0,
-    "18": 1.01,
-    "19": 0.96,
-    "20": 1.02
+    "16": 0.87,
+    "17": 0.91,
+    "18": 0.91,
+    "19": 0.87,
+    "20": 0.93
    }
   },
   "526": {
@@ -24871,7 +24787,7 @@
    "club": "TOT",
    "price": 5.8,
    "score": 40.9,
-   "owned": 1.1,
+   "owned": 1.0,
    "status": "a",
    "fixtures": [
     [
@@ -24906,11 +24822,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.99,
-    "17": 3.14,
-    "18": 3.22,
-    "19": 2.96,
-    "20": 3.13
+    "16": 2.91,
+    "17": 3.06,
+    "18": 3.12,
+    "19": 2.88,
+    "20": 3.06
    }
   },
   "501": {
@@ -24954,11 +24870,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.77,
-    "17": 2.31,
-    "18": 2.12,
-    "19": 2.78,
-    "20": 2.17
+    "16": 2.69,
+    "17": 2.26,
+    "18": 2.05,
+    "19": 2.71,
+    "20": 2.11
    }
   },
   "529": {
@@ -25002,11 +24918,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.54,
-    "17": 3.1,
-    "18": 2.83,
-    "19": 3.59,
-    "20": 2.91
+    "16": 3.45,
+    "17": 3.02,
+    "18": 2.75,
+    "19": 3.51,
+    "20": 2.84
    }
   },
   "533": {
@@ -25050,11 +24966,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.87,
-    "17": 3.25,
-    "18": 3.1,
-    "19": 3.83,
-    "20": 3.12
+    "16": 3.6,
+    "17": 3.02,
+    "18": 2.86,
+    "19": 3.58,
+    "20": 2.89
    }
   },
   "534": {
@@ -25098,11 +25014,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.88,
-    "17": 3.21,
-    "18": 3.09,
-    "19": 3.82,
-    "20": 3.09
+    "16": 3.7,
+    "17": 3.07,
+    "18": 2.94,
+    "19": 3.65,
+    "20": 2.95
    }
   },
   "535": {
@@ -25146,11 +25062,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.14,
-    "17": 0.16,
-    "18": 0.15,
-    "19": 0.18,
-    "20": 0.15
+    "16": 0.09,
+    "17": 0.11,
+    "18": 0.1,
+    "19": 0.13,
+    "20": 0.1
    }
   },
   "536": {
@@ -25194,11 +25110,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.05,
-    "17": 2.59,
-    "18": 2.34,
-    "19": 3.08,
-    "20": 2.41
+    "16": 2.99,
+    "17": 2.54,
+    "18": 2.29,
+    "19": 3.03,
+    "20": 2.36
    }
   },
   "539": {
@@ -25242,10 +25158,10 @@
     ]
    ],
    "xpts": {
-    "16": 3.48,
-    "17": 2.92,
-    "18": 2.77,
-    "19": 3.45,
+    "16": 3.49,
+    "17": 2.93,
+    "18": 2.78,
+    "19": 3.46,
     "20": 2.8
    }
   },
@@ -25338,11 +25254,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.56,
-    "17": 0.95,
-    "18": 1.02,
-    "19": 1.06,
-    "20": 0.96
+    "16": 0.5,
+    "17": 0.84,
+    "18": 0.9,
+    "19": 0.94,
+    "20": 0.84
    }
   },
   "543": {
@@ -25386,11 +25302,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.18,
-    "17": 1.11,
-    "18": 1.13,
-    "19": 1.16,
-    "20": 1.1
+    "16": 1.09,
+    "17": 1.05,
+    "18": 1.05,
+    "19": 1.08,
+    "20": 1.03
    }
   },
   "545": {
@@ -25434,11 +25350,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.17,
-    "17": 1.44,
-    "18": 1.43,
-    "19": 1.53,
-    "20": 1.38
+    "16": 1.12,
+    "17": 1.38,
+    "18": 1.37,
+    "19": 1.47,
+    "20": 1.32
    }
   },
   "548": {
@@ -25482,11 +25398,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.06,
-    "17": 2.45,
-    "18": 2.48,
-    "19": 2.67,
-    "20": 2.36
+    "16": 1.97,
+    "17": 2.39,
+    "18": 2.38,
+    "19": 2.57,
+    "20": 2.28
    }
   },
   "551": {
@@ -25530,11 +25446,11 @@
     ]
    ],
    "xpts": {
-    "16": 2.37,
-    "17": 2.14,
-    "18": 2.16,
-    "19": 2.3,
-    "20": 2.07
+    "16": 2.31,
+    "17": 2.11,
+    "18": 2.12,
+    "19": 2.26,
+    "20": 2.04
    }
   },
   "552": {
@@ -25578,11 +25494,11 @@
     ]
    ],
    "xpts": {
-    "16": 3.26,
-    "17": 2.76,
-    "18": 2.95,
-    "19": 3.06,
-    "20": 2.78
+    "16": 3.05,
+    "17": 2.63,
+    "18": 2.78,
+    "19": 2.89,
+    "20": 2.63
    }
   },
   "553": {
@@ -25626,11 +25542,11 @@
     ]
    ],
    "xpts": {
-    "16": 1.76,
-    "17": 2.0,
-    "18": 2.13,
-    "19": 2.21,
-    "20": 2.01
+    "16": 1.67,
+    "17": 1.93,
+    "18": 2.03,
+    "19": 2.11,
+    "20": 1.92
    }
   },
   "612": {
@@ -25818,11 +25734,11 @@
     ]
    ],
    "xpts": {
-    "16": 0.5,
-    "17": 0.49,
-    "18": 0.48,
-    "19": 0.5,
-    "20": 0.48
+    "16": 0.54,
+    "17": 0.53,
+    "18": 0.53,
+    "19": 0.54,
+    "20": 0.52
    }
   }
  }
