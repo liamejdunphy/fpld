@@ -1,7 +1,7 @@
 {
  "gw": 16,
  "status": "in_play",
- "written": "2026-12-19T17:39:52Z",
+ "written": "2026-12-19T18:39:08Z",
  "deadline": "2026-12-19T11:00:00Z",
  "fixtures": [
   {
@@ -39,7 +39,7 @@
   {
    "home": "LIV",
    "away": "TOT",
-   "home_goals": 0,
+   "home_goals": 1,
    "away_goals": 0,
    "kickoff": "2026-12-19T17:30:00Z",
    "state": "playing"
@@ -86,7 +86,7 @@
   }
  ],
  "team": {
-  "points": 38,
+  "points": 43,
   "hit": 0,
   "left": 8,
   "chip": null,
@@ -150,8 +150,8 @@
     "name": "Wirtz",
     "club": "LIV",
     "pos": "MID",
-    "pts": 1,
-    "mins": 8,
+    "pts": 6,
+    "mins": 51,
     "state": "playing",
     "fixture": "TOT (H)"
    },
@@ -201,7 +201,7 @@
     "club": "LIV",
     "pos": "FWD",
     "pts": 1,
-    "mins": 8,
+    "mins": 51,
     "state": "playing",
     "fixture": "TOT (H)"
    }
@@ -233,7 +233,7 @@
     "club": "TOT",
     "pos": "DEF",
     "pts": 1,
-    "mins": 8,
+    "mins": 51,
     "state": "playing",
     "fixture": "LIV (A)"
    },
@@ -249,22 +249,22 @@
    }
   ],
   "subs": [],
-  "total": 906
+  "total": 911
  },
  "league": [
   {
    "entry": 5201601,
    "name": "Jolly Rogers",
    "before": 868,
-   "gw_points": 38,
+   "gw_points": 43,
    "hit": 0,
-   "total": 906,
+   "total": 911,
    "left": 8,
    "captain": "Haaland",
    "chip": null,
    "mine": true,
    "rank": 1,
-   "gap": 3
+   "gap": 8
   },
   {
    "entry": 5212633,
@@ -278,7 +278,7 @@
    "chip": null,
    "mine": false,
    "rank": 2,
-   "gap": -3
+   "gap": -8
   },
   {
    "entry": 4649909,
@@ -292,15 +292,15 @@
    "chip": null,
    "mine": false,
    "rank": 3,
-   "gap": -29
+   "gap": -34
   },
   {
    "entry": 2200885,
    "name": "Senne-sational",
    "before": 782,
-   "gw_points": 84,
+   "gw_points": 89,
    "hit": 0,
-   "total": 866,
+   "total": 871,
    "left": 5,
    "captain": "Haaland",
    "chip": "3xc",
@@ -320,21 +320,21 @@
    "chip": "3xc",
    "mine": false,
    "rank": 5,
-   "gap": -95
+   "gap": -100
   },
   {
    "entry": 1978531,
    "name": "Fc Wiberg",
    "before": 759,
-   "gw_points": 7,
+   "gw_points": 6,
    "hit": 0,
-   "total": 766,
+   "total": 765,
    "left": 9,
    "captain": "Barcola",
    "chip": null,
    "mine": false,
    "rank": 6,
-   "gap": -140
+   "gap": -146
   }
  ]
 }
